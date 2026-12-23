@@ -276,7 +276,9 @@ TEST_CASE("channel_bindings_hash follows RFC 5929 tls-server-end-point")
 {
     // MD5(5 zero-length/zero-type u32 fields + length, "tls-server-end-point:" + SHA-256(cert)),
     // computed independently with Python's hashlib.
-    CHECK(bytes_of(ntlm::channel_bindings_hash(ascii("deskland test certificate"))) ==
+    // The string is a fixture, not a name: the digest below is over these exact
+    // bytes, so it must not be renamed along with the rest of the tree.
+    CHECK(bytes_of(ntlm::channel_bindings_hash(ascii("farland test certificate"))) ==
           hex("52508a73de1bcb6b7f5b462b341d334a"));
 }
 
