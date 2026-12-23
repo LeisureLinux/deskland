@@ -109,6 +109,7 @@ bool checks_hostname(const X509& certificate, std::string_view name)
         return false;
     }
 
+    // The context takes ownership of the parameter and frees it itself.
     ossl::X509VerifyParam param(X509_VERIFY_PARAM_new());
     if (!param || X509_VERIFY_PARAM_set1_host(param.get(), name.data(), name.size()) != 1 ||
         X509_VERIFY_PARAM_set_flags(param.get(), X509_CHECK_FLAG_NEVER_CHECK_SUBJECT) != 1) {
@@ -119,7 +120,8 @@ bool checks_hostname(const X509& certificate, std::string_view name)
         return false;
     }
 
-    X509_STORE_CTX_set0_param(context.get(), param.get());
+    X509_VERIFY_PARAM* owned = param.release();
+    X509_STORE_CTX_set0_param(context.get(), owned);
     // A self-signed leaf has no chain to verify; only the name is of interest.
     const int rc = X509_verify_cert(context.get());
     return rc == 1 || X509_STORE_CTX_get_error(context.get()) == X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT;
