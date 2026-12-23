@@ -93,7 +93,10 @@ ossl::X509Ptr make_certificate(EVP_PKEY& key, std::string_view hostname)
     }
 
     const std::vector<unsigned char> common_name(hostname.begin(), hostname.end());
-    X509_NAME* name = X509_get_subject_name(certificate.get());
+    // OpenSSL 3.6 made this return const, and adding the common name does
+    // mutate it: the cast is safe because the certificate owns the name and
+    // nothing else holds a reference to it.
+    X509_NAME* name = const_cast<X509_NAME*>(X509_get_subject_name(certificate.get()));
     if (X509_NAME_add_entry_by_NID(name, NID_commonName, MBSTRING_UTF8, common_name.data(),
                                    static_cast<int>(common_name.size()), -1, 0) != 1 ||
         X509_set_issuer_name(certificate.get(), name) != 1) {
