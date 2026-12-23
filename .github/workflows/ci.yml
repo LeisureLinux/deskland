@@ -49,6 +49,10 @@ jobs:
           retention-days: 14
 
   rpm:
+    # DISABLED for now: only the .deb is released. Upstream still builds it,
+    # and the recipe below is unchanged, so re-enabling means deleting the
+    # `if:` line and restoring the name in the release job's needs.
+    if: false
     # The RPM of the same tree, built the way Fedora would build it: the
     # spec's own BuildRequires are installed with `dnf builddep`, so a
     # dependency the spec forgot fails here and not on a user's machine.
@@ -79,6 +83,11 @@ jobs:
           retention-days: 14
 
   aur:
+    # DISABLED for now: only the .deb is released. Arch moved to OpenSSL 4.1,
+    # which deprecated APIs this tree still calls under -Werror, and the
+    # upstream fix has not landed there yet. Re-enabling means deleting the
+    # `if:` line and restoring the name in the release job's needs.
+    if: false
     # The AUR recipe, built on Arch from this checkout rather than from the
     # GitHub clone its `source` names, so a pull request tests its own tree.
     # arch-meson forbids downloading wraps, so this also checks that every
@@ -141,11 +150,12 @@ jobs:
           retention-days: 14
 
   release:
-    # The package the three builds agreed on, published where people can
-    # fetch it. Only from this repository's own main or a tag: a pull
-    # request from a fork must not be able to publish anything, and a fork's
-    # own main is not this project's release.
-    needs: [build, rpm, aur]
+    # The package the builds agreed on, published where people can fetch it.
+    # Only from this repository's own main or a tag: a pull request from a
+    # fork must not be able to publish anything, and a fork's own main is not
+    # this project's release. rpm and aur are disabled above, so only the .deb
+    # is collected; add them back to needs when they return.
+    needs: [build]
     if: >-
       github.event_name == 'push' &&
       github.repository == 'LeisureLinux/deskland' &&
@@ -155,8 +165,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      # Every artifact the three builds uploaded, each in a directory of
-      # its own: the Debian package, the RPM and the Arch package.
+      # Every artifact the builds uploaded, each in a directory of its own.
       - uses: actions/download-artifact@v8
         with:
           path: pkg
