@@ -255,24 +255,6 @@ including changes not yet committed. `.dockerignore` (Docker) and
 build context. The two targets share everything up to the desktop, so
 building both costs one deskland build.
 
-## Published images
-
-The `Container images` workflow (`.github/workflows/container-images.yml`)
-builds both desktop images for amd64 and arm64, each on a runner of its own
-architecture, and publishes them to the GitHub Container Registry:
-
-| Tag | From |
-|---|---|
-| `ghcr.io/mkenfenheuer/deskland-gnome:latest`, `ghcr.io/mkenfenheuer/deskland-plasma:latest` | every push to main |
-| `…:sha-<commit>` | the same pushes, for a fixed version |
-| `…:<tag>` | every tag |
-
-Each tag names both architectures, so the same tag works on an Apple silicon
-Mac and on an x86 host. The build cache lives in the registry too, as
-`…:buildcache-amd64` and `…:buildcache-arm64`. A package GitHub creates is
-private at first; it has to be made public in its settings before anyone
-else can pull it.
-
 ## When it does not work
 
 - **Logs.** desklandd's journal in the container (`journalctl -u desklandd`)

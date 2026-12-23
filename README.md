@@ -16,31 +16,6 @@ mstsc / Windows App / FreeRDP  ──RDP──▶  desklandd  ──▶  a deskt
 
 ## Quick start
 
-### In a container
-
-A whole GNOME desktop, with nothing to install but Docker or Podman:
-
-```sh
-docker run -d --name deskland-gnome --privileged --tmpfs /run --tmpfs /run/lock --shm-size 2g \
-    -p 3389:3389 -e DESKLAND_USER=alice -e DESKLAND_PASSWORD=secret \
-    -v deskland-home:/home -v deskland-state:/var/lib/deskland \
-    -v deskland-systemd:/var/lib/systemd -v deskland-accounts:/var/lib/AccountsService \
-    ghcr.io/mkenfenheuer/deskland-gnome
-```
-
-Then connect to `localhost` as `alice` with the password `secret`: in mstsc
-or Windows App, or with
-`xfreerdp3 /v:localhost /u:alice /p:secret /cert:tofu /dynamic-resolution /timeout:60000`.
-The first connection takes 10–20 seconds while GDM starts the session.
-
-- **Podman:** the same command with `podman` (a rootful machine on macOS).
-- **Plasma:** `ghcr.io/mkenfenheuer/deskland-plasma` instead. It needs a GPU
-  render node, which any Linux host with a GPU has; on a Mac, Podman's
-  libkrun machine has one and Docker Desktop does not.
-- **More:** a compose file that runs both, adding software, and a test
-  pattern image that needs no privileges at all:
-  [docs/CONTAINERS.md](docs/CONTAINERS.md).
-
 ### On your GNOME or Plasma machine
 
 On Debian or Ubuntu (amd64), install the package from the latest build of
@@ -274,9 +249,6 @@ sudo systemctl restart gdm     # or sddm, for a session to pick them up
 
 - **[docs/MULTI-SESSION.md](docs/MULTI-SESSION.md)** — `desklandd`: the
   desktops, configuration, policies, Kerberos, users, metrics and upgrades.
-- **[docs/CONTAINERS.md](docs/CONTAINERS.md)** — the container images: the
-  test pattern, and GNOME and Plasma desktops; persistence, the GPU, and
-  Docker versus Podman.
 - **[docs/SERVER.md](docs/SERVER.md)** — `deskland-server`: sharing a desktop,
   the headless backends, and every graphics, audio, clipboard and input
   option.
