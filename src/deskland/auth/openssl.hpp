@@ -38,6 +38,9 @@ using Ssl = std::unique_ptr<SSL, Deleter<&SSL_free>>;
 using SslCtx = std::unique_ptr<SSL_CTX, Deleter<&SSL_CTX_free>>;
 using X509Ptr = std::unique_ptr<X509, Deleter<&X509_free>>;
 using X509Extension = std::unique_ptr<X509_EXTENSION, Deleter<&X509_EXTENSION_free>>;
+using X509Store = std::unique_ptr<X509_STORE, Deleter<&X509_STORE_free>>;
+using X509VerifyParam = std::unique_ptr<X509_VERIFY_PARAM, Deleter<&X509_VERIFY_PARAM_free>>;
+using X509StoreContext = std::unique_ptr<X509_STORE_CTX, Deleter<&X509_STORE_CTX_free>>;
 
 /// Drains this thread's OpenSSL error queue into one line of text (entries
 /// separated by "; "). Empty when the queue was empty.

@@ -67,6 +67,61 @@ bool extension_is_critical(const X509* cert, int nid)
     return index >= 0 && X509_EXTENSION_get_critical(X509_get_ext(cert, index)) == 1;
 }
 
+// OpenSSL 4.0 deprecated X509_NAME_get_text_by_NID and 4.1 deprecated
+// X509_check_host, so both are spelled here the way that still compiles on
+// every version this project builds against.
+std::string common_name_of(const X509_NAME& name)
+{
+    const int index = X509_NAME_get_index_by_NID(&name, NID_commonName, -1);
+    if (index < 0) {
+        return {};
+    }
+
+    const ASN1_STRING* data = X509_NAME_ENTRY_get_data(X509_NAME_get_entry(&name, index));
+    if (!data) {
+        return {};
+    }
+
+    return {reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)), static_cast<size_t>(ASN1_STRING_length(data))};
+}
+
+bool checks_hostname(const X509& certificate, std::string_view hostname)
+{
+    // The store and the verification context take a mutable pointer but do not
+    // write through it; the caller keeps its own const reference.
+    X509* cert = const_cast<X509*>(&certificate);
+#if OPENSSL_VERSION_MAJOR >= 4
+    // From 4.1 the check family is deprecated in favour of running the name
+    // through path verification, which needs a store holding just this leaf.
+    ossl::X509StoreContext context(X509_STORE_CTX_new());
+    if (!context) {
+        return false;
+    }
+
+    ossl::X509Store store(X509_STORE_new());
+    if (!store || X509_STORE_add_cert(store.get(), &cert) != 1) {
+        return false;
+    }
+
+    ossl::X509VerifyParam param(X509_VERIFY_PARAM_new());
+    if (!param || X509_VERIFY_PARAM_set1_host(param.get(), hostname.data(), hostname.size()) != 1 ||
+        X509_VERIFY_PARAM_set_flags(param.get(), X509_CHECK_FLAG_NEVER_CHECK_SUBJECT) != 1) {
+        return false;
+    }
+
+    if (X509_STORE_CTX_init(context.get(), store.get(), &cert, nullptr) != 1) {
+        return false;
+    }
+
+    X509_STORE_CTX_set0_param(context.get(), param.get());
+    // A self-signed leaf has no chain to verify; only the name is of interest.
+    const int rc = X509_verify_cert(context.get());
+    return rc == 1 || X509_STORE_CTX_get_error(context.get()) == X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT;
+#else
+    return X509_check_host(cert, hostname.data(), hostname.size(), X509_CHECK_FLAG_NEVER_CHECK_SUBJECT, nullptr) == 1;
+#endif
+}
+
 }  // namespace
 
 TEST_CASE("A generated certificate meets the RDP client requirements")
@@ -85,15 +140,11 @@ TEST_CASE("A generated certificate meets the RDP client requirements")
     CHECK(BN_num_bits(serial.get()) == 128);
     CHECK_FALSE(BN_is_negative(serial.get()));
 
-    std::array<char, 256> cn{};
-    REQUIRE(X509_NAME_get_text_by_NID(X509_get_subject_name(cert.get()), NID_commonName, cn.data(),
-                                      static_cast<int>(cn.size())) > 0);
-    CHECK(std::string(cn.data()) == hostname);
+    CHECK(common_name_of(*X509_get_subject_name(cert.get())) == hostname);
     CHECK(X509_NAME_cmp(X509_get_subject_name(cert.get()), X509_get_issuer_name(cert.get())) == 0);
 
-    // subjectAltName DNS:hostname (X509_check_host only consults the SAN when one exists).
-    CHECK(X509_check_host(cert.get(), hostname.data(), hostname.size(), X509_CHECK_FLAG_NEVER_CHECK_SUBJECT, nullptr) ==
-          1);
+    // subjectAltName DNS:hostname (the check only consults the SAN when one exists).
+    REQUIRE(checks_hostname(*cert, hostname));
 
     const std::uint32_t flags = X509_get_extension_flags(cert.get());
     CHECK((flags & EXFLAG_BCONS) != 0);
