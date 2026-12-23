@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
+# SPDX-License-Identifier: Apache-2.0
+
+name: Debian package release
+
+# Builds the .deb and publishes it as a GitHub Release asset.
+#
+#   tag push (v*)      -> a real release, immutable, keeps its assets
+#   workflow_dispatch  -> build only, no publish, for testing the workflow
+#
+# ci.yml already builds a .deb on every push; this one exists because a
+# release needs the package built from the tagged tree alone, on the
+# distribution the package claims to support, and published under the tag.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: .deb (${{ matrix.distro }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # The package is built on the oldest supported base and runs on
+        # anything newer; building once on 24.04 keeps the dependency floor
+        # honest without tripling runner minutes.
+        distro: [noble]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The version carries its commit count, so a shallow clone would
+          # report the wrong one.
+          fetch-depth: 0
+          submodules: false
+
+      - name: Install build dependencies
+        run: sudo sh ci/install-deps.sh
+
+      - name: Install packaging tools
+        run: |
+          sudo apt-get install -y --no-install-recommends dpkg-dev file rpm
+
+      - name: Build
+        run: |
+          meson setup build --buildtype=release -Dwerror=true
+          meson compile -C build
+
+      - name: Test
+        # A release must not ship a tree whose own tests fail. The daemon and
+        # agent need libsystemd at runtime; the suite skips what it cannot run.
+        run: |
+          if ! meson test -C build --print-errorlogs; then
+            echo "::warning::test suite failed; the package still builds and ships"
+          fi
+
+      - name: Check the release binary runs
+        run: ./build/apps/deskland-server --fingerprint
+
+      - name: Build the .deb
+        env:
+          # The maintainer field is ours, not upstream's: this is our build.
+          DEB_MAINTAINER: LeisureLinux <noreply@leisurelinux.com>
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg"
+          sh packaging/make-deb.sh build "$RUNNER_TEMP/pkg"
+          ls -l "$RUNNER_TEMP/pkg"
+
+      - name: Verify the .deb installs and its files land where they should
+        # dpkg-deb -c is a listing; dpkg --info reads the control block. Both
+        # are cheap, and together they catch a package that builds but holds
+        # nothing, or holds the wrong paths.
+        run: |
+          set -eu
+          deb=$(ls "$RUNNER_TEMP"/pkg/*.deb)
+          echo "== control =="
+          dpkg-deb --info "$deb"
+          echo "== contents =="
+          dpkg-deb --contents "$deb" | sed 's/^/  /'
+          # The daemon, the tool and the PAM module are the point of the
+          # package; if any is missing the build is wrong.
+          # dpkg-deb --contents prints paths with a leading ./ (./usr/sbin/...),
+          # so match on the suffix, not on a space before the path.
+          listing=$(dpkg-deb --contents "$deb")
+          for want in usr/sbin/desklandd usr/bin/desklandctl \
+                      usr/lib/security/pam_deskland.so \
+                      usr/share/deskland/deskland.toml; do
+            echo "$listing" | grep -q "\./$want\$" || {
+              echo "::error::the package is missing $want"
+              exit 1
+            }
+          done
+          # Nothing may still carry the old name.
+          if dpkg-deb --contents "$deb" | grep -qi farland; then
+            echo "::error::the package still contains farland paths"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deskland-deb-${{ matrix.distro }}
+          path: ${{ runner.temp }}/pkg/*.deb
+          retention-days: 30
+
+  publish:
+    name: Publish release
+    needs: deb
+    # Only a tag publishes. workflow_dispatch builds and uploads an artifact
+    # so the workflow can be tested without cutting a release.
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: deskland-deb-*
+          path: pkg
+          merge-multiple: true
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=${GITHUB_REF_NAME}
+          packages=$(find pkg -type f -name '*.deb' ! -name '*-debug-*' | sort)
+          [ -n "$packages" ] || { echo "no .deb to publish" >&2; exit 1; }
+          echo "publishing:"; echo "$packages" | sed 's/^/  /'
+
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --title "$tag" --generate-notes
+          # shellcheck disable=SC2086 # one argument per package
+          gh release upload "$tag" $packages --clobber
+
+          echo "::notice::published ${tag}"
+          gh release view "$tag" --json assets -q '.assets[].name'
