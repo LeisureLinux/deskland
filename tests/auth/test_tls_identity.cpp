@@ -83,12 +83,12 @@ std::string common_name_of(const X509_NAME& name)
     }
 
 #if OPENSSL_VERSION_MAJOR >= 4
-    const int length = ASN1_STRING_get_length(data);
+    const size_t length = ASN1_STRING_get_length(data);
 #else
-    const int length = ASN1_STRING_length(data);
+    const size_t length = static_cast<size_t>(ASN1_STRING_length(data));
 #endif
 
-    return {reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)), static_cast<size_t>(length)};
+    return {reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)), length};
 }
 
 bool checks_hostname(const X509& certificate, std::string_view name)
