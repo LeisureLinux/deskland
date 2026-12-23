@@ -82,10 +82,16 @@ std::string common_name_of(const X509_NAME& name)
         return {};
     }
 
-    return {reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)), static_cast<size_t>(ASN1_STRING_length(data))};
+#if OPENSSL_VERSION_MAJOR >= 4
+    const int length = ASN1_STRING_get_length(data);
+#else
+    const int length = ASN1_STRING_length(data);
+#endif
+
+    return {reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)), static_cast<size_t>(length)};
 }
 
-bool checks_hostname(const X509& certificate, std::string_view hostname)
+bool checks_hostname(const X509& certificate, std::string_view name)
 {
     // The store and the verification context take a mutable pointer but do not
     // write through it; the caller keeps its own const reference.
@@ -99,17 +105,17 @@ bool checks_hostname(const X509& certificate, std::string_view hostname)
     }
 
     ossl::X509Store store(X509_STORE_new());
-    if (!store || X509_STORE_add_cert(store.get(), &cert) != 1) {
+    if (!store || X509_STORE_add_cert(store.get(), cert) != 1) {
         return false;
     }
 
     ossl::X509VerifyParam param(X509_VERIFY_PARAM_new());
-    if (!param || X509_VERIFY_PARAM_set1_host(param.get(), hostname.data(), hostname.size()) != 1 ||
+    if (!param || X509_VERIFY_PARAM_set1_host(param.get(), name.data(), name.size()) != 1 ||
         X509_VERIFY_PARAM_set_flags(param.get(), X509_CHECK_FLAG_NEVER_CHECK_SUBJECT) != 1) {
         return false;
     }
 
-    if (X509_STORE_CTX_init(context.get(), store.get(), &cert, nullptr) != 1) {
+    if (X509_STORE_CTX_init(context.get(), store.get(), cert, nullptr) != 1) {
         return false;
     }
 
@@ -118,7 +124,7 @@ bool checks_hostname(const X509& certificate, std::string_view hostname)
     const int rc = X509_verify_cert(context.get());
     return rc == 1 || X509_STORE_CTX_get_error(context.get()) == X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT;
 #else
-    return X509_check_host(cert, hostname.data(), hostname.size(), X509_CHECK_FLAG_NEVER_CHECK_SUBJECT, nullptr) == 1;
+    return X509_check_host(cert, name.data(), name.size(), X509_CHECK_FLAG_NEVER_CHECK_SUBJECT, nullptr) == 1;
 #endif
 }
 
