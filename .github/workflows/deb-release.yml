@@ -129,6 +129,13 @@ jobs:
     permissions:
       contents: write
     steps:
+      # gh release infers the target repository from the checkout's git remote.
+      # Without one it fails with "failed to run git: not a git repository",
+      # so check out even though nothing here reads the tree.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
       - uses: actions/download-artifact@v8
         with:
           pattern: deskland-deb-*
