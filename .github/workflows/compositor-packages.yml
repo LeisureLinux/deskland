@@ -214,7 +214,7 @@ jobs:
     needs: [deb, rpm, arch]
     if: >-
       github.event_name != 'pull_request' &&
-      github.repository == 'mKenfenheuer/deskland' &&
+      github.repository == 'LeisureLinux/deskland' &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

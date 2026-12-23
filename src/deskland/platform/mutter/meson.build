@@ -12,7 +12,7 @@ if deskland_platform_portal_dep.found()
   mutter_deps = [deskland_platform_portal_dep, deskland_platform_logind_dep]
   xkbcommon_dep = dependency('xkbcommon', required: false, include_type: 'system')
   if xkbcommon_dep.found()
-    mutter_args += '-DFARLAND_HAVE_XKBCOMMON=1'
+    mutter_args += '-DDESKLAND_HAVE_XKBCOMMON=1'
     mutter_deps += xkbcommon_dep
   endif
 

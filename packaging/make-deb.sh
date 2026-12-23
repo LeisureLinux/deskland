@@ -84,7 +84,7 @@ Architecture: $arch
 Maintainer: $maintainer
 Section: net
 Priority: optional
-Homepage: https://github.com/mKenfenheuer/deskland
+Homepage: https://github.com/LeisureLinux/deskland
 Installed-Size: $size
 Depends: $depends
 Recommends: xdg-desktop-portal, pipewire

@@ -23,7 +23,7 @@ if have_vaapi
   vaapi_test_deps = [deskland_video_dep, libva_dep, libva_drm_dep]
   test_gbm_dep = dependency('gbm', required: false, include_type: 'system')
   if test_gbm_dep.found()
-    vaapi_test_args += '-DFARLAND_TEST_HAVE_GBM=1'
+    vaapi_test_args += '-DDESKLAND_TEST_HAVE_GBM=1'
     vaapi_test_deps += test_gbm_dep
   endif
   vaapi_test_source_lib = static_library(
@@ -52,7 +52,7 @@ if have_nvenc
   nvenc_gbm_dep = dependency('gbm', required: false, include_type: 'system')
   nvenc_egl_dep = dependency('egl', required: false, include_type: 'system')
   if nvenc_gbm_dep.found() and nvenc_egl_dep.found()
-    nvenc_test_args += '-DFARLAND_TEST_HAVE_GBM=1'
+    nvenc_test_args += '-DDESKLAND_TEST_HAVE_GBM=1'
     nvenc_test_deps += [nvenc_gbm_dep, nvenc_egl_dep]
   endif
   nvenc_test_source_lib = static_library(
@@ -73,7 +73,7 @@ if have_nvenc
     ffnvcodec_dep = dependency('ffnvcodec', required: false)
     if ffnvcodec_dep.found()
       unit_test_deps += declare_dependency(
-        compile_args: '-DFARLAND_TEST_HAVE_FFNVCODEC=1',
+        compile_args: '-DDESKLAND_TEST_HAVE_FFNVCODEC=1',
         dependencies: ffnvcodec_dep.partial_dependency(compile_args: true, includes: true),
       )
     endif

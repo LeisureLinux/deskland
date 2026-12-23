@@ -68,7 +68,7 @@ wayland_protocols_lib = static_library(
   'deskland-wayland-protocols',
   'protocols.c',
   wayland_protocol_headers,
-  c_args: wayland_have_linux_dmabuf ? ['-DFARLAND_HAVE_LINUX_DMABUF=1'] : [],
+  c_args: wayland_have_linux_dmabuf ? ['-DDESKLAND_HAVE_LINUX_DMABUF=1'] : [],
   include_directories: include_directories('.', is_system: true),
   dependencies: wayland_client_dep,
 )
@@ -77,6 +77,6 @@ deskland_wayland_protocols_dep = declare_dependency(
   # Generated headers first, so that every user waits for them.
   sources: wayland_protocol_headers,
   include_directories: include_directories('.', is_system: true),
-  compile_args: wayland_have_linux_dmabuf ? ['-DFARLAND_HAVE_LINUX_DMABUF=1'] : [],
+  compile_args: wayland_have_linux_dmabuf ? ['-DDESKLAND_HAVE_LINUX_DMABUF=1'] : [],
   dependencies: wayland_client_dep,
 )

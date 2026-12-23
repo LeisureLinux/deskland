@@ -45,10 +45,10 @@ The first connection takes 10–20 seconds while GDM starts the session.
 
 On Debian or Ubuntu (amd64), install the package from the latest build of
 main, here with the [GitHub CLI](https://cli.github.com), or from the
-[continuous release](https://github.com/mKenfenheuer/deskland/releases/tag/continuous):
+[continuous release](https://github.com/LeisureLinux/deskland/releases/tag/continuous):
 
 ```sh
-gh release download continuous -R mKenfenheuer/deskland -p 'deskland_*_amd64.deb'
+gh release download continuous -R LeisureLinux/deskland -p 'deskland_*_amd64.deb'
 sudo apt install ./deskland_*_amd64.deb
 ```
 
@@ -113,7 +113,7 @@ checkout. Every push builds the Debian, RPM and Arch packages in CI and keeps
 them as downloadable artifacts, if you would rather not build them yourself.
 
 ```sh
-git clone https://github.com/mKenfenheuer/deskland.git
+git clone https://github.com/LeisureLinux/deskland.git
 cd deskland
 ```
 

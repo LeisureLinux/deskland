@@ -2,7 +2,7 @@ pkgbase = deskland-git
 	pkgdesc = RDP server for Linux and Wayland, with headless multi-session
 	pkgver = 0.0.1.r10.g429d1dd
 	pkgrel = 1
-	url = https://github.com/mKenfenheuer/deskland
+	url = https://github.com/LeisureLinux/deskland
 	install = deskland.install
 	arch = x86_64
 	arch = aarch64
@@ -34,7 +34,7 @@ pkgbase = deskland-git
 	provides = deskland
 	conflicts = deskland
 	backup = etc/pam.d/deskland
-	source = deskland-git::git+https://github.com/mKenfenheuer/deskland.git
+	source = deskland-git::git+https://github.com/LeisureLinux/deskland.git
 	sha256sums = SKIP
 
 pkgname = deskland-git

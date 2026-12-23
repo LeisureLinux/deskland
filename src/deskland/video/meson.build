@@ -31,17 +31,17 @@ video_public_args = []
 video_deps = [deskland_codec_dep, dl_dep, x264_dep]
 if x264_dep.found()
   video_sources += 'x264_encoder.cpp'
-  video_args += '-DFARLAND_VIDEO_HAVE_X264=1'
+  video_args += '-DDESKLAND_VIDEO_HAVE_X264=1'
   warning('x264 is enabled: libx264 is GPLv2+, so the deskland binaries built here must be distributed under the GPL')
 endif
 if have_vaapi
   video_sources += 'vaapi_encoder.cpp'
-  video_public_args += '-DFARLAND_HAVE_VAAPI=1'
+  video_public_args += '-DDESKLAND_HAVE_VAAPI=1'
   video_deps += [libva_dep, libva_drm_dep]
 endif
 if have_nvenc
   video_sources += 'nvenc_encoder.cpp'
-  video_public_args += '-DFARLAND_HAVE_NVENC=1'
+  video_public_args += '-DDESKLAND_HAVE_NVENC=1'
 endif
 
 deskland_video_lib = static_library(

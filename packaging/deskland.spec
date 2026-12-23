@@ -12,7 +12,7 @@ Release:        1%{?dist}
 Summary:        RDP server for Linux and Wayland, with headless multi-session
 
 License:        Apache-2.0
-URL:            https://github.com/mKenfenheuer/deskland
+URL:            https://github.com/LeisureLinux/deskland
 Source0:        %{name}-%{version}.tar.gz
 
 BuildRequires:  meson >= 1.3.0

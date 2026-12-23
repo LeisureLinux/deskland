@@ -11,7 +11,7 @@ pkgver=0.0.1.r0.g0000000
 pkgrel=1
 pkgdesc='RDP server for Linux and Wayland, with headless multi-session'
 arch=('x86_64' 'aarch64')
-url='https://github.com/mKenfenheuer/deskland'
+url='https://github.com/LeisureLinux/deskland'
 license=('Apache-2.0')
 depends=('openssl' 'systemd-libs' 'libei' 'pipewire' 'mesa' 'libglvnd' 'libva'
          'wayland' 'libxkbcommon' 'pam' 'krb5')
@@ -30,7 +30,7 @@ provides=('deskland')
 conflicts=('deskland')
 backup=('etc/pam.d/deskland')
 install=deskland.install
-source=("$pkgname::git+https://github.com/mKenfenheuer/deskland.git")
+source=("$pkgname::git+https://github.com/LeisureLinux/deskland.git")
 sha256sums=('SKIP')
 
 pkgver() {

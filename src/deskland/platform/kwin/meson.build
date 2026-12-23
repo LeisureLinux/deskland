@@ -38,7 +38,7 @@ deskland_platform_kwin_dep = dependency('', required: false)
 shared_wayland_protocols_dep = get_variable('deskland_wayland_protocols_dep', dependency('', required: false))
 kwin_protocol_args = []
 if shared_wayland_protocols_dep.found()
-  kwin_protocol_args += '-DFARLAND_KWIN_SHARED_DATA_CONTROL=1'
+  kwin_protocol_args += '-DDESKLAND_KWIN_SHARED_DATA_CONTROL=1'
 endif
 kwin_protocol_xmls = {}
 if wayland_client_dep.found() and wayland_scanner.found()

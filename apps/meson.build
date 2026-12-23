@@ -22,13 +22,13 @@ app_args = []
 # Session audio through the user's PipeWire.
 if deskland_pipewire_audio_dep.found()
   app_deps += deskland_pipewire_audio_dep
-  app_args += '-DFARLAND_HAVE_PIPEWIRE_AUDIO=1'
+  app_args += '-DDESKLAND_HAVE_PIPEWIRE_AUDIO=1'
 endif
 # Sharing the running desktop (--share) needs the portal backend.
 if deskland_platform_portal_dep.found()
   app_sources += files('deskland-server/portal_desktop.cpp')
   app_deps += deskland_platform_portal_dep
-  app_args += '-DFARLAND_HAVE_PORTAL=1'
+  app_args += '-DDESKLAND_HAVE_PORTAL=1'
 endif
 # Headless desktops for multi-session (headless.hpp): the dispatcher, the
 # test pattern desktop, and one backend per compositor family. A backend is
@@ -76,7 +76,7 @@ summary(headless_built, section: 'Headless desktops', bool_yn: true)
 if deskland_platform_kwin_dep.found()
   app_sources += files('deskland-server/plasma_headless.cpp')
   app_deps += deskland_platform_kwin_dep
-  app_args += '-DFARLAND_HAVE_KWIN=1'
+  app_args += '-DDESKLAND_HAVE_KWIN=1'
 endif
 if deskland_platform_kwin_dep.found()
   # Lets KWin grant screen casting to the installed programs that attach to a
@@ -119,7 +119,14 @@ agent_deps = [deskland_app_dep, dependency('threads')]
 agent_args = []
 if libsystemd_dep.found()
   agent_deps += libsystemd_dep
-  agent_args += '-DFARLAND_HAVE_LIBSYSTEMD=1'
+  agent_args += '-DDESKLAND_HAVE_LIBSYSTEMD=1'
+endif
+# agent.cpp calls platform::logind::user_session_locked() (seat takeover), so
+# it needs the logind library too -- not only the daemon. Without this the
+# link fails with an undefined reference whenever the portal backend is
+# unavailable and logind_dep resolves to the empty placeholder.
+if deskland_platform_logind_dep.found()
+  agent_deps += deskland_platform_logind_dep
 endif
 deskland_agent_lib = static_library(
   'deskland-agent',
@@ -169,7 +176,7 @@ daemon_deps = [tomlplusplus_dep, deskland_app_dep, dependency('threads')]
 daemon_args = []
 if libsystemd_dep.found()
   daemon_deps += libsystemd_dep
-  daemon_args += '-DFARLAND_HAVE_LIBSYSTEMD=1'
+  daemon_args += '-DDESKLAND_HAVE_LIBSYSTEMD=1'
 endif
 pam_dep = cxx.find_library(
   'pam',
@@ -178,14 +185,14 @@ pam_dep = cxx.find_library(
 )
 if pam_dep.found()
   daemon_deps += pam_dep
-  daemon_args += '-DFARLAND_HAVE_PAM=1'
+  daemon_args += '-DDESKLAND_HAVE_PAM=1'
 endif
 # The seat and the display manager's greeter: desklandd switches the seat to a
 # login screen on behalf of an agent, which as the session's own user is
 # refused it (broker::SeatGreeter).
 if deskland_platform_logind_dep.found()
   daemon_deps += deskland_platform_logind_dep
-  daemon_args += '-DFARLAND_HAVE_LOGIND_SEAT=1'
+  daemon_args += '-DDESKLAND_HAVE_LOGIND_SEAT=1'
 endif
 deskland_daemon_lib = static_library(
   'deskland-daemon',
@@ -227,7 +234,7 @@ desklandd_exe = executable(
   'desklandd',
   'desklandd/main.cpp',
   dependencies: deskland_daemon_dep,
-  cpp_args: '-DFARLAND_AGENT_PATH="@0@"'.format(get_option('prefix') / get_option('bindir') / 'deskland-agent'),
+  cpp_args: '-DDESKLAND_AGENT_PATH="@0@"'.format(get_option('prefix') / get_option('bindir') / 'deskland-agent'),
   install: true,
   install_dir: get_option('sbindir'),
 )
@@ -240,7 +247,7 @@ desklandctl_deps = [deskland_auth_dep]
 desklandctl_args = []
 if libsystemd_dep.found()
   desklandctl_deps += libsystemd_dep
-  desklandctl_args += '-DFARLAND_HAVE_LIBSYSTEMD=1'
+  desklandctl_args += '-DDESKLAND_HAVE_LIBSYSTEMD=1'
 endif
 executable(
   'desklandctl',

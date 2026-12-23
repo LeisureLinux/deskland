@@ -40,7 +40,7 @@ endif
 
 deskland_platform_portal_dep = dependency('', required: false)
 if sd_bus_dep.found() and libei_dep.found() and pipewire_dep.found()
-  portal_compile_args = sd_bus_dep.name() == 'basu' ? ['-DFARLAND_SD_BUS_BASU'] : []
+  portal_compile_args = sd_bus_dep.name() == 'basu' ? ['-DDESKLAND_SD_BUS_BASU'] : []
   portal_deps = [deskland_codec_dep, sd_bus_dep, libei_dep, pipewire_dep]
   portal_private_args = []
   portal_private_deps = []
@@ -49,12 +49,12 @@ if sd_bus_dep.found() and libei_dep.found() and pipewire_dep.found()
   gbm_dep = dependency('gbm', required: false, include_type: 'system')
   egl_dep = dependency('egl', required: false, include_type: 'system')
   if gbm_dep.found() and egl_dep.found()
-    portal_private_args += '-DFARLAND_HAVE_GBM=1'
+    portal_private_args += '-DDESKLAND_HAVE_GBM=1'
     portal_private_deps += [gbm_dep, egl_dep]
   endif
   # ei_touch_cancel() arrived after libei 1.2; without it a canceled touch is lifted.
   if meson.get_compiler('cpp').has_header_symbol('libei.h', 'ei_touch_cancel', dependencies: libei_dep)
-    portal_private_args += '-DFARLAND_HAVE_EI_TOUCH_CANCEL=1'
+    portal_private_args += '-DDESKLAND_HAVE_EI_TOUCH_CANCEL=1'
   endif
 
   deskland_platform_portal_lib = static_library(

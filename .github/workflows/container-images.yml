@@ -35,7 +35,7 @@ jobs:
   build:
     # Only this repository publishes: a fork's images are not this
     # project's.
-    if: github.repository == 'mKenfenheuer/deskland'
+    if: github.repository == 'LeisureLinux/deskland'
     strategy:
       fail-fast: false
       matrix:

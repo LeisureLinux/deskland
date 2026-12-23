@@ -41,9 +41,9 @@ subdir('apps')
 # flag says nothing our code needs, so the last word is ours. Dependency
 # arguments come before a target's own, so this cancels it.
 unit_test_args = [
-  '-DFARLAND_TEST_DATA_DIR="@0@"'.format(meson.current_source_dir() / 'data'),
+  '-DDESKLAND_TEST_DATA_DIR="@0@"'.format(meson.current_source_dir() / 'data'),
   # data/deskland.toml, the file the package installs as /etc/deskland/deskland.toml.
-  '-DFARLAND_SOURCE_DATA_DIR="@0@"'.format(meson.project_source_root() / 'data'),
+  '-DDESKLAND_SOURCE_DATA_DIR="@0@"'.format(meson.project_source_root() / 'data'),
 ]
 unit_test_args += cxx.get_supported_arguments('-fstrict-overflow')
 

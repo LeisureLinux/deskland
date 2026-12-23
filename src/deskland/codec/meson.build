@@ -7,7 +7,7 @@ zlib_dep = dependency('zlib', required: get_option('png'))
 codec_args = deskland_safe_buffer_args
 codec_deps = [deskland_base_dep]
 if zlib_dep.found()
-  codec_args += '-DFARLAND_HAVE_ZLIB=1'
+  codec_args += '-DDESKLAND_HAVE_ZLIB=1'
   codec_deps += zlib_dep
 endif
 

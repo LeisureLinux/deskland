@@ -12,7 +12,7 @@ kerberos_opt = get_option('kerberos')
 krb5_gssapi_dep = dependency('krb5-gssapi', required: kerberos_opt, include_type: 'system')
 have_kerberos = krb5_gssapi_dep.found()
 deskland_auth_deps = [deskland_base_dep, deskland_openssl_dep]
-deskland_auth_args = ['-DFARLAND_HAVE_KERBEROS=@0@'.format(have_kerberos ? 1 : 0)]
+deskland_auth_args = ['-DDESKLAND_HAVE_KERBEROS=@0@'.format(have_kerberos ? 1 : 0)]
 if have_kerberos
   deskland_auth_deps += krb5_gssapi_dep
 endif
