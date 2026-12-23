@@ -340,6 +340,10 @@ public:
     /// already decided who this is, so a stack that turns the password down
     /// (an account password that is not the RDP one, say) only means a
     /// locked keyring, never a refused session.
+    ///
+    /// An empty `password` is the same story one step further: a broker that
+    /// authenticates elsewhere and hands out one-time RDP tokens leaves no
+    /// password to delegate, and the session opens on NLA's decision alone.
     bool open(const std::string& user, const std::string& rhost, DesktopKind desktop, const std::string& password)
     {
         // PAM keeps the conversation's pointer for the whole handle, and the
@@ -376,11 +380,26 @@ public:
             log::error(log_component, "PAM refuses the account {}: {}", user, error(last_));
             return false;
         }
-        if ((last_ = pam_setcred(handle_, PAM_ESTABLISH_CRED)) != PAM_SUCCESS) {
-            log::error(log_component, "PAM credentials for {}: {}", user, error(last_));
-            return false;
+        // A client that authenticated without delegating a password (a broker
+        // handing out one-time RDP tokens over SSO, say) leaves nothing for the
+        // auth stack to build credentials from, so pam_setcred has no authtok
+        // and fails. NLA already decided who this is; refusing here would turn
+        // a keyring nobody can unlock into a session that never opens, which is
+        // the opposite of what the note above promises. Only the delegated case
+        // stays fatal: there a setcred failure means something did go wrong.
+        const int cred_rc = pam_setcred(handle_, PAM_ESTABLISH_CRED);
+        if (cred_rc != PAM_SUCCESS) {
+            if (!password.empty()) {
+                log::error(log_component, "PAM credentials for {}: {}", user, error(cred_rc));
+                return false;
+            }
+            log::info(log_component,
+                      "PAM establishes no credentials for {} ({}); the session opens with its "
+                      "keyring locked",
+                      user, error(cred_rc));
+        } else {
+            credentials_ = true;
         }
-        credentials_ = true;
         if ((last_ = pam_open_session(handle_, 0)) != PAM_SUCCESS) {
             log::error(log_component, "PAM session for {}: {}", user, error(last_));
             return false;
