@@ -87,14 +87,26 @@ jobs:
           # dpkg-deb --contents prints paths with a leading ./ (./usr/sbin/...),
           # so match on the suffix, not on a space before the path.
           listing=$(dpkg-deb --contents "$deb")
+
+          # Paths that must be present exactly. The PAM module is deliberately
+          # not among them: Debian puts it under the multiarch directory
+          # (usr/lib/x86_64-linux-gnu/security/ on amd64, aarch64-linux-gnu on
+          # arm64), which make-deb.sh leaves where meson installed it rather
+          # than hardcoding a path per architecture. It is checked by name below.
           for want in usr/sbin/desklandd usr/bin/desklandctl \
-                      usr/lib/security/pam_deskland.so \
+                      usr/bin/deskland-server usr/bin/deskland-agent \
                       usr/share/deskland/deskland.toml; do
             echo "$listing" | grep -q "\./$want\$" || {
               echo "::error::the package is missing $want"
               exit 1
             }
           done
+
+          # The PAM module, wherever the architecture put it.
+          echo "$listing" | grep -qE '\./usr/lib/[^/]+/security/pam_deskland\.so$' || {
+            echo "::error::the package is missing pam_deskland.so"
+            exit 1
+          }
           # Nothing may still carry the old name.
           if dpkg-deb --contents "$deb" | grep -qi farland; then
             echo "::error::the package still contains farland paths"
