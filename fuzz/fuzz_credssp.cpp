@@ -9,9 +9,9 @@
 //            the other byte by byte; both must end in the same state with the
 //            same output.
 
-#include <farland/auth/credssp.hpp>
-#include <farland/auth/spnego.hpp>
-#include <farland/base/assert.hpp>
+#include <deskland/auth/credssp.hpp>
+#include <deskland/auth/spnego.hpp>
+#include <deskland/base/assert.hpp>
 
 #include "fuzz.hpp"
 
@@ -24,9 +24,9 @@
 
 namespace {
 
-using namespace farland;
-namespace credssp = farland::auth::credssp;
-namespace spnego = farland::auth::spnego;
+using namespace deskland;
+namespace credssp = deskland::auth::credssp;
+namespace spnego = deskland::auth::spnego;
 using Bytes = std::vector<std::byte>;
 
 /// The key the Acceptor binds to. Short, so that a v2-4 pubKeyAuth (the raw
@@ -105,9 +105,9 @@ void check_ts_request(std::span<const std::byte> input)
     if (!decoded.has_value()) {
         return;
     }
-    FARLAND_ASSERT(frame.has_value() && frame->has_value() && **frame == input.size());
+    DESKLAND_ASSERT(frame.has_value() && frame->has_value() && **frame == input.size());
     const auto again = credssp::decode_ts_request(credssp::encode(*decoded));
-    FARLAND_ASSERT(again.has_value() && *again == *decoded);
+    DESKLAND_ASSERT(again.has_value() && *again == *decoded);
 }
 
 void check_spnego(std::span<const std::byte> input)
@@ -118,7 +118,7 @@ void check_spnego(std::span<const std::byte> input)
     }
     const Bytes encoded = std::visit([](const auto& token) { return spnego::encode(token); }, *decoded);
     const auto again = spnego::decode(encoded);
-    FARLAND_ASSERT(again.has_value() && *again == *decoded);
+    DESKLAND_ASSERT(again.has_value() && *again == *decoded);
     static_cast<void>(spnego::is_raw_ntlm(input));
 }
 
@@ -129,7 +129,7 @@ void check_ts_credentials(std::span<const std::byte> input)
         return;
     }
     const auto again = credssp::decode_ts_credentials(credssp::encode(*decoded));
-    FARLAND_ASSERT(again.has_value() && *again == *decoded);
+    DESKLAND_ASSERT(again.has_value() && *again == *decoded);
     if (const auto* password = std::get_if<credssp::TsPasswordCreds>(&decoded->credentials)) {
         static_cast<void>(credssp::to_password_credentials(*password));
     }
@@ -151,9 +151,9 @@ void run_acceptors(std::span<const std::byte> input, std::uint32_t max_version)
     for (std::size_t i = 0; i < input.size(); ++i) {
         bytewise.receive(input.subspan(i, 1));
     }
-    FARLAND_ASSERT(bytewise.status() == whole.status());
-    FARLAND_ASSERT(bytewise.take_output() == whole_output);
-    FARLAND_ASSERT(bytewise.take_remaining_input() == whole_rest);
+    DESKLAND_ASSERT(bytewise.status() == whole.status());
+    DESKLAND_ASSERT(bytewise.take_output() == whole_output);
+    DESKLAND_ASSERT(bytewise.take_remaining_input() == whole_rest);
 }
 
 }  // namespace

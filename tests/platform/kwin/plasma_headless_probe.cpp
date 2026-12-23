@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Manual check of the headless Plasma desktop against a real KWin (not run as
-// a test), the twin of farland-gnome-headless-probe: starts a session (or
+// a test), the twin of deskland-gnome-headless-probe: starts a session (or
 // attaches to the running one with --attach), then asks for each layout in
 // turn and reports the screens the desktop ends up with.
 //
-//   farland-plasma-headless-probe [--attach] [--keymap LAYOUT] [--hold SECONDS]
+//   deskland-plasma-headless-probe [--attach] [--keymap LAYOUT] [--hold SECONDS]
 //       1600x900 1280x720,1024x768 800x600
 //
 // Each argument is one layout: the client monitors' sizes, comma-separated.
@@ -19,7 +19,7 @@
 // output while the session is not active on its seat; --poke moves the
 // pointer each second while it holds.
 
-#include <farland/base/log.hpp>
+#include <deskland/base/log.hpp>
 
 #include "plasma_headless.hpp"
 
@@ -93,7 +93,7 @@ private:
 /// Dispatches and takes frames, as a session would, for `seconds` or until
 /// `done()`. With `rate`, reports the frames each screen gives per second.
 template <class Done>
-bool run(farland::app::Desktop& desktop, int seconds, Done done, FrameRate* rate = nullptr, bool poke = false)
+bool run(deskland::app::Desktop& desktop, int seconds, Done done, FrameRate* rate = nullptr, bool poke = false)
 {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(seconds);
     while (std::chrono::steady_clock::now() < deadline) {
@@ -136,8 +136,8 @@ bool run(farland::app::Desktop& desktop, int seconds, Done done, FrameRate* rate
 
 int main(int argc, char** argv)
 {
-    farland::app::HeadlessOptions options;
-    options.kind = farland::app::HeadlessKind::plasma;
+    deskland::app::HeadlessOptions options;
+    options.kind = deskland::app::HeadlessKind::plasma;
     std::vector<std::vector<Size>> layouts;
     int hold = 0;
     bool poke = false;
@@ -150,7 +150,7 @@ int main(int argc, char** argv)
         } else if (arg == "--keymap" && i + 1 < argc) {
             options.keymap_layout = argv[++i];
         } else if (arg == "--debug") {
-            farland::log::set_level(farland::log::Level::debug);
+            deskland::log::set_level(deskland::log::Level::debug);
         } else if (arg == "--baseline" && i + 1 < argc) {
             baseline = std::atoi(argv[++i]);  // NOLINT(cert-err34-c)
         } else if (arg == "--keep-seat") {
@@ -163,7 +163,7 @@ int main(int argc, char** argv)
             layouts.push_back(parse_layout(arg));
         }
     }
-    auto started = farland::app::start_plasma_headless(options);
+    auto started = deskland::app::start_plasma_headless(options);
     if (!started) {
         std::printf("cannot start: %s\n", std::string(started.error().message()).c_str());
         return 1;

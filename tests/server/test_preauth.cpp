@@ -4,9 +4,9 @@
 // Pre-authentication: protocol selection, the TLS switch and the NLA
 // handshake, driven through a scripted NlaAcceptor.
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/x224.hpp>
-#include <farland/server/preauth.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/x224.hpp>
+#include <deskland/server/preauth.hpp>
 
 #include "support/bytes.hpp"
 #include "support/client_pdus.hpp"
@@ -17,45 +17,45 @@
 #include <memory>
 #include <vector>
 
-namespace proto = farland::proto;
-namespace ev = farland::server::preauth_event;
-using farland::Reader;
-using farland::to_hex;
-using farland::server::PreAuth;
-using farland::server::PreAuthConfig;
-using farland::server::PreAuthEvent;
+namespace proto = deskland::proto;
+namespace ev = deskland::server::preauth_event;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::server::PreAuth;
+using deskland::server::PreAuthConfig;
+using deskland::server::PreAuthEvent;
 using Bytes = std::vector<std::byte>;
-using Status = farland::auth::NlaAcceptor::Status;
+using Status = deskland::auth::NlaAcceptor::Status;
 
 namespace {
 
 /// An NlaAcceptor that answers "ok" to "hello" and then succeeds, or fails on
 /// anything else. Stands in for CredSSP here; CredSSP has its own tests.
-class ScriptedNla final : public farland::auth::NlaAcceptor {
+class ScriptedNla final : public deskland::auth::NlaAcceptor {
 public:
     void receive(std::span<const std::byte> bytes) override
     {
         input_.insert(input_.end(), bytes.begin(), bytes.end());
-        const Bytes hello = farland::test::hex("68 65 6c 6c 6f");
+        const Bytes hello = deskland::test::hex("68 65 6c 6c 6f");
         if (status_ != Status::in_progress || input_.size() < hello.size()) {
             return;
         }
         if (!std::equal(hello.begin(), hello.end(), input_.begin())) {
             status_ = Status::failed;
-            output_ = farland::test::hex("ee");  // stands in for the CredSSP error TSRequest
+            output_ = deskland::test::hex("ee");  // stands in for the CredSSP error TSRequest
             return;
         }
-        output_ = farland::test::hex("6f 6b");
+        output_ = deskland::test::hex("6f 6b");
         remaining_.assign(input_.begin() + static_cast<std::ptrdiff_t>(hello.size()), input_.end());
         status_ = Status::succeeded;
     }
     std::vector<std::byte> take_output() override { return std::exchange(output_, {}); }
     Status status() const noexcept override { return status_; }
     std::vector<std::byte> take_remaining_input() override { return std::exchange(remaining_, {}); }
-    const farland::auth::Identity& identity() const noexcept override { return identity_; }
-    std::optional<farland::auth::PasswordCredentials> take_credentials() override
+    const deskland::auth::Identity& identity() const noexcept override { return identity_; }
+    std::optional<deskland::auth::PasswordCredentials> take_credentials() override
     {
-        return farland::auth::PasswordCredentials{"LAB", "alice", farland::SecretString("pw")};
+        return deskland::auth::PasswordCredentials{"LAB", "alice", deskland::SecretString("pw")};
     }
     std::string_view failure_reason() const noexcept override { return "scripted failure"; }
 
@@ -64,7 +64,7 @@ private:
     Bytes output_;
     Bytes remaining_;
     Status status_ = Status::in_progress;
-    farland::auth::Identity identity_{"alice", "LAB"};
+    deskland::auth::Identity identity_{"alice", "LAB"};
 };
 
 PreAuth::NlaFactory scripted()
@@ -91,7 +91,7 @@ proto::ConnectionConfirm confirm_of(const Bytes& bytes)
 
 std::uint32_t selected(PreAuth& p, std::uint32_t requested)
 {
-    p.receive(farland::test::client::connection_request(requested));
+    p.receive(deskland::test::client::connection_request(requested));
     const auto confirm = confirm_of(p.take_output());
     return std::get<proto::NegotiationResponse>(confirm.result).selected_protocol;
 }
@@ -125,7 +125,7 @@ TEST_CASE("Clients that cannot do what the server requires get RDP_NEG_FAILURE")
 {
     {
         PreAuth p({}, scripted());  // NLA required
-        p.receive(farland::test::client::connection_request(proto::protocol::ssl));
+        p.receive(deskland::test::client::connection_request(proto::protocol::ssl));
         const auto confirm = confirm_of(p.take_output());
         CHECK(std::get<proto::NegotiationFailureCode>(confirm.result) ==
               proto::NegotiationFailureCode::hybrid_required_by_server);
@@ -133,7 +133,7 @@ TEST_CASE("Clients that cannot do what the server requires get RDP_NEG_FAILURE")
     }
     {
         PreAuth p(PreAuthConfig{proto::protocol::ssl, false, false});
-        p.receive(farland::test::client::connection_request(proto::protocol::rdp));
+        p.receive(deskland::test::client::connection_request(proto::protocol::rdp));
         const auto confirm = confirm_of(p.take_output());
         CHECK(std::get<proto::NegotiationFailureCode>(confirm.result) ==
               proto::NegotiationFailureCode::ssl_required_by_server);
@@ -146,7 +146,7 @@ TEST_CASE("Clients that cannot do what the server requires get RDP_NEG_FAILURE")
 TEST_CASE("TLS-only pre-authentication is ready right after the handshake")
 {
     PreAuth p(PreAuthConfig{proto::protocol::ssl, false, false});
-    p.receive(farland::test::client::connection_request(proto::protocol::ssl));
+    p.receive(deskland::test::client::connection_request(proto::protocol::ssl));
     static_cast<void>(p.take_output());
     auto evs = events(p);
     REQUIRE(evs.size() == 1);
@@ -165,16 +165,16 @@ TEST_CASE("TLS-only pre-authentication is ready right after the handshake")
 TEST_CASE("HYBRID_EX: NLA, then the Early User Authorization Result, then the MCS stream")
 {
     PreAuth p({}, scripted());
-    p.receive(farland::test::client::connection_request(proto::protocol::ssl | proto::protocol::hybrid_ex));
+    p.receive(deskland::test::client::connection_request(proto::protocol::ssl | proto::protocol::hybrid_ex));
     static_cast<void>(p.take_output());
     static_cast<void>(events(p));
     p.tls_established();
     CHECK(p.state() == PreAuth::State::nla);
 
     // "hello" completes the scripted NLA; the bytes after it belong to MCS.
-    p.receive(farland::test::hex("68 65 6c"));
+    p.receive(deskland::test::hex("68 65 6c"));
     CHECK(p.take_output().empty());
-    p.receive(farland::test::hex("6c 6f 03 00"));
+    p.receive(deskland::test::hex("6c 6f 03 00"));
     CHECK(to_hex(p.take_output()) == "6f 6b 00 00 00 00");  // NLA reply, then AUTHZ_SUCCESS
     auto evs = events(p);
     REQUIRE(evs.size() == 2);
@@ -185,17 +185,17 @@ TEST_CASE("HYBRID_EX: NLA, then the Early User Authorization Result, then the MC
     CHECK(std::holds_alternative<ev::Ready>(evs[1]));
     CHECK(p.negotiation().identity->user == "alice");
 
-    p.receive(farland::test::hex("00 13"));  // more MCS bytes before the caller switched over
+    p.receive(deskland::test::hex("00 13"));  // more MCS bytes before the caller switched over
     CHECK(to_hex(p.take_remaining_input()) == "03 00 00 13");
 }
 
 TEST_CASE("HYBRID sends no Early User Authorization Result")
 {
     PreAuth p({}, scripted());
-    p.receive(farland::test::client::connection_request(proto::protocol::hybrid));
+    p.receive(deskland::test::client::connection_request(proto::protocol::hybrid));
     static_cast<void>(p.take_output());
     p.tls_established();
-    p.receive(farland::test::hex("68 65 6c 6c 6f"));
+    p.receive(deskland::test::hex("68 65 6c 6c 6f"));
     CHECK(to_hex(p.take_output()) == "6f 6b");
     CHECK(p.state() == PreAuth::State::ready);
 }
@@ -203,11 +203,11 @@ TEST_CASE("HYBRID sends no Early User Authorization Result")
 TEST_CASE("A failed NLA handshake flushes the acceptor's error and fails")
 {
     PreAuth p({}, scripted());
-    p.receive(farland::test::client::connection_request(proto::protocol::hybrid));
+    p.receive(deskland::test::client::connection_request(proto::protocol::hybrid));
     static_cast<void>(p.take_output());
     static_cast<void>(events(p));
     p.tls_established();
-    p.receive(farland::test::hex("62 61 64 21 21"));
+    p.receive(deskland::test::hex("62 61 64 21 21"));
     CHECK(to_hex(p.take_output()) == "ee");
     const auto evs = events(p);
     REQUIRE(evs.size() == 1);
@@ -219,25 +219,25 @@ TEST_CASE("Protocol violations before TLS fail the connection")
 {
     {
         PreAuth p({}, scripted());
-        auto request = farland::test::client::connection_request(proto::protocol::hybrid);
+        auto request = deskland::test::client::connection_request(proto::protocol::hybrid);
         request.push_back(std::byte{0x16});  // a TLS record before the Connection Confirm
         p.receive(request);
         CHECK(p.state() == PreAuth::State::failed);
     }
     {
         PreAuth p({}, scripted());
-        p.receive(farland::test::client::connection_request(proto::protocol::hybrid));
-        p.receive(farland::test::hex("16 03 01"));  // plaintext after the confirm, not through TLS
+        p.receive(deskland::test::client::connection_request(proto::protocol::hybrid));
+        p.receive(deskland::test::hex("16 03 01"));  // plaintext after the confirm, not through TLS
         CHECK(p.state() == PreAuth::State::failed);
     }
     {
         PreAuth p({}, scripted());
-        p.receive(farland::test::hex("00 08 00 00 00 00 00 00"));  // fast-path, not a TPKT
+        p.receive(deskland::test::hex("00 08 00 00 00 00 00 00"));  // fast-path, not a TPKT
         CHECK(p.state() == PreAuth::State::failed);
     }
     {
         PreAuth p({}, scripted());
-        p.receive(farland::test::hex("ff ff"));
+        p.receive(deskland::test::hex("ff ff"));
         CHECK(p.state() == PreAuth::State::failed);
     }
 }
@@ -246,7 +246,7 @@ TEST_CASE("The negotiation response advertises GFX only when configured")
 {
     const auto flags_for = [](bool gfx) {
         PreAuth p(PreAuthConfig{proto::protocol::ssl, false, gfx});
-        p.receive(farland::test::client::connection_request(proto::protocol::ssl));
+        p.receive(deskland::test::client::connection_request(proto::protocol::ssl));
         return std::get<proto::NegotiationResponse>(confirm_of(p.take_output()).result).flags;
     };
     CHECK(flags_for(false) == proto::neg_rsp_flags::extended_client_data_supported);

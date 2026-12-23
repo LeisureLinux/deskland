@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/portal/pixel_formats.hpp>
+#include <deskland/platform/portal/pixel_formats.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 #include <spa/param/video/raw.h>
@@ -11,8 +11,8 @@
 #include <string_view>
 #include <vector>
 
-using farland::platform::Rect;
-using namespace farland::platform::portal;
+using deskland::platform::Rect;
+using namespace deskland::platform::portal;
 
 namespace {
 

@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
+# SPDX-License-Identifier: Apache-2.0
+[Desktop Entry]
+Type=Application
+Name=deskland keyboard layout
+Comment=Applies DESKLAND_KEYBOARD to the session
+Exec=/usr/local/bin/deskland-keyboard
+OnlyShowIn=GNOME;
+NoDisplay=true

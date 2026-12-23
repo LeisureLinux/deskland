@@ -6,16 +6,16 @@
 // after the MCS connect, or an active Connection. The server must never
 // crash, whatever arrives, and its own output must stay well formed.
 
-#include <farland/base/assert.hpp>
-#include <farland/proto/client_info.hpp>
-#include <farland/proto/framing.hpp>
-#include <farland/proto/gcc.hpp>
-#include <farland/proto/mcs.hpp>
-#include <farland/proto/security.hpp>
-#include <farland/proto/share.hpp>
-#include <farland/proto/x224.hpp>
-#include <farland/server/connection.hpp>
-#include <farland/server/preauth.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/proto/client_info.hpp>
+#include <deskland/proto/framing.hpp>
+#include <deskland/proto/gcc.hpp>
+#include <deskland/proto/mcs.hpp>
+#include <deskland/proto/security.hpp>
+#include <deskland/proto/share.hpp>
+#include <deskland/proto/x224.hpp>
+#include <deskland/server/connection.hpp>
+#include <deskland/server/preauth.hpp>
 
 #include "fuzz.hpp"
 
@@ -24,7 +24,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 namespace mcs = proto::mcs;
 namespace gcc = proto::gcc;
 namespace caps = proto::caps;
@@ -57,7 +57,7 @@ void check_framing(std::span<const std::byte> out)
 {
     while (!out.empty()) {
         const auto frame = proto::peek_frame(out);
-        FARLAND_ASSERT(frame.has_value() && frame->has_value() && (*frame)->length <= out.size());
+        DESKLAND_ASSERT(frame.has_value() && frame->has_value() && (*frame)->length <= out.size());
         out = out.subspan((*frame)->length);
     }
 }
@@ -125,7 +125,7 @@ void activate(server::Connection& c)
     data_pdu(proto::Control{proto::control_action::cooperate, 0, 0});
     data_pdu(proto::Control{proto::control_action::request_control, 0, 0});
     data_pdu(proto::FontList{});
-    FARLAND_ASSERT(c.active());
+    DESKLAND_ASSERT(c.active());
 }
 
 /// Pre-authentication from the first byte, under a TLS-only policy (the NLA

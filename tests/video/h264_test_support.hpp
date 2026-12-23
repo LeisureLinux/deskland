@@ -11,8 +11,8 @@
 #include <vector>
 
 /// Helpers shared by the H.264 encoder tests: running ffmpeg and ffprobe
-/// (FARLAND_FFMPEG, FARLAND_FFPROBE), temporary files and PSNR.
-namespace farland::test {
+/// (DESKLAND_FFMPEG, DESKLAND_FFPROBE), temporary files and PSNR.
+namespace deskland::test {
 
 /// The environment variable `name`, or `fallback` if it is unset or empty.
 [[nodiscard]] std::string env_or(const char* name, const std::string& fallback);
@@ -60,4 +60,4 @@ struct Psnr {
 [[nodiscard]] std::map<std::string, std::vector<std::string>>
 probe_h264(const std::string& ffprobe, std::span<const std::byte> stream, const std::string& entries);
 
-}  // namespace farland::test
+}  // namespace deskland::test

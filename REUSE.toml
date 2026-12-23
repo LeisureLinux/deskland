@@ -24,11 +24,11 @@ SPDX-License-Identifier = "Apache-2.0"
 # Each file carries its licence text.
 [[annotations]]
 path = [
-  "src/farland/platform/wlroots/protocols/ext-image-capture-source-v1.xml",
-  "src/farland/platform/wlroots/protocols/ext-image-copy-capture-v1.xml",
-  "src/farland/platform/wlroots/protocols/virtual-keyboard-unstable-v1.xml",
-  "src/farland/platform/wlroots/protocols/wlr-screencopy-unstable-v1.xml",
-  "src/farland/platform/wlroots/protocols/wlr-virtual-pointer-unstable-v1.xml",
+  "src/deskland/platform/wlroots/protocols/ext-image-capture-source-v1.xml",
+  "src/deskland/platform/wlroots/protocols/ext-image-copy-capture-v1.xml",
+  "src/deskland/platform/wlroots/protocols/virtual-keyboard-unstable-v1.xml",
+  "src/deskland/platform/wlroots/protocols/wlr-screencopy-unstable-v1.xml",
+  "src/deskland/platform/wlroots/protocols/wlr-virtual-pointer-unstable-v1.xml",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = [
@@ -47,10 +47,10 @@ SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = [
-  "src/farland/platform/wlroots/protocols/ext-data-control-v1.xml",
-  "src/farland/platform/wlroots/protocols/ext-foreign-toplevel-list-v1.xml",
-  "src/farland/platform/wlroots/protocols/wlr-data-control-unstable-v1.xml",
-  "src/farland/platform/wlroots/protocols/wlr-output-management-unstable-v1.xml",
+  "src/deskland/platform/wlroots/protocols/ext-data-control-v1.xml",
+  "src/deskland/platform/wlroots/protocols/ext-foreign-toplevel-list-v1.xml",
+  "src/deskland/platform/wlroots/protocols/wlr-data-control-unstable-v1.xml",
+  "src/deskland/platform/wlroots/protocols/wlr-output-management-unstable-v1.xml",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = [
@@ -67,7 +67,7 @@ SPDX-License-Identifier = "HPND-sell-variant"
 # Vendored from wayland-protocols (staging), which keeps its licence in the
 # copyright element instead of SPDX tags.
 [[annotations]]
-path = "src/farland/platform/kwin/protocols/ext-data-control-v1.xml"
+path = "src/deskland/platform/kwin/protocols/ext-data-control-v1.xml"
 precedence = "aggregate"
 SPDX-FileCopyrightText = [
   "2018 Simon Ser",

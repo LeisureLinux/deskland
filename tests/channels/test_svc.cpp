@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/svc.hpp>
+#include <deskland/channels/svc.hpp>
 
 #include "support/bytes.hpp"
 
@@ -11,11 +11,11 @@
 #include <optional>
 #include <vector>
 
-using farland::Errc;
-using farland::Reader;
-using farland::Writer;
-using farland::test::hex;
-namespace svc = farland::channels::svc;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::Writer;
+using deskland::test::hex;
+namespace svc = deskland::channels::svc;
 
 namespace {
 

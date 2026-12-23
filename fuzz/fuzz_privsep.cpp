@@ -6,8 +6,8 @@
 // messages must round-trip, and the monitor must never accept an identity it
 // did not verify.
 
-#include <farland/base/assert.hpp>
-#include <farland/server/privsep.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/server/privsep.hpp>
 
 #include "fuzz.hpp"
 
@@ -15,7 +15,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 namespace privsep = server::privsep;
 
 /// Accepts user "alice" when the NT response starts with 0xAA.
@@ -56,15 +56,15 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         if (const auto message = privsep::decode(frame); message.has_value()) {
             const auto encoded = privsep::encode(*message);
             const auto again = privsep::decode(encoded);
-            FARLAND_ASSERT(again.has_value());
-            FARLAND_ASSERT(privsep::encode(*again) == encoded);
+            DESKLAND_ASSERT(again.has_value());
+            DESKLAND_ASSERT(privsep::encode(*again) == encoded);
         }
         if (!monitor.handle(frame).has_value()) {
             break;  // the monitor drops a misbehaving network process
         }
         if (const auto accepted = monitor.take_authenticated(); accepted && accepted->identity) {
-            FARLAND_ASSERT(verifier.verified_alice);
-            FARLAND_ASSERT(accepted->identity->user == "alice");
+            DESKLAND_ASSERT(verifier.verified_alice);
+            DESKLAND_ASSERT(accepted->identity->user == "alice");
         }
     }
     return 0;

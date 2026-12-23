@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/disp.hpp>
-#include <farland/channels/drdynvc.hpp>
-#include <farland/channels/svc.hpp>
-#include <farland/server/display_control.hpp>
+#include <deskland/channels/disp.hpp>
+#include <deskland/channels/drdynvc.hpp>
+#include <deskland/channels/svc.hpp>
+#include <deskland/server/display_control.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -13,12 +13,12 @@
 #include <utility>
 #include <vector>
 
-namespace dyn = farland::channels::drdynvc;
-namespace disp = farland::channels::disp;
-namespace svc = farland::channels::svc;
-using farland::server::DisplayControl;
-using farland::server::DisplayLayout;
-using farland::server::DynamicChannels;
+namespace dyn = deskland::channels::drdynvc;
+namespace disp = deskland::channels::disp;
+namespace svc = deskland::channels::svc;
+using deskland::server::DisplayControl;
+using deskland::server::DisplayLayout;
+using deskland::server::DynamicChannels;
 using Bytes = std::vector<std::byte>;
 using namespace std::chrono_literals;
 
@@ -99,7 +99,7 @@ TEST_CASE("Display control: [MS-RDPEDISP] 3.2.5.1 capabilities first, then debou
     auto pdus = f.client.take();
     REQUIRE(pdus.size() == 1);
     const auto caps = disp::decode(std::get<dyn::Data>(pdus[0]).data).value();
-    CHECK(std::get<disp::CapsPdu>(caps) == farland::server::DisplayLimits{}.caps());
+    CHECK(std::get<disp::CapsPdu>(caps) == deskland::server::DisplayLimits{}.caps());
 
     // The current size again: nothing to do.
     f.deliver(dyn::Data{f.id, layout(1024, 768)}, f.t0);

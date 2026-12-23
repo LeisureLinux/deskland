@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/input.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/input.hpp>
 
 #include "support/bytes.hpp"
 
@@ -10,12 +10,12 @@
 
 #include <vector>
 
-namespace proto = farland::proto;
-using farland::Errc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
-using farland::test::hex;
+namespace proto = deskland::proto;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
+using deskland::test::hex;
 
 namespace {
 

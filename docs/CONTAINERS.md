@@ -1,15 +1,15 @@
-# Containers: farland without a host to install it on
+# Containers: deskland without a host to install it on
 
-farland comes in three container images. One serves a synthetic test
+deskland comes in three container images. One serves a synthetic test
 desktop and needs nothing. The other two are a whole Ubuntu desktop,
-GNOME or Plasma, with farlandd in front of it, the way a host with the
+GNOME or Plasma, with desklandd in front of it, the way a host with the
 package installed would run it.
 
 | Image | Built from | What a client gets | Needs |
 |---|---|---|---|
-| `farland` | `packaging/container/Containerfile` | the test pattern: colour bars, a bouncing square, the pointer, the keys pressed | nothing |
-| `farland-gnome` | `packaging/container/Containerfile.desktop`, target `gnome` | Ubuntu's GNOME session, through GDM | `--privileged` |
-| `farland-plasma` | `packaging/container/Containerfile.desktop`, target `plasma` | Kubuntu's Plasma session, started by farlandd | `--privileged` and a GPU render node |
+| `deskland` | `packaging/container/Containerfile` | the test pattern: colour bars, a bouncing square, the pointer, the keys pressed | nothing |
+| `deskland-gnome` | `packaging/container/Containerfile.desktop`, target `gnome` | Ubuntu's GNOME session, through GDM | `--privileged` |
+| `deskland-plasma` | `packaging/container/Containerfile.desktop`, target `plasma` | Kubuntu's Plasma session, started by desklandd | `--privileged` and a GPU render node |
 
 Tried on macOS (Apple silicon) with Windows App: GNOME under Docker Desktop,
 and Plasma under Podman. The desktop images have not been run on a Linux
@@ -17,26 +17,26 @@ host yet.
 
 ## The test pattern
 
-`farland-server` in an image, with no compositor, systemd or login behind
+`deskland-server` in an image, with no compositor, systemd or login behind
 it: something to point a client at to see the protocol work.
 
 ```sh
-podman build -t farland -f packaging/container/Containerfile .
-podman run --rm -p 3389:3389 -e FARLAND_USER=alice -e FARLAND_PASSWORD=secret farland
+podman build -t deskland -f packaging/container/Containerfile .
+podman run --rm -p 3389:3389 -e DESKLAND_USER=alice -e DESKLAND_PASSWORD=secret deskland
 xfreerdp3 /v:localhost:3389 /u:alice /p:secret /cert:ignore /gfx:progressive
 ```
 
-Anything after the image name goes to `farland-server`, for example
+Anything after the image name goes to `deskland-server`, for example
 `--gfx-codec avc420 --log-level debug`. `packaging/container/entrypoint.sh`
 lists the variables it reads.
 
 ## The desktop images
 
 Each desktop image is systemd, logind, D-Bus, polkit, PipeWire and the
-farland Debian package, with `farlandd.service` on port 3389, as on an
+deskland Debian package, with `desklandd.service` on port 3389, as on an
 installed host. A client logs in with NLA and gets a headless session of its
 own, which keeps running when it disconnects. [MULTI-SESSION.md](MULTI-SESSION.md)
-describes farlandd itself; here it runs as it would anywhere else.
+describes desklandd itself; here it runs as it would anywhere else.
 
 - **GNOME:** Ubuntu's session (Yaru, the dock, the settings daemons), with
   Settings, GNOME Software, Ptyxis, Files, Text Editor, System Monitor,
@@ -44,13 +44,13 @@ describes farlandd itself; here it runs as it would anywhere else.
   factory (`gdm_display = "headless"`), because the container has no seat.
 - **Plasma:** Kubuntu's session, with System Settings, Discover, Konsole,
   Dolphin, Kate, Ark, Gwenview, Okular, Spectacle and System Monitor. There
-  is no display manager: farlandd opens the session and starts KWin on its
+  is no display manager: desklandd opens the session and starts KWin on its
   virtual backend itself.
 - **Both:** Firefox from Mozilla's repository. Ubuntu's `firefox` package
   only installs the snap, and snapd does not run in a container, so the
   App Center is missing as well. GNOME Software and Discover install from
   Flathub instead. Sound goes to an output called "Remote Audio", which
-  stands in for the sound card a container does not have; farland sends
+  stands in for the sound card a container does not have; deskland sends
   what plays there to the client.
 
 ### Running them
@@ -59,7 +59,7 @@ describes farlandd itself; here it runs as it would anywhere else.
 on 3390, with the options they need and their state on volumes:
 
 ```sh
-FARLAND_USER=alice FARLAND_PASSWORD=secret docker compose -f packaging/container/compose.yaml up -d
+DESKLAND_USER=alice DESKLAND_PASSWORD=secret docker compose -f packaging/container/compose.yaml up -d
 xfreerdp3 /v:localhost:3389 /u:alice /p:secret /cert:tofu /dynamic-resolution /timeout:60000
 ```
 
@@ -74,18 +74,18 @@ waits long enough by itself.
 
 | Variable | Used | Meaning |
 |---|---|---|
-| `FARLAND_USER` | at every start | the account; default `farland` |
-| `FARLAND_PASSWORD` | at every start | its password, for RDP and for the desktop; compose refuses to start without it |
-| `FARLAND_PACKAGES` | when building | more packages for the image, from Ubuntu's, Mozilla's or Microsoft's repository |
-| `FARLAND_LANGUAGES` | when building | languages the image carries translations for, as codes such as `de fr`: Ubuntu's language packs for the desktop, and Firefox's |
-| `FARLAND_LOCALE` | at every start | language and formats, such as `de_DE.UTF-8`; its language has to be in `FARLAND_LANGUAGES` |
-| `FARLAND_TIMEZONE` | at every start | the time zone, such as `Europe/Berlin` |
-| `FARLAND_KEYBOARD` | at every start | the desktop's keyboard layout, as XKB names it: `de`, or with a variant, `de(nodeadkeys)` |
+| `DESKLAND_USER` | at every start | the account; default `deskland` |
+| `DESKLAND_PASSWORD` | at every start | its password, for RDP and for the desktop; compose refuses to start without it |
+| `DESKLAND_PACKAGES` | when building | more packages for the image, from Ubuntu's, Mozilla's or Microsoft's repository |
+| `DESKLAND_LANGUAGES` | when building | languages the image carries translations for, as codes such as `de fr`: Ubuntu's language packs for the desktop, and Firefox's |
+| `DESKLAND_LOCALE` | at every start | language and formats, such as `de_DE.UTF-8`; its language has to be in `DESKLAND_LANGUAGES` |
+| `DESKLAND_TIMEZONE` | at every start | the time zone, such as `Europe/Berlin` |
+| `DESKLAND_KEYBOARD` | at every start | the desktop's keyboard layout, as XKB names it: `de`, or with a variant, `de(nodeadkeys)` |
 
 The settings applied at every start win over what was chosen inside the
 desktop since: they set the user's own GNOME or KDE setting, not only the
 system's default. Left empty, they change nothing. The keyboard layout is
-the desktop's, not the client's: farland sends the keys by position, and
+the desktop's, not the client's: deskland sends the keys by position, and
 the desktop's layout decides what they type, so it has to match the
 keyboard at the client.
 
@@ -100,7 +100,7 @@ keyring as well (GNOME Keyring, or KWallet on Plasma;
 [MULTI-SESSION.md](MULTI-SESSION.md) says how), so applications do not ask
 for it again. A password changed inside the desktop lasts until the next
 start. A polkit rule
-(`packaging/container/49-farland-software.rules`) lets the `sudo` group
+(`packaging/container/49-deskland-software.rules`) lets the `sudo` group
 install, update and remove Flatpak and PackageKit software without being
 asked for the password at every step; everything else still asks.
 
@@ -117,7 +117,7 @@ the host user's uid to write there.
 
 Packages installed with `apt` inside a container are gone when the container
 is recreated. Software that should stay goes into the image, with
-`FARLAND_PACKAGES`, such as `code dotnet-sdk-10.0 git build-essential`.
+`DESKLAND_PACKAGES`, such as `code dotnet-sdk-10.0 git build-essential`.
 The package list is the last step of each image, so changing it rebuilds
 only that step. Microsoft's repository is set up in the images for VS Code
 (`code`); the .NET SDK comes from Ubuntu's archive. The images CI publishes
@@ -129,8 +129,8 @@ live on a volume (below) and survive a new image.
 | Volume (GNOME / Plasma) | Mounted at | Holds |
 |---|---|---|
 | `home` / `plasma-home` | `/home` | the users' files, settings, Firefox profile, and Flatpak apps installed per user |
-| `state` / `plasma-state` | `/var/lib/farland` | the TLS certificate, so clients do not ask again, and the NLA credential store |
-| `config` / `plasma-config` | `/etc/farland` | `farland.toml`; a new image never overwrites it, as the packages never do |
+| `state` / `plasma-state` | `/var/lib/deskland` | the TLS certificate, so clients do not ask again, and the NLA credential store |
+| `config` / `plasma-config` | `/etc/deskland` | `deskland.toml`; a new image never overwrites it, as the packages never do |
 | `flatpak` / `plasma-flatpak` | `/var/lib/flatpak` | Flatpak apps installed for all users, and the Flathub catalogue, which a service refreshes at every start |
 | `accounts` / `plasma-accounts` | `/var/lib/AccountsService` | the users' pictures and languages |
 | `systemd` / `plasma-systemd` | `/var/lib/systemd` | systemd's own state; on a volume for Podman's sake (below) |
@@ -148,14 +148,14 @@ logind grants no device access of its own.
 - **Plasma needs a render node.** KWin shares its screen only when it
   composites with OpenGL, and its virtual backend gets OpenGL only through a
   DRM render node. Without one, the client connects, logs in and is
-  disconnected at once, and farlandd's journal says
+  disconnected at once, and desklandd's journal says
   `KWin refused the screen cast (it needs OpenGL compositing)`. The render
   node does not have to be fast: Mesa's llvmpipe rendering on it is enough.
 - **GNOME needs none.** Mutter renders with llvmpipe without a render node,
   and uses the GPU where there is one.
 - **H.264 on the GPU:** the images carry no VA-API or NVENC drivers, so
-  farland encodes H.264 with OpenH264 on the CPU, or uses Progressive, the
-  default. `FARLAND_PACKAGES="mesa-va-drivers"` (AMD) or
+  deskland encodes H.264 with OpenH264 on the CPU, or uses Progressive, the
+  default. `DESKLAND_PACKAGES="mesa-va-drivers"` (AMD) or
   `"intel-media-va-driver"` (Intel) should give VA-API encoding on a Linux
   host; that is untried.
 
@@ -186,9 +186,9 @@ virtual machine they run in on macOS, and one detail of Podman's storage.
   state, cache or configuration directory a service asks for on the
   container's own file system (`Failed to set up special execution
   directory in /var/lib: No such device`), and the service fails. Of those
-  the images run, logind, accounts-daemon and farlandd have their
+  the images run, logind, accounts-daemon and desklandd have their
   directories on volumes in `compose.yaml` (`/var/lib/systemd`,
-  `/var/lib/AccountsService`, `/var/lib/farland`); without logind, no
+  `/var/lib/AccountsService`, `/var/lib/deskland`); without logind, no
   session starts at all. colord and upower, which a remote session has no
   use for, are masked in the GNOME image. Docker does not need any of it.
 - **Processes and threads.** Podman allows a container 2048 tasks, and
@@ -230,11 +230,11 @@ cat >> ~/.config/containers/containers.conf <<EOF
 helper_binaries_dir = ["$HOME/.local/opt/krunkit/bin", "/opt/homebrew/bin", "/opt/homebrew/opt/podman/libexec/podman"]
 EOF
 
-podman machine init --provider libkrun --rootful --cpus 6 --memory 10240 farland-gpu
-podman machine start farland-gpu
+podman machine init --provider libkrun --rootful --cpus 6 --memory 10240 deskland-gpu
+podman machine start deskland-gpu
 # vgem, for Plasma (above), now and at every boot of the VM
-podman machine ssh farland-gpu 'echo vgem | sudo tee /etc/modules-load.d/vgem.conf && sudo modprobe vgem'
-podman machine ssh farland-gpu ls -l /dev/dri      # card0, card1, renderD128, renderD129
+podman machine ssh deskland-gpu 'echo vgem | sudo tee /etc/modules-load.d/vgem.conf && sudo modprobe vgem'
+podman machine ssh deskland-gpu ls -l /dev/dri      # card0, card1, renderD128, renderD129
 ```
 
 The containers see the devices the VM has when they are created, so one
@@ -244,16 +244,16 @@ want more memory than the 10 GB above.
 ## Building the images
 
 ```sh
-docker build --target gnome -t farland-gnome -f packaging/container/Containerfile.desktop .
-docker build --target plasma -t farland-plasma -f packaging/container/Containerfile.desktop .
+docker build --target gnome -t deskland-gnome -f packaging/container/Containerfile.desktop .
+docker build --target plasma -t deskland-plasma -f packaging/container/Containerfile.desktop .
 ```
 
-The first stage builds farland's Debian package from the checkout, the way
+The first stage builds deskland's Debian package from the checkout, the way
 the README does, so the images carry whatever the working tree holds,
 including changes not yet committed. `.dockerignore` (Docker) and
 `.containerignore` (Podman) keep build directories and packages out of the
 build context. The two targets share everything up to the desktop, so
-building both costs one farland build.
+building both costs one deskland build.
 
 ## Published images
 
@@ -263,7 +263,7 @@ architecture, and publishes them to the GitHub Container Registry:
 
 | Tag | From |
 |---|---|
-| `ghcr.io/mkenfenheuer/farland-gnome:latest`, `ghcr.io/mkenfenheuer/farland-plasma:latest` | every push to main |
+| `ghcr.io/mkenfenheuer/deskland-gnome:latest`, `ghcr.io/mkenfenheuer/deskland-plasma:latest` | every push to main |
 | `…:sha-<commit>` | the same pushes, for a fixed version |
 | `…:<tag>` | every tag |
 
@@ -275,7 +275,7 @@ else can pull it.
 
 ## When it does not work
 
-- **Logs.** farlandd's journal in the container (`journalctl -u farlandd`)
+- **Logs.** desklandd's journal in the container (`journalctl -u desklandd`)
   shows the connection, the login and the session starting;
   `systemctl --failed` lists what did not start.
 - **The client is disconnected right after logging in (Plasma):** no render

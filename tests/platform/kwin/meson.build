@@ -3,9 +3,9 @@
 
 # Linux only, like the library. The protocol tests run the backend against a
 # fake KWin built on libwayland-server (fake_kwin.cpp) and skip without it.
-if farland_platform_kwin_dep.found()
+if deskland_platform_kwin_dep.found()
   unit_test_sources += files('test_kwin_launcher.cpp')
-  unit_test_deps += farland_platform_kwin_dep
+  unit_test_deps += deskland_platform_kwin_dep
 
   wayland_server_dep = dependency('wayland-server', required: false, include_type: 'system')
   if wayland_server_dep.found()
@@ -27,8 +27,8 @@ if farland_platform_kwin_dep.found()
   # Manual check against a real KWin (virtual outputs, resizing, and whether
   # KWin keeps drawing them off the seat); not run as a test.
   executable(
-    'farland-plasma-headless-probe',
+    'deskland-plasma-headless-probe',
     'plasma_headless_probe.cpp',
-    dependencies: farland_app_dep,
+    dependencies: deskland_app_dep,
   )
 endif

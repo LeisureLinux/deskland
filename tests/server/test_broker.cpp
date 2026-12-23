@@ -1,20 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/writer.hpp>
-#include <farland/proto/share.hpp>
-#include <farland/proto/x224.hpp>
-#include <farland/server/broker.hpp>
+#include <deskland/base/writer.hpp>
+#include <deskland/proto/share.hpp>
+#include <deskland/proto/x224.hpp>
+#include <deskland/server/broker.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <functional>
 #include <string_view>
 
-namespace broker = farland::server::broker;
-namespace proto = farland::proto;
-using farland::Errc;
-using farland::Writer;
+namespace broker = deskland::server::broker;
+namespace proto = deskland::proto;
+using deskland::Errc;
+using deskland::Writer;
 
 namespace {
 
@@ -32,7 +32,7 @@ broker::NewConnection full_connection()
     broker::NewConnection m;
     m.connection_id = 7;
     m.negotiation = {"alice", proto::protocol::hybrid_ex | proto::protocol::ssl, proto::protocol::hybrid_ex,
-                     farland::auth::Identity{"alice", "LAB"}};
+                     deskland::auth::Identity{"alice", "LAB"}};
     m.peer = "192.0.2.10:50123";
     m.elapsed_ms = 850;
     broker::ClientSummary client;
@@ -50,7 +50,7 @@ broker::NewConnection full_connection()
     cookie.security_verifier.fill(std::byte{0x5A});
     m.auto_reconnect = cookie;
     m.pending_input = {std::byte{0x03}, std::byte{0x00}, std::byte{0x01}, std::byte{0x2C}};
-    m.password = farland::SecretString("hunter2");
+    m.password = deskland::SecretString("hunter2");
     return m;
 }
 
@@ -165,9 +165,9 @@ TEST_CASE("Broker messages round-trip")
 
     broker::Settings settings;
     settings.frames_per_second = 60;
-    settings.bitmap_codec = farland::server::BitmapCodec::uncompressed;
-    settings.gfx_codec = farland::server::TileCodec::avc444;
-    settings.h264_backend = farland::video::Backend::vaapi;
+    settings.bitmap_codec = deskland::server::BitmapCodec::uncompressed;
+    settings.gfx_codec = deskland::server::TileCodec::avc444;
+    settings.h264_backend = deskland::video::Backend::vaapi;
     settings.openh264_library = "libopenh264.so.7";
     settings.render_node = "/dev/dri/renderD129";
     settings.zero_copy = false;
@@ -175,14 +175,14 @@ TEST_CASE("Broker messages round-trip")
     settings.video_regions = false;
     settings.microphone = false;
     settings.camera = false;
-    settings.autodetect = farland::server::AutoDetectMode::off;
+    settings.autodetect = deskland::server::AutoDetectMode::off;
     settings.activation_seconds = 90;
     const auto settings_frame = broker::encode(settings);
     const auto decoded_settings = std::get<broker::Settings>(broker::decode(settings_frame).value());
     CHECK(decoded_settings.frames_per_second == 60);
-    CHECK(decoded_settings.bitmap_codec == farland::server::BitmapCodec::uncompressed);
-    CHECK(decoded_settings.gfx_codec == farland::server::TileCodec::avc444);
-    CHECK(decoded_settings.h264_backend == farland::video::Backend::vaapi);
+    CHECK(decoded_settings.bitmap_codec == deskland::server::BitmapCodec::uncompressed);
+    CHECK(decoded_settings.gfx_codec == deskland::server::TileCodec::avc444);
+    CHECK(decoded_settings.h264_backend == deskland::video::Backend::vaapi);
     CHECK(decoded_settings.openh264_library == "libopenh264.so.7");
     CHECK(decoded_settings.render_node == "/dev/dri/renderD129");
     CHECK_FALSE(decoded_settings.zero_copy);
@@ -194,16 +194,16 @@ TEST_CASE("Broker messages round-trip")
     CHECK(decoded_settings.lossless_still);
     CHECK_FALSE(decoded_settings.camera);
     CHECK(decoded_settings.clipboard);
-    CHECK(decoded_settings.autodetect == farland::server::AutoDetectMode::off);
+    CHECK(decoded_settings.autodetect == deskland::server::AutoDetectMode::off);
     CHECK(decoded_settings.activation_seconds == 90);
     CHECK(broker::encode(decoded_settings) == settings_frame);
     CHECK(broker::describe(settings).starts_with("gfx avc444, bitmap raw, h264 vaapi, 60 fps, autodetect off"));
     CHECK(broker::describe(broker::Settings{}).find("h264 auto, 30 fps") != std::string::npos);
 
-    // The defaults are farland-server's, so an agent that never hears the
+    // The defaults are deskland-server's, so an agent that never hears the
     // settings behaves as the command line does.
     const auto defaults = std::get<broker::Settings>(broker::decode(broker::encode(broker::Settings{})).value());
-    CHECK(defaults.gfx_codec == farland::server::TileCodec::progressive);
+    CHECK(defaults.gfx_codec == deskland::server::TileCodec::progressive);
     CHECK_FALSE(defaults.h264_backend.has_value());
     CHECK(defaults.audio);
 
@@ -249,7 +249,7 @@ TEST_CASE("Broker messages round-trip")
         CHECK(seat.allowed == allowed);
     }
 
-    // Asking farlandd for a login screen on the seat carries nothing.
+    // Asking desklandd for a login screen on the seat carries nothing.
     CHECK(std::holds_alternative<broker::SeatGreeter>(
         broker::decode(broker::encode(broker::SeatGreeter{})).value()));
 
@@ -359,7 +359,7 @@ TEST_CASE("Malformed broker messages are rejected")
                 }),
                 Errc::invalid_value);
     check_error(frame([](Writer& w) {
-                    connection_prefix(w, 0x40, false);  // not a protocol farland selects
+                    connection_prefix(w, 0x40, false);  // not a protocol deskland selects
                     w.u8(0);
                     w.u8(0);
                     w.u32le(0);
@@ -575,7 +575,7 @@ TEST_CASE("Each side may send only its own broker messages, with a descriptor on
     CHECK_FALSE(broker::decode_from(broker::Sender::agent, settings, false).has_value());
     CHECK_FALSE(broker::decode_from(broker::Sender::daemon, settings, true).has_value());
 
-    // Only farlandd asks about a takeover, and only the agent answers.
+    // Only desklandd asks about a takeover, and only the agent answers.
     const auto request = broker::encode(broker::ConsentRequest{5, "alice", "192.0.2.10:1", "", 30, true});
     CHECK(broker::decode_from(broker::Sender::daemon, request, false).has_value());
     CHECK_FALSE(broker::decode_from(broker::Sender::agent, request, false).has_value());
@@ -589,7 +589,7 @@ TEST_CASE("Each side may send only its own broker messages, with a descriptor on
     CHECK(broker::decode_from(broker::Sender::agent, reply, false).has_value());
     CHECK_FALSE(broker::decode_from(broker::Sender::daemon, reply, false).has_value());
 
-    // Only farlandd says how a login at the machine went.
+    // Only desklandd says how a login at the machine went.
     const auto seat = broker::encode(broker::SeatTakeover{false});
     CHECK(broker::decode_from(broker::Sender::daemon, seat, false).has_value());
     CHECK_FALSE(broker::decode_from(broker::Sender::agent, seat, false).has_value());
@@ -602,7 +602,7 @@ TEST_CASE("Each side may send only its own broker messages, with a descriptor on
     CHECK_FALSE(broker::decode_from(broker::Sender::agent, greeter, true).has_value());
 }
 
-TEST_CASE("farlandd accepts an agent only after a hello with its token")
+TEST_CASE("desklandd accepts an agent only after a hello with its token")
 {
     const auto hello = broker::encode(broker::Hello{broker::protocol_version, token_of(1)});
     const auto stats = broker::encode(broker::Stats{});

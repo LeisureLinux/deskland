@@ -1,22 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/reader.hpp>
+#include <deskland/base/reader.hpp>
 
 #include "support/bytes.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
-using farland::Errc;
-using farland::Reader;
-using namespace farland::test::literals;
+using deskland::Errc;
+using deskland::Reader;
+using namespace deskland::test::literals;
 
 namespace {
 
-farland::Result<std::uint32_t> sum_of_two_u16be(Reader& r)
+deskland::Result<std::uint32_t> sum_of_two_u16be(Reader& r)
 {
-    FARLAND_TRY(const auto a, r.u16be());
-    FARLAND_TRY(const auto b, r.u16be());
+    DESKLAND_TRY(const auto a, r.u16be());
+    DESKLAND_TRY(const auto b, r.u16be());
     return std::uint32_t{a} + b;
 }
 
@@ -84,13 +84,13 @@ TEST_CASE("expect_end rejects trailing bytes")
 
     const auto result = r.expect_end("test structure");
     REQUIRE_FALSE(result.has_value());
-    CHECK(result.error() == farland::Error{Errc::trailing_data, "test structure", 1});
+    CHECK(result.error() == deskland::Error{Errc::trailing_data, "test structure", 1});
 
     REQUIRE(r.u8().has_value());
     CHECK(r.expect_end("test structure").has_value());
 }
 
-TEST_CASE("FARLAND_TRY propagates the first error")
+TEST_CASE("DESKLAND_TRY propagates the first error")
 {
     const auto complete = "00 01 00 02"_hex;
     Reader ok(complete);

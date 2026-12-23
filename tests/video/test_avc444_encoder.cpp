@@ -7,13 +7,13 @@
 // reverse filter) shows what the client ends up with. The real H.264 round
 // trip is in test_h264_encoder.cpp.
 
-#include <farland/base/error.hpp>
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/codec/yuv444.hpp>
-#include <farland/video/avc444_encoder.hpp>
-#include <farland/video/h264_encoder.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/codec/yuv444.hpp>
+#include <deskland/video/avc444_encoder.hpp>
+#include <deskland/video/h264_encoder.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -27,9 +27,9 @@
 #include <utility>
 #include <vector>
 
-namespace codec = farland::codec;
-namespace video = farland::video;
-namespace avc = farland::codec::avc;
+namespace codec = deskland::codec;
+namespace video = deskland::video;
+namespace avc = deskland::codec::avc;
 using avc::Avc444Layout;
 using avc::Rect16;
 using codec::Avc444Version;
@@ -111,20 +111,20 @@ public:
 
     [[nodiscard]] video::Backend backend() const noexcept override { return video::Backend::openh264; }
     [[nodiscard]] const video::EncoderConfig& config() const noexcept override { return config_; }
-    [[nodiscard]] farland::Result<void> configure(const video::EncoderConfig& config) override
+    [[nodiscard]] deskland::Result<void> configure(const video::EncoderConfig& config) override
     {
         config_ = config;
         idr_ = true;
         return {};
     }
-    [[nodiscard]] farland::Result<void> set_rate_control(const video::RateControl& rate) override
+    [[nodiscard]] deskland::Result<void> set_rate_control(const video::RateControl& rate) override
     {
         config_.rate = rate;
         return {};
     }
     void request_idr() noexcept override { idr_ = true; }
 
-    [[nodiscard]] farland::Result<video::EncodedFrame> encode(const codec::Yuv420View& picture,
+    [[nodiscard]] deskland::Result<video::EncodedFrame> encode(const codec::Yuv420View& picture,
                                                               const video::FrameOptions& options) override
     {
         REQUIRE((picture.width == config_.width && picture.height == config_.height));

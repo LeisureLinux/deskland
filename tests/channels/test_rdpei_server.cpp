@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/rdpei_server.hpp>
+#include <deskland/channels/rdpei_server.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -9,7 +9,7 @@
 #include <variant>
 #include <vector>
 
-namespace rdpei = farland::channels::rdpei;
+namespace rdpei = deskland::channels::rdpei;
 using rdpei::Contact;
 using rdpei::ContactAction;
 using rdpei::ContactKind;
@@ -164,7 +164,7 @@ TEST_CASE("RdpeiServer becomes ready with CS_READY and bounds the contacts")
     const auto& ready = std::get<rdpei::event::Ready>(all[0]);
     CHECK(ready.client.flags == flags);
     CHECK(ready.client.max_touch_contacts == 100);
-    CHECK(ready.max_touch_contacts == 32);  // farland's limit
+    CHECK(ready.max_touch_contacts == 32);  // deskland's limit
     CHECK(ready.pen);
     CHECK_FALSE(ready.multipen);
     CHECK(server.ready());

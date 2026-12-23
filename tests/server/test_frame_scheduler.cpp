@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/server/frame_scheduler.hpp>
+#include <deskland/server/frame_scheduler.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
-using farland::server::FrameScheduler;
+using deskland::server::FrameScheduler;
 using namespace std::chrono_literals;
 
 namespace {

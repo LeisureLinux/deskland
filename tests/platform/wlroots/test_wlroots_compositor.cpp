@@ -26,8 +26,8 @@
 #include <unistd.h>
 #include <variant>
 
-namespace app = farland::app;
-namespace platform = farland::platform;
+namespace app = deskland::app;
+namespace platform = deskland::platform;
 using Clock = std::chrono::steady_clock;
 
 namespace {
@@ -77,7 +77,7 @@ class TempDir {
 public:
     TempDir()
     {
-        std::string pattern = (std::filesystem::temp_directory_path() / "farland-wlroots-test-XXXXXX").string();
+        std::string pattern = (std::filesystem::temp_directory_path() / "deskland-wlroots-test-XXXXXX").string();
         REQUIRE(::mkdtemp(pattern.data()) != nullptr);
         path_ = pattern;
     }
@@ -246,7 +246,7 @@ TEST_CASE("Headless sway: frames, resizing, cursor, keys, Unicode and the clipbo
     const auto id = clipboard->read("text/plain;charset=utf-8");
     std::optional<std::vector<std::byte>> data;
     bool finished = false;
-    const std::string text = "farland clipboard";
+    const std::string text = "deskland clipboard";
     CHECK(pump(desktop, [&] {
         while (auto event = clipboard->poll_event()) {
             if (const auto* request = std::get_if<platform::clipboard_event::TransferRequested>(&*event)) {

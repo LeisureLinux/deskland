@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/error.hpp>
-#include <farland/base/hexdump.hpp>
-#include <farland/base/writer.hpp>
-#include <farland/codec/clear.hpp>
-#include <farland/codec/image.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/base/writer.hpp>
+#include <deskland/codec/clear.hpp>
+#include <deskland/codec/image.hpp>
 
 #include "support/bytes.hpp"
 
@@ -21,11 +21,11 @@
 #include <string_view>
 #include <vector>
 
-namespace clear = farland::codec::clear;
-using farland::Errc;
-using farland::to_hex;
-using farland::codec::ImageView;
-using farland::test::hex;
+namespace clear = deskland::codec::clear;
+using deskland::Errc;
+using deskland::to_hex;
+using deskland::codec::ImageView;
+using deskland::test::hex;
 
 namespace {
 
@@ -306,7 +306,7 @@ std::vector<std::byte> composite(std::string_view residual, std::string_view ban
     const auto r = hex(residual);
     const auto b = hex(bands);
     const auto s = hex(subcodecs);
-    farland::Writer w;
+    deskland::Writer w;
     w.u8(flags);
     w.u8(sequence);
     w.u32le(static_cast<std::uint32_t>(r.size()));
@@ -671,7 +671,7 @@ TEST_CASE("ClearCodec decoder: RLEX subcodec example ([MS-RDPEGFX] 4.1.1.2)")
     clear::Encoder encoder;
     clear::Decoder check;
     const auto ours = round_trip(encoder, check, image);
-    INFO("farland: " << ours.size() << " bytes, Windows: " << stream.size());
+    INFO("deskland: " << ours.size() << " bytes, Windows: " << stream.size());
     CHECK(ours.size() < stream.size() * 2);
 }
 

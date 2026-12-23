@@ -7,17 +7,17 @@
 // must end in the same state. Every PDU that decodes, in either direction,
 // must survive a round trip.
 
-#include <farland/base/assert.hpp>
-#include <farland/channels/rdpgfx.hpp>
-#include <farland/channels/rdpgfx_server.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/channels/rdpgfx.hpp>
+#include <deskland/channels/rdpgfx_server.hpp>
 
 #include "fuzz.hpp"
 
 #include <array>
 #include <span>
 
-using namespace farland;
-namespace gfx = farland::channels::rdpgfx;
+using namespace deskland;
+namespace gfx = deskland::channels::rdpgfx;
 
 namespace {
 
@@ -32,8 +32,8 @@ void check_round_trip(std::span<const std::byte> bytes)
     }
     const auto encoded = gfx::encode(*pdu);
     const auto again = gfx::decode_pdu(encoded);
-    FARLAND_ASSERT(again.has_value() && *again == *pdu);
-    FARLAND_ASSERT(gfx::frame_pdu(encoded, encoded.size()).value() == encoded.size());
+    DESKLAND_ASSERT(again.has_value() && *again == *pdu);
+    DESKLAND_ASSERT(gfx::frame_pdu(encoded, encoded.size()).value() == encoded.size());
 }
 
 /// Drives a ready server through one frame using every command.
@@ -121,10 +121,10 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         for (const std::byte b : input) {
             bytewise.receive(std::span(&b, 1));
         }
-        FARLAND_ASSERT(whole.state() == bytewise.state());
-        FARLAND_ASSERT(whole.negotiated() == bytewise.negotiated());
-        FARLAND_ASSERT(whole.take_output() == bytewise.take_output());
-        FARLAND_ASSERT(whole.frames_in_flight() == bytewise.frames_in_flight());
+        DESKLAND_ASSERT(whole.state() == bytewise.state());
+        DESKLAND_ASSERT(whole.negotiated() == bytewise.negotiated());
+        DESKLAND_ASSERT(whole.take_output() == bytewise.take_output());
+        DESKLAND_ASSERT(whole.frames_in_flight() == bytewise.frames_in_flight());
     }
     return 0;
 }

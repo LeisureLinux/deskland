@@ -5,9 +5,9 @@
 // Conference Create Request and client data inside), a Connect-Response and
 // a domain PDU. Client data that decodes must survive a round trip.
 
-#include <farland/base/assert.hpp>
-#include <farland/proto/gcc.hpp>
-#include <farland/proto/mcs.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/proto/gcc.hpp>
+#include <deskland/proto/mcs.hpp>
 
 #include "fuzz.hpp"
 
@@ -16,7 +16,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 namespace gcc = proto::gcc;
 namespace mcs = proto::mcs;
 
@@ -28,14 +28,14 @@ void check_client_data(const gcc::ClientData& data)
     gcc::encode_client_data(w, data);
     Reader r(w.view());
     const auto again = gcc::decode_client_data(r);
-    FARLAND_ASSERT(again.has_value());
-    FARLAND_ASSERT(again->core.desktop_width == data.core.desktop_width);
-    FARLAND_ASSERT(again->core.early_capability_flags == data.core.early_capability_flags);
-    FARLAND_ASSERT(again->network.has_value() == data.network.has_value());
+    DESKLAND_ASSERT(again.has_value());
+    DESKLAND_ASSERT(again->core.desktop_width == data.core.desktop_width);
+    DESKLAND_ASSERT(again->core.early_capability_flags == data.core.early_capability_flags);
+    DESKLAND_ASSERT(again->network.has_value() == data.network.has_value());
     if (data.network) {
-        FARLAND_ASSERT(again->network->channels.size() == data.network->channels.size());
+        DESKLAND_ASSERT(again->network->channels.size() == data.network->channels.size());
     }
-    FARLAND_ASSERT(again->monitor.has_value() == data.monitor.has_value());
+    DESKLAND_ASSERT(again->monitor.has_value() == data.monitor.has_value());
 }
 
 }  // namespace

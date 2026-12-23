@@ -1,4 +1,4 @@
-# farland: roadmap
+# deskland: roadmap
 
 The milestones follow the decisions in [PLAN.md](PLAN.md): an RDP server, in C++, on our own protocol core. Durations are rough estimates for 1–2 full-time engineers and assume the macRDP and ZeroVDI code can be ported. Every milestone ends with a tagged pre-release and a passing interop matrix.
 
@@ -7,7 +7,7 @@ M0 ─ M1 ─ M2 ─ M3 ─ M4 ─ M5 ─ M6 ─ M7 ─ M8 ─► 1.0      after
 ~2   ~5   ~4   ~7   ~6   ~7   ~7   ~7   ~4  weeks (≈ 12 months)
 ```
 
-**Status (2026-09-19):** M0 to M3 are done; each has a status note below that lists what differs from the plan and what is still untested. M4 is implemented and works on GNOME and Plasma; its latency is measured and the codecs are the whole budget, so the 50 ms target needs the GPU encoder neither test machine has. M5 and M6 are implemented; what is left of both needs mstsc, Windows App or hardware the test machines do not have. M7's multi-session daemon works, with headless GNOME, Plasma, sway, labwc and cage sessions per user, sessions that survive a farlandd restart, `farlandctl sessions`/`terminate`, Prometheus metrics, Kerberos, and packaging as deb, rpm, an AUR recipe and a container image, and it has been reached from mstsc and Windows App (S0, S1, S3, S4, S5 and the GNOME half of S2).
+**Status (2026-09-19):** M0 to M3 are done; each has a status note below that lists what differs from the plan and what is still untested. M4 is implemented and works on GNOME and Plasma; its latency is measured and the codecs are the whole budget, so the 50 ms target needs the GPU encoder neither test machine has. M5 and M6 are implemented; what is left of both needs mstsc, Windows App or hardware the test machines do not have. M7's multi-session daemon works, with headless GNOME, Plasma, sway, labwc and cage sessions per user, sessions that survive a desklandd restart, `desklandctl sessions`/`terminate`, Prometheus metrics, Kerberos, and packaging as deb, rpm, an AUR recipe and a container image, and it has been reached from mstsc and Windows App (S0, S1, S3, S4, S5 and the GNOME half of S2).
 
 Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can run in parallel with M4 and M7 if there are two engineers.
 
@@ -19,7 +19,7 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
 - Set up the repo with Meson, clang-format/clang-tidy and a pre-commit hook. CI on GCC and Clang: debug, ASan+UBSan, TSan and hardened-release builds.
 - CI containers: Ubuntu 24.04 (the oldest baseline: GCC 13, Clang 19 from `clang-19`, Meson 1.3), Debian 13, current Fedora and Arch, each with GCC and Clang. Fedora 40 is past end of life and its repositories are archived, so current Fedora stands in for it. A build that needs anything newer than the baseline fails CI.
 - SPDX license headers (Apache-2.0) on every file, checked in CI with the REUSE tool. Files translated from FreeRDP keep FreeRDP's copyright notice and carry a "modified" note (see NOTICE).
-- `farland-base`: bounded `Reader`/`Writer`, `expected` error model, BER/PER/DER codecs, logging, and a hex-dump test helper.
+- `deskland-base`: bounded `Reader`/`Writer`, `expected` error model, BER/PER/DER codecs, logging, and a hex-dump test helper.
 - Fuzz harness scaffolding (libFuzzer plus a corpus directory layout), and a transcript-replay test harness.
 - Spec index: map the MS-* documents to sections, and follow the convention of citing `[MS-RDPBCGR] 2.2.1.3.2` style references in code.
 - **Exit:** CI green on all build variants; the first fuzz target (BER/PER) runs nightly.
@@ -27,7 +27,7 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
 
 ### M1: Connection core, TLS only (~5 weeks): done
 - **X.224:** full `RDP_NEG_REQ`/`RSP`/`FAILURE` handling, skipping the cookie and routing token, and correct `RSP` flags (`EXTENDED_CLIENT_DATA_SUPPORTED`, `DYNVC_GFX_PROTOCOL_SUPPORTED`).
-- **TLS server** (OpenSSL 3): self-signed certificate generated with the serverAuth EKU, or a user-supplied certificate; the fingerprint is shown in `farlandctl`.
+- **TLS server** (OpenSSL 3): self-signed certificate generated with the serverAuth EKU, or a user-supplied certificate; the fingerprint is shown in `desklandctl`.
 - **MCS/GCC with real parsers:**
   - Client blocks: CS_CORE (all optional fields), CS_CLUSTER, CS_SECURITY, CS_NET, CS_MONITOR/EX, CS_MCS_MSGCHANNEL, CS_MULTITRANSPORT.
   - Server blocks: SC_CORE (echoing `requestedProtocols`), SC_SECURITY, SC_NET, SC_MCS_MSGCHANNEL.
@@ -45,7 +45,7 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
   - The §4.1 regression tests pass.
   - Fuzz targets exist for X.224, GCC, capability sets and fast-path input.
 - **Status: done, with these differences:**
-  - `farland-server --fingerprint` prints the certificate fingerprint; `farlandctl` does not.
+  - `deskland-server --fingerprint` prints the certificate fingerprint; `desklandctl` does not.
   - The server sends heartbeat PDUs since M5, only to clients that set the heartbeat flag.
 - **Tested:**
   - FreeRDP 3 (xfreerdp3 3.31) connects over TLS, shows the test pattern and delivers input.
@@ -63,7 +63,7 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
   - **MIC verification**, **channel-binding verification** (`tls-server-end-point`), and a target-name check.
   - Username comparison; macRDP accepted any username that came with the right password.
 - **HYBRID_EX** with an Early User Authorization Result. The server refuses standard RDP security.
-- **Credential store:** NT hash at mode 0600; `farlandctl passwd`.
+- **Credential store:** NT hash at mode 0600; `desklandctl passwd`.
 - **SPNEGO and Kerberos acceptor** via GSSAPI with a keytab (can slip into M7 if needed).
 - **Pre-auth privilege separation:** a separate unprivileged process with seccomp/landlock that hands off the file descriptor and TLS session.
 - **Exit:**
@@ -135,12 +135,12 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
   - Buttons 1–5, v120 scroll (vertical and horizontal), and touch.
   - Falls back to the portal's `Notify*` methods.
 - **Unicode input:** best effort (see PLAN §7).
-- `farland-server --share`: a user-session service that mirrors the running desktop.
+- `deskland-server --share`: a user-session service that mirrors the running desktop.
 - **Exit:**
   - Full control of GNOME 48+ and Plasma 6.x desktops from mstsc and FreeRDP.
   - Glass-to-glass latency on a LAN is at most 50 ms at 1080p60 with AVC420.
 - **Status: implemented; works on GNOME with mstsc, Windows App, ZeroVDI and FreeRDP, and on Plasma with FreeRDP. The latency target is measured now (2026-09-19) and is met at the median for an interactive desktop, not at the 95th percentile, and not at 60 fps -- on hardware with no GPU encoder, which is the whole of the finding.**
-  - **Where the time goes** (`src/farland/server/latency.hpp`). Every frame is timed through four stages --
+  - **Where the time goes** (`src/deskland/server/latency.hpp`). Every frame is timed through four stages --
     waiting for the scheduler, reading the pixels, encoding and framing, then the wire, the client's decode
     and its acknowledgement -- and the session reports the percentiles when it ends. What no server can see
     is the client's own compositor putting the frame on its screen, so these numbers are glass-to-glass
@@ -163,7 +163,7 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
     said it wants, and 60 fps is not reachable without one. The M8 line "tune encoder latency" now has a
     number to beat.
   - **What the measurement turned up:** KWin's screen casting sets no presentation timestamp in its PipeWire
-    buffers (`SPA_META_Header` pts is 0), so the interval from the compositor drawing a frame to farland
+    buffers (`SPA_META_Header` pts is 0), so the interval from the compositor drawing a frame to deskland
     taking it cannot be seen on Plasma at all. The tracker reports how many frames arrived without one
     rather than guessing; on GNOME, where Mutter sets it, that stage should appear.
   - Still open: the same measurement on a host with a GPU encoder, which is the configuration the 50 ms
@@ -175,7 +175,7 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
     - libei input, with absolute pointers per region and no stuck keys.
     - The scancode→evdev table, checked against FreeRDP's.
     - The cursor pipeline: Pointer and LargePointer capabilities, 32 bpp pointers and a pointer cache.
-    - `farland-server --share`.
+    - `deskland-server --share`.
   - Tested:
     - In Docker, against a mock portal, a private PipeWire daemon and an in-process EIS server.
     - An end-to-end test of the session with a fake desktop.
@@ -183,7 +183,7 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
       - mstsc, Windows App and ZeroVDI control the shared monitor with keyboard, mouse and cursor shapes; FreeRDP 3 shows it over RDPGFX 10.7 with Progressive.
       - The restore token skips the dialog on later starts.
       - `--virtual-monitor` gets a new 1920x1080 monitor from mutter and shares it.
-    - Plasma 6.6 on Kubuntu 26.04 (xdg-desktop-portal-kde), in a VM with a virtio GPU: FreeRDP 3 shows the desktop and controls it with keyboard and mouse through libei. KWin sends LINEAR dmabufs, which farland maps and reads; this is the first run of the dmabuf path.
+    - Plasma 6.6 on Kubuntu 26.04 (xdg-desktop-portal-kde), in a VM with a virtio GPU: FreeRDP 3 shows the desktop and controls it with keyboard and mouse through libei. KWin sends LINEAR dmabufs, which deskland maps and reads; this is the first run of the dmabuf path.
   - Differences from the plan:
     - `--share` serves one session at a time. It shared one monitor and did not follow a resized desktop; since M6 it shares every monitor picked in the portal dialog and follows the client's layout (see M6).
     - The session read each frame into CPU memory; since M5, AVC420 on VA-API takes the captured dmabufs directly.
@@ -307,7 +307,7 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
     - Capture: the default sink's monitor (`stream.capture.sink`) in the user's PipeWire, only while a client plays; PipeWire resamples.
     - Flow control: 20 ms packets; audio unconfirmed beyond the lowest backlog of the last seconds plus 100 ms is dropped, not queued (400 ms before the first confirmation, 1 s at most). 1 s of digital silence stops the stream with a Close PDU. In dynamic quality the Opus bitrate follows the auto-detected bandwidth.
 - **audin (MS-RDPEAI):** a PipeWire virtual source.
-  - **Status: implemented, tried with FreeRDP only.** AUDIO_INPUT with 16-bit PCM (48/44.1 kHz mono preferred), opened when the client sets INFO_AUDIOCAPTURE. The samples go to a virtual source (`farland-microphone`, a stream node of media.class Audio/Source: with Audio/Source/Virtual, WirePlumber stalls Pulse streams opened after it) with a 40 ms jitter buffer, which exists while the client records.
+  - **Status: implemented, tried with FreeRDP only.** AUDIO_INPUT with 16-bit PCM (48/44.1 kHz mono preferred), opened when the client sets INFO_AUDIOCAPTURE. The samples go to a virtual source (`deskland-microphone`, a stream node of media.class Audio/Source: with Audio/Source/Virtual, WirePlumber stalls Pulse streams opened after it) with a 40 ms jitter buffer, which exists while the client records.
 - **rdpei (MS-RDPEI):** touch and pen, delivered as EIS touch events.
 - Optional: **rdpecam** as a PipeWire virtual camera; **ainput**. rdpecam is done (below); ainput is not.
 - **Exit:** clipboard works in both directions for text, images and files; audio stays in sync (under 100 ms) and the microphone works from Windows App and FreeRDP.
@@ -316,8 +316,8 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
   - Done:
     - The codec ([MS-RDPECAM] 2.2, `channels/rdpecam`): every PDU of both the device enumeration channel and a device channel, with the two-byte shared header, decoded strictly. List PDUs (stream descriptions, media types, properties) take as many entries as fill the message, and a partial entry is an error; a media type with a zero frame rate or aspect ratio is refused, as FreeRDP's client refuses it; device and channel names must be terminated and are bounded; a sample is capped at 64 MB. Fuzz target `rdpecam`, which also drives the media type choice.
     - `server::CameraServer`: the enumeration channel, the version handshake, one device channel, and the sample loop of 3.1.5.6 — one Sample Request outstanding at a time, the next asked for only once the frame has been consumed, so a slow consumer slows the client down instead of queueing frames. A camera offered while one is in use waits and is taken up when that one goes; a frame whose size is not what the media type calls for gives the camera up with a clear message rather than handing a short buffer to a consumer.
-    - Media types: the largest uncompressed picture within `CameraOptions` (1920x1080 by default), and among equal sizes the frame rate closest to 30 and the cheapest layout (I420, NV12, YUY2, RGB24, RGB32). The description goes back to the client exactly as it arrived, so its flags are ones the client's own validation accepts. **H.264 and MJPG are skipped**: farland has no decoder for either, and needs none, because the client converts — FreeRDP's V4L client offers uncompressed formats for a camera whose hardware produces MJPG.
-    - `platform::VideoSink` and a PipeWire `Video/Source` node (`platform/portal/pipewire_camera.cpp`, sharing the stream plumbing with the virtual microphone): applications that use PipeWire list "farland-camera" while the client streams. A `/dev/video` node would need v4l2loopback and is out of farland's reach.
+    - Media types: the largest uncompressed picture within `CameraOptions` (1920x1080 by default), and among equal sizes the frame rate closest to 30 and the cheapest layout (I420, NV12, YUY2, RGB24, RGB32). The description goes back to the client exactly as it arrived, so its flags are ones the client's own validation accepts. **H.264 and MJPG are skipped**: deskland has no decoder for either, and needs none, because the client converts — FreeRDP's V4L client offers uncompressed formats for a camera whose hardware produces MJPG.
+    - `platform::VideoSink` and a PipeWire `Video/Source` node (`platform/portal/pipewire_camera.cpp`, sharing the stream plumbing with the virtual microphone): applications that use PipeWire list "deskland-camera" while the client streams. A `/dev/video` node would need v4l2loopback and is out of deskland's reach.
     - `--no-camera`, `[camera] enabled` in the configuration file, and the setting carried to per-user sessions through the broker.
   - Differences from the plan:
     - The direction of the version handshake is the opposite of what the message names suggest: the **client** sends CAM_SELECT_VERSION_REQUEST when it opens the enumeration channel, and the server answers with CAM_SELECT_VERSION_RESPONSE. FreeRDP's client logs "unknown MessageId=0x03" at a server that sends the request itself.
@@ -357,51 +357,51 @@ Some milestones can overlap: once M3 is done, M5 (codecs) and M6 (channels) can 
   - Tested:
     - Unit tests with the spec's integer examples, and an in-process end-to-end test: a scripted client opens the channel through drdynvc, and its touches reach an `InputSink` through `TouchInput` and the translator.
     - `EiInput` against an in-process libeis server with a touchscreen.
-    - Live on Plasma 6.6 (2026-09-14): `farland-touch-probe` touched the shared monitor through the portal's EIS connection, and a full-screen Qt client got the tap, a swipe, a two-finger spread and a cancel at the right positions. KWin's EIS supports touch and cancel; Mutter 50's reads touches but not cancels (a cancel becomes an up there), from the symbols it imports; GNOME was not tried live.
+    - Live on Plasma 6.6 (2026-09-14): `deskland-touch-probe` touched the shared monitor through the portal's EIS connection, and a full-screen Qt client got the tap, a swipe, a two-finger spread and a cancel at the right positions. KWin's EIS supports touch and cancel; Mutter 50's reads touches but not cancels (a cancel becomes an up there), from the symbols it imports; GNOME was not tried live.
   - **Touch is tried with a real touch client** (the maintainer, 2026-09-19): contacts from the client's touchscreen arrive over RDPEI and reach the compositor.
   - Not tested yet: a pen anywhere (Windows App on a tablet, mstsc on a Surface). libei has no tablet devices, so a pen moves the pointer rather than acting as one.
 - **Status of cliprdr: implemented; the portal clipboard is not yet tried on a live desktop.**
   - Done:
     - The protocol ([MS-RDPECLIP]): all PDUs with strict decoding and limits, long and short format names, delayed rendering both ways, one outstanding request per direction with time-outs, file contents by size and range with stream IDs, Lock/Unlock with clip data IDs, huge files; a fuzz target with a seed corpus.
     - Formats: CF_UNICODETEXT and CF_TEXT ↔ text/plain (UTF-8, CRLF/LF), "HTML Format" ↔ text/html, CF_DIB/CF_DIBV5/"PNG" ↔ image/png and image/bmp (an own PNG codec on zlib, optional), FileGroupDescriptorW ↔ text/uri-list and x-special/gnome-copied-files.
-    - Files: the client's are staged when the desktop pastes them, in a 0700 directory under `$XDG_RUNTIME_DIR/farland/` with names checked against escapes and a size cap (1 GiB per paste); the desktop's are served from the paths it names, re-checked (device, inode, no symlinks) on every read. No FUSE: a large paste waits until every file is fetched.
+    - Files: the client's are staged when the desktop pastes them, in a 0700 directory under `$XDG_RUNTIME_DIR/deskland/` with names checked against escapes and a size cap (1 GiB per paste); the desktop's are served from the paths it names, re-checked (device, inode, no symlinks) on every read. No FUSE: a large paste waits until every file is fetched.
     - Desktop: org.freedesktop.portal.Clipboard (RequestClipboard before Start, SetSelection, SelectionRead/Write, the owner and transfer signals), tested against a mock portal.
     - The test pattern has a loopback clipboard: what the client copies is fetched at once and offered back.
   - Tested:
     - FreeRDP 3.31 (xfreerdp3) against the loopback, with text, HTML, an image (CF_DIB to PNG and BMP and back, pixel-exact) and files (a file and a folder with 3 MB, staged on the server and read back through FreeRDP's FUSE mount), on Ubuntu 26.04. The portal path is tested against the mock portal; against GNOME 50 it reaches Start with RequestClipboard, but the permission dialog was not answered, so the real desktop clipboard and mstsc/Windows App are still untested.
-  - **Tried with mstsc and Windows App** (the maintainer, 2026-09-19): text and the rest travel both ways between a Windows client and a farland session.
+  - **Tried with mstsc and Windows App** (the maintainer, 2026-09-19): text and the rest travel both ways between a Windows client and a deskland session.
   - Not tested yet: the portal clipboard on a live desktop, which is the `--share` path rather than a session's own -- the portal's permission dialog was not accepted in the test.
 
 ### M7: Sessions, headless, deployment (~7 weeks)
 Multi-session with headless desktops behind one port (decided 2026-09-14).
-- **System daemon (`farlandd`)**, root, one system unit:
-  - Owns the port, reads `/etc/farland/farland.toml` (`[server]`, `[auth]`, `[session]`, `[policy]`, `[graphics]`, `[network]`, `[audio]`, `[clipboard]`) and the credential store, runs PAM, and keeps the session registry.
-  - Spawns the network processes as farland-server does: X.224, TLS and NLA stay sandboxed behind privsep.
-  - A D-Bus control API (`org.farland.Farland1`) with polkit, used by `farlandctl sessions|terminate|passwd`.
+- **System daemon (`desklandd`)**, root, one system unit:
+  - Owns the port, reads `/etc/deskland/deskland.toml` (`[server]`, `[auth]`, `[session]`, `[policy]`, `[graphics]`, `[network]`, `[audio]`, `[clipboard]`) and the credential store, runs PAM, and keeps the session registry.
+  - Spawns the network processes as deskland-server does: X.224, TLS and NLA stay sandboxed behind privsep.
+  - A D-Bus control API (`org.deskland.Deskland1`) with polkit, used by `desklandctl sessions|terminate|passwd`.
 - **Hand-over by descriptor passing:**
-  - The network process keeps TLS and relays the plaintext RDP stream. farlandd passes that socket over SCM_RIGHTS to the user's **`farland-agent`**, which runs the rest of the connection (broker protocol: `src/farland/server/broker.hpp`).
+  - The network process keeps TLS and relays the plaintext RDP stream. desklandd passes that socket over SCM_RIGHTS to the user's **`deskland-agent`**, which runs the rest of the connection (broker protocol: `src/deskland/server/broker.hpp`).
   - One TCP connection that works with every client; no TLS key or credential leaves root and the sandbox.
   - Server Redirection with **RDSTLS** stays an option for spreading sessions over several hosts later.
-- **`farland-agent`**, one per session, a user unit inside the user's logind session: owns the desktop backend, runs the session loop for each connection, and keeps the desktop between connections. It gets no sandbox of its own before M8.
+- **`deskland-agent`**, one per session, a user unit inside the user's logind session: owns the desktop backend, runs the session loop for each connection, and keeps the desktop between connections. It gets no sandbox of its own before M8.
 - **Headless sessions** per user:
   - **GNOME through GDM:** `RemoteDisplayFactory.CreateUserDisplay` creates a headless session logged in through gdm-autologin (GDM 50.0 has no preauthenticated user for `CreateRemoteDisplay`). The Mutter backend drives it without a portal dialog: RemoteDesktop, ScreenCast `RecordVirtual` and EIS input.
-  - **Plasma, sway, labwc and cage through farland's own PAM and logind session** (`pam_systemd` marks it remote): `kwin_wayland --virtual`, wlroots compositors on the headless backend, and cage with one kiosk application.
+  - **Plasma, sway, labwc and cage through deskland's own PAM and logind session** (`pam_systemd` marks it remote): `kwin_wayland --virtual`, wlroots compositors on the headless backend, and cage with one kiosk application.
   - The desktop starts at the client's size and monitors, and disp resizes it later. The keymap comes from CS_CORE `keyboardLayout`.
-  - **Status of the GNOME backend: implemented, tried with FreeRDP on GNOME 50.1.** `start_gnome_headless()` (apps/farland-server/gnome_headless.hpp, `src/farland/platform/mutter/`) drives Mutter's RemoteDesktop and ScreenCast D-Bus API: one virtual monitor per client monitor (`RecordVirtual`, is-platform, sized through PipeWire format negotiation), added and removed as the client's monitors change (`Desktop::screens_follow_monitors()`), input through `ConnectToEIS`, `SetKeymap` from the layout (with libxkbcommon), and Mutter's clipboard for cliprdr. It attaches to the session it runs in or launches a bare `gnome-shell --headless --no-x11` on a private session bus (`farland-server --headless gnome`). A connection attaching to a session takes it over: the session's monitors become exactly the client's (ours primary) and the seat's own monitors go off, while the session stays active on its seat, which GNOME needs to draw it at all — attaching activates it through logind (`Session.Activate`, then `Seat.SwitchTo`), and a logind watch ends the connection when something else takes the seat. That logind side is shared with Plasma now (`src/farland/platform/logind/`): `SeatWatch`, `activate_user_session()` and `switch_seat_to_greeter()`, which tries GDM's `CreateTransientDisplay` and then the freedesktop display manager API SDDM and LightDM implement. Disconnecting puts the seat's monitors back. Detaching puts the seat's monitors back beside ours and lets ours go with the session: switching the seat on and ours off in one configuration makes Mutter 50.1 fall over its cursor plane (SIGSEGV after `maybe_update_cursor_plane: assertion 'crtc_state_impl' failed`), which took the user's session with it. Still to do: the GDM route through farlandd (S2), dmabuf capture on a GPU host, and placing the virtual monitors as the client arranges its monitors (Mutter puts new ones to the right).
+  - **Status of the GNOME backend: implemented, tried with FreeRDP on GNOME 50.1.** `start_gnome_headless()` (apps/deskland-server/gnome_headless.hpp, `src/deskland/platform/mutter/`) drives Mutter's RemoteDesktop and ScreenCast D-Bus API: one virtual monitor per client monitor (`RecordVirtual`, is-platform, sized through PipeWire format negotiation), added and removed as the client's monitors change (`Desktop::screens_follow_monitors()`), input through `ConnectToEIS`, `SetKeymap` from the layout (with libxkbcommon), and Mutter's clipboard for cliprdr. It attaches to the session it runs in or launches a bare `gnome-shell --headless --no-x11` on a private session bus (`deskland-server --headless gnome`). A connection attaching to a session takes it over: the session's monitors become exactly the client's (ours primary) and the seat's own monitors go off, while the session stays active on its seat, which GNOME needs to draw it at all — attaching activates it through logind (`Session.Activate`, then `Seat.SwitchTo`), and a logind watch ends the connection when something else takes the seat. That logind side is shared with Plasma now (`src/deskland/platform/logind/`): `SeatWatch`, `activate_user_session()` and `switch_seat_to_greeter()`, which tries GDM's `CreateTransientDisplay` and then the freedesktop display manager API SDDM and LightDM implement. Disconnecting puts the seat's monitors back. Detaching puts the seat's monitors back beside ours and lets ours go with the session: switching the seat on and ours off in one configuration makes Mutter 50.1 fall over its cursor plane (SIGSEGV after `maybe_update_cursor_plane: assertion 'crtc_state_impl' failed`), which took the user's session with it. Still to do: the GDM route through desklandd (S2), dmabuf capture on a GPU host, and placing the virtual monitors as the client arranges its monitors (Mutter puts new ones to the right).
 - **Authentication:**
-  - Default: **self-enrolment.** `farlandctl passwd` asks farlandd over D-Bus. Polkit (`auth_self`) and a PAM password check confirm the user, and farlandd stores the NT hash with the local account (`user:domain:NT hash[:local account]`).
+  - Default: **self-enrolment.** `desklandctl passwd` asks desklandd over D-Bus. Polkit (`auth_self`) and a PAM password check confirm the user, and desklandd stores the NT hash with the local account (`user:domain:NT hash[:local account]`).
   - Delegated login with PAM (PLAN §3.5) is dropped: NTLM needs the NT hash before a password could ever reach PAM.
-  - Kerberos: the SPNEGO/GSSAPI acceptor with a keytab (moved here from M2), with the principal mapped to a local user. **Done** (`src/farland/auth/kerberos.{hpp,cpp}`), live against an MIT KDC on Kubuntu 26.04 with FreeRDP 3.31 (2026-09-19): `[auth] keytab` accepts tickets beside NTLM and the client's SPNEGO picks; `mode = "kerberos"` refuses anyone without one. The acceptor runs in the monitor and the sandboxed network process drives it over the privsep channel, because the keytab is the host's long-term key and that process has no file system access whatsoever. Two details cost the most: CredSSP wants the Wrap token in the layout Windows produces, where everything but the sealed data comes first — MIT emits RRC = 0, so the pieces have to be rotated as RFC 4121 provides for — and a Kerberos login has no shared secret for a delegated password to be checked against, so `accept_credentials` is told which mechanism authenticated and checks the name alone there.
+  - Kerberos: the SPNEGO/GSSAPI acceptor with a keytab (moved here from M2), with the principal mapped to a local user. **Done** (`src/deskland/auth/kerberos.{hpp,cpp}`), live against an MIT KDC on Kubuntu 26.04 with FreeRDP 3.31 (2026-09-19): `[auth] keytab` accepts tickets beside NTLM and the client's SPNEGO picks; `mode = "kerberos"` refuses anyone without one. The acceptor runs in the monitor and the sandboxed network process drives it over the privsep channel, because the keytab is the host's long-term key and that process has no file system access whatsoever. Two details cost the most: CredSSP wants the Wrap token in the layout Windows produces, where everything but the sealed data comes first — MIT emits RRC = 0, so the pieces have to be rotated as RFC 4121 provides for — and a Kerberos login has no shared secret for a delegated password to be checked against, so `accept_credentials` is told which mechanism authenticated and checks the name alone there.
 - **Session broker:**
   - The NLA identity picks the user's one session (`max_sessions_per_user = 1`). A second connection takes over and ends the first with ERRINFO_DISCONNECTED_BY_OTHERCONNECTION, after `[policy] takeover` asked whoever is using it.
   - The agent sends a fresh **auto-reconnect cookie** (Save Session Info) on every connection and checks a returning one; NLA stays authoritative.
   - A user already logged in on a local seat: `on_local_session = separate | attach | replace | refuse` (default separate). `attach` takes that session over (it stays active on its seat, whose monitors go off for the connection); `separate` leaves it alone and starts a second, bare headless shell for the same user (GDM refuses a second session, so no gnome-session); `replace` ends it through logind and starts a headless one through GDM.
-  - **Takeover consent** (`takeover = ask | always | never`, default ask): farlandd holds the new connection and sends the session's agent a ConsentRequest; the agent asks over `org.freedesktop.Notifications` ("Hand over your session?", the connecting user, the client's address and name, and a countdown in the default button) and answers. `takeover_timeout` (30 s) and `takeover_on_timeout` (allow) decide when nobody answers or no notification service does. A session no client holds is resumed without asking.
+  - **Takeover consent** (`takeover = ask | always | never`, default ask): desklandd holds the new connection and sends the session's agent a ConsentRequest; the agent asks over `org.freedesktop.Notifications` ("Hand over your session?", the connecting user, the client's address and name, and a countdown in the default button) and answers. `takeover_timeout` (30 s) and `takeover_on_timeout` (allow) decide when nobody answers or no notification service does. A session no client holds is resumed without asking.
   - Policies: `disconnected_timeout`, `idle_timeout`, `max_sessions`. Logging out ends the compositor, then the agent, then the GDM display or PAM session.
 - **Operations:**
   - systemd units, the PAM file, D-Bus and polkit policies, and the KWin desktop file.
   - journald structured logging, Prometheus metrics (fps, bitrate, RTT, queue depth).
-    **Metrics are in** (`apps/farlandd/metrics.{hpp,cpp}`): `[metrics] listen` turns on a
+    **Metrics are in** (`apps/desklandd/metrics.{hpp,cpp}`): `[metrics] listen` turns on a
     server that answers `GET /metrics` in the Prometheus text format 0.0.4 and nothing
     else. It reports how many sessions there are and what state they are in, how many
     connections, sessions started, sessions ended by reason and refusals by reason, and
@@ -413,37 +413,37 @@ Multi-session with headless desktops behind one port (decided 2026-09-14).
     (2026-09-19).
   - Packaging as deb, rpm and an AUR recipe; a container image for the test backend.
     **All four are in.** `packaging/make-deb.sh` (deb, built and installed by CI on every
-    push), `packaging/farland.spec` with `packaging/make-rpm.sh` (rpm, built and installed in
-    a Fedora 42 container), `packaging/aur/` (`farland-git`, since there is no tagged release
-    yet) and `packaging/container/Containerfile` (farland-server on the test desktop, built
+    push), `packaging/deskland.spec` with `packaging/make-rpm.sh` (rpm, built and installed in
+    a Fedora 42 container), `packaging/aur/` (`deskland-git`, since there is no tagged release
+    yet) and `packaging/container/Containerfile` (deskland-server on the test desktop, built
     and connected to with FreeRDP). The deb and the rpm both keep the reference
-    configuration in `/usr/share/farland/farland.toml` and copy it into `/etc` only when
+    configuration in `/usr/share/deskland/deskland.toml` and copy it into `/etc` only when
     it is not there, so an upgrade never touches the administrator's file and never stops
     to ask; the AUR recipe follows Arch's convention instead and enables nothing, printing
     what to run.
 - **Phases:**
   - S0: the broker protocol with descriptor passing, Save Session Info and the ARC verifier, the TOML config, and the local-account column.
-  - S1 (done): farlandd and the agent through farland's own PAM, with the test pattern. Two users; reconnecting resumes. Tested with `--no-pam` in the unit tests and as root on the GNOME test host (not in a CI container with `pam_permit`).
-  - S2: GNOME through GDM (`CreateUserDisplay`; farlandd's side is done) with the Mutter backend and disp resize.
-  - S3: Plasma. The backend is in (`start_plasma_headless`, `farland-server --headless plasma [--attach]`, tried on Plasma 6.6 with FreeRDP): KWin's virtual backend with `plasma_session` on a private D-Bus bus (Plasma's systemd boot shares the user's systemd instance with a local session, and the user's bus has its unique names taken), `zkde_screencast_unstable_v1` capture with a desktop file for `X-KDE-Wayland-Interfaces`, resizing through custom modes of `kde_output_management_v2`, EIS input, an ext-data-control clipboard. **Taking a local session over is done and tried on KWin 6.6.6** (docs/PLASMA-TAKEOVER.md): attached, the client gets a virtual output per client monitor (`stream_virtual_output_with_description`, version 4 of the protocol; KWin prefixes its own `Virtual-` to the name) rather than the seat's screen mirrored, added and removed as the client's monitors change, laid out with the client's first screen primary so that the panel and new windows are there (`OutputManagement::request_layout()`, put back on the way out), and the seat gets the display manager's login screen. KWin goes on drawing a virtual output at its full frame rate while the session is not active on its seat — measured, not assumed, and the opposite of what a window left on the seat's own screen suggests — so nothing has to keep it alive; the seat's own screen stays switched on, because KWin refuses every output configuration off the seat and remembers the ones it applies. What it does need is `packaging/kwin` (`make-kwin-deb.sh`, one commit on 6.6.6): KWin will not *create* a virtual output off the seat, because `DrmBackend::applyOutputChanges()` tests the seat's pipelines first and throws the whole configuration away, so a client that let go cannot take the session again until somebody logs in at the machine. farlandd starting a Plasma session per user is done (below).
-  - **S4 (sway, labwc and cage per user through farlandd) is done**, live on Kubuntu 26.04
+  - S1 (done): desklandd and the agent through deskland's own PAM, with the test pattern. Two users; reconnecting resumes. Tested with `--no-pam` in the unit tests and as root on the GNOME test host (not in a CI container with `pam_permit`).
+  - S2: GNOME through GDM (`CreateUserDisplay`; desklandd's side is done) with the Mutter backend and disp resize.
+  - S3: Plasma. The backend is in (`start_plasma_headless`, `deskland-server --headless plasma [--attach]`, tried on Plasma 6.6 with FreeRDP): KWin's virtual backend with `plasma_session` on a private D-Bus bus (Plasma's systemd boot shares the user's systemd instance with a local session, and the user's bus has its unique names taken), `zkde_screencast_unstable_v1` capture with a desktop file for `X-KDE-Wayland-Interfaces`, resizing through custom modes of `kde_output_management_v2`, EIS input, an ext-data-control clipboard. **Taking a local session over is done and tried on KWin 6.6.6** (docs/PLASMA-TAKEOVER.md): attached, the client gets a virtual output per client monitor (`stream_virtual_output_with_description`, version 4 of the protocol; KWin prefixes its own `Virtual-` to the name) rather than the seat's screen mirrored, added and removed as the client's monitors change, laid out with the client's first screen primary so that the panel and new windows are there (`OutputManagement::request_layout()`, put back on the way out), and the seat gets the display manager's login screen. KWin goes on drawing a virtual output at its full frame rate while the session is not active on its seat — measured, not assumed, and the opposite of what a window left on the seat's own screen suggests — so nothing has to keep it alive; the seat's own screen stays switched on, because KWin refuses every output configuration off the seat and remembers the ones it applies. What it does need is `packaging/kwin` (`make-kwin-deb.sh`, one commit on 6.6.6): KWin will not *create* a virtual output off the seat, because `DrmBackend::applyOutputChanges()` tests the seat's pipelines first and throws the whole configuration away, so a client that let go cannot take the session again until somebody logs in at the machine. desklandd starting a Plasma session per user is done (below).
+  - **S4 (sway, labwc and cage per user through desklandd) is done**, live on Kubuntu 26.04
     (2026-09-19) with sway 1.11, labwc 0.9.3 and cage 0.2.1. `desktop = "sway" | "labwc" |
-    "cage"` (cage with `[session] command`): a client authenticates with NLA, farlandd opens
+    "cage"` (cage with `[session] command`): a client authenticates with NLA, desklandd opens
     a PAM session, and the agent starts that compositor on its headless backend at the
     client's size. sway came up with its bar and clock, cage with its application filling
     the output, labwc with a decorated window from its autostart. Keyboard input arrives
     (`super+Return` opened a terminal in sway and a typed command ran in it), disconnecting
     leaves the session running, and reconnecting lands in the same one with what was typed
-    still on screen. The backend itself was already tried under `farland-server --headless`;
-    what was open was farlandd driving it, and that needed nothing new.
-  - S5 (done): policies, the D-Bus API and polkit, `farlandctl` commands, metrics, units and packaging, and Kerberos.
+    still on screen. The backend itself was already tried under `deskland-server --headless`;
+    what was open was desklandd driving it, and that needed nothing new.
+  - S5 (done): policies, the D-Bus API and polkit, `desklandctl` commands, metrics, units and packaging, and Kerberos.
   - S6 (optional): Server Redirection and RDSTLS for several hosts.
-- **Status of the wlroots backend (S4): implemented, and served per user by farlandd** (tried live on Kubuntu 26.04 with sway 1.11, labwc 0.9.3 and cage 0.2.1; see M7 S4).
+- **Status of the wlroots backend (S4): implemented, and served per user by desklandd** (tried live on Kubuntu 26.04 with sway 1.11, labwc 0.9.3 and cage 0.2.1; see M7 S4).
   - Done:
-    - `start_wlroots_headless()` (`apps/farland-server/wlroots_headless.hpp`) and `farland-server --headless sway|labwc|cage`: the compositor starts on the headless backend (`WLR_BACKENDS=headless`, `WLR_LIBINPUT_NO_DEVICES=1`, pixman unless a render node is given) in its own process group, with its Wayland socket found through `/proc`, and stops with the desktop; `--headless-attach` uses the session's compositor instead.
-    - A Wayland client layer (`platform/wlroots/wayland/`: connection and dispatch in farland's poll loop, shared-memory buffers, the data-control clipboard) and protocol glue from wayland-scanner, taken from the installed wayland-protocols where it has them, with MIT-licensed copies of the wlroots protocols and stand-ins for older releases.
+    - `start_wlroots_headless()` (`apps/deskland-server/wlroots_headless.hpp`) and `deskland-server --headless sway|labwc|cage`: the compositor starts on the headless backend (`WLR_BACKENDS=headless`, `WLR_LIBINPUT_NO_DEVICES=1`, pixman unless a render node is given) in its own process group, with its Wayland socket found through `/proc`, and stops with the desktop; `--headless-attach` uses the session's compositor instead.
+    - A Wayland client layer (`platform/wlroots/wayland/`: connection and dispatch in deskland's poll loop, shared-memory buffers, the data-control clipboard) and protocol glue from wayland-scanner, taken from the installed wayland-protocols where it has them, with MIT-licensed copies of the wlroots protocols and stand-ins for older releases.
     - Capture: ext-image-copy-capture-v1 on an output source, damage-driven with up to three buffers and damage hints for each, and the cursor from a pointer cursor session (wlroots' headless outputs take "hardware" cursors, so the frames come without it); wlr-screencopy with the cursor drawn in where the compositor lacks it (cage 0.2).
-    - Input: zwp_virtual_keyboard_v1 with a keymap compiled with xkbcommon from the client's layout, modifier state kept by farland, and Unicode typed through the layout's key and modifiers or a spare key the keymap gets on demand (keycodes up to 255 first, for Xwayland); zwlr_virtual_pointer_v1 with absolute motion mapped through the letterboxed screen places onto the compositor's layout, buttons and wheel notches. No virtual touch protocol exists, so touch drives the pointer.
+    - Input: zwp_virtual_keyboard_v1 with a keymap compiled with xkbcommon from the client's layout, modifier state kept by deskland, and Unicode typed through the layout's key and modifiers or a spare key the keymap gets on demand (keycodes up to 255 first, for Xwayland); zwlr_virtual_pointer_v1 with absolute motion mapped through the letterboxed screen places onto the compositor's layout, buttons and wheel notches. No virtual touch protocol exists, so touch drives the pointer.
     - Clipboard through ext-data-control-v1, or zwlr-data-control-unstable-v1.
     - Sizes through wlr-output-management custom modes; the desktop is resizable and follows display control.
   - Differences from the plan:
@@ -451,64 +451,64 @@ Multi-session with headless desktops behind one port (decided 2026-09-14).
     - No dmabuf capture yet: frames come in shared memory, so AVC420 reads them from CPU memory.
   - Tested: unit tests for the keymap (layouts, modifiers, spare keys), pointer mapping, damage, cursor pixels and the launch setup; compositor tests against headless sway 1.11, labwc 0.9.3 and cage 0.2.1 (frames, resizing, cursor positions, key bindings with modifiers, a typed €, a clipboard round trip). Live on Ubuntu 26.04 with FreeRDP 3.31: sway's terminal opened and typed into, resized to the client's window, the clipboard in both directions; labwc's menu at the pointer; cage running foot.
 - **Exit:** several users log into separate headless GNOME or Plasma sessions through one port, and disconnecting and reconnecting resumes each session.
-- **Status (2026-09-19): S0, S1, S3, S4 and S5 done, and mstsc and Windows App reach a session; the GNOME route of S2 works. S5 in full: policies, the control API with polkit, self-enrolment, `farlandctl sessions`/`terminate`, Prometheus metrics, Kerberos, the systemd units, and packaging as deb (built and installed by CI), rpm, an AUR recipe and a container image.**
+- **Status (2026-09-19): S0, S1, S3, S4 and S5 done, and mstsc and Windows App reach a session; the GNOME route of S2 works. S5 in full: policies, the control API with polkit, self-enrolment, `desklandctl sessions`/`terminate`, Prometheus metrics, Kerberos, the systemd units, and packaging as deb (built and installed by CI), rpm, an AUR recipe and a container image.**
   - Done:
-    - `farlandd` (`apps/farlandd/`):
+    - `desklandd` (`apps/desklandd/`):
       - The port, the TLS identity and the credential store.
-      - Per client, the sandboxed network process of farland-server (TLS and NLA). The NLA identity is mapped to a local account (the store's account column, else the user name).
+      - Per client, the sandboxed network process of deskland-server (TLS and NLA). The NLA identity is mapped to a local account (the store's account column, else the user name).
       - `[policy]`: one session per account, `max_sessions`, `on_local_session` (logind: a graphical session on a seat).
       - Takeover by a second connection (ERRINFO_DISCONNECTED_BY_OTHERCONNECTION), `idle_timeout` and `disconnected_timeout`, in a registry without I/O (`registry.hpp`, tested with a fake clock).
-      - `[policy] takeover`: the consent prompt. farlandd holds the connection while the session's agent asks the person using it (broker ConsentRequest, ConsentCancel and ConsentReply; `farlandd/consent.hpp` and `farland-agent/prompt.hpp`, the bookkeeping without I/O or a clock of its own). A held session is one with a client on it, or an attached local session. Cancelling refuses the new connection with ERRINFO_SERVER_DENIED_CONNECTION; a holder who disconnects meanwhile takes the question down and the takeover goes ahead.
+      - `[policy] takeover`: the consent prompt. desklandd holds the connection while the session's agent asks the person using it (broker ConsentRequest, ConsentCancel and ConsentReply; `desklandd/consent.hpp` and `deskland-agent/prompt.hpp`, the bookkeeping without I/O or a clock of its own). A held session is one with a client on it, or an attached local session. Cancelling refuses the new connection with ERRINFO_SERVER_DENIED_CONNECTION; a holder who disconnects meanwhile takes the question down and the takeover goes ahead.
       - Refused clients get their Set Error Info from a sandboxed process that runs the connection until it can be sent.
-      - `farlandd --no-pam` runs every session as the calling user, for development and CI.
+      - `desklandd --no-pam` runs every session as the calling user, for development and CI.
     - Session launch (`launcher.hpp`, `logind.hpp`):
-      - Plasma, sway, labwc, cage and the test pattern: farlandd starts itself as a session helper. The helper runs PAM (`farland`: account, setcred, open_session with type wayland, class user, the desktop and PAM_RHOST, so pam_systemd registers a remote session), runs the agent as the user, and closes the session after it.
+      - Plasma, sway, labwc, cage and the test pattern: desklandd starts itself as a session helper. The helper runs PAM (`deskland`: account, setcred, open_session with type wayland, class user, the desktop and PAM_RHOST, so pam_systemd registers a remote session), runs the agent as the user, and closes the session after it.
       - GNOME: GDM's `CreateUserDisplay` (what `gnome-headless-session@.service` does), then the agent as a transient unit in the user's service manager (sd-bus to `user@.host`) with the token in its environment, attached to that session's Mutter. `DestroyUserDisplay` ends it.
       - `on_local_session = "attach"` starts the agent the same way in the user's local session.
         Tried live (2026-09-19).
-    - `farland-agent` (`apps/farland-agent/`):
-      - Greets farlandd with its token; farlandd checks the token and the peer's uid.
+    - `deskland-agent` (`apps/deskland-agent/`):
+      - Greets desklandd with its token; desklandd checks the token and the peer's uid.
       - Takes each connection's plaintext socket and reads the MCS Connect Initial to start the desktop at the client's size, through `start_headless_desktop` (`headless.hpp`: one factory per backend, stubs for the missing ones) or the test pattern desktop.
       - Runs the existing session loop per connection and keeps the desktop between connections.
       - Reports Disconnect, Stats and SessionEnded, and ends with the compositor (logout).
-    - Configuration: everything farland-server takes on the command line that a daemon-run session needs is a key in `farland.toml` — `[graphics]` (GFX and bitmap codec, H.264 encoder, OpenH264 library, render node, zero-copy, ClearCodec, refinement, frame rate), `[network] autodetect`, `[audio]`, `[clipboard]`, `[policy] activation_timeout` and `[server] log_level`. The defaults are farland-server's, except `activation_timeout`, which is 60 s rather than 30 because a GDM session takes 10-20 s to start. `farlandd --check-config` prints every effective setting, one per line. The shipped `data/farland.toml` lists every key with its default and is checked against the parser by a test.
+    - Configuration: everything deskland-server takes on the command line that a daemon-run session needs is a key in `deskland.toml` — `[graphics]` (GFX and bitmap codec, H.264 encoder, OpenH264 library, render node, zero-copy, ClearCodec, refinement, frame rate), `[network] autodetect`, `[audio]`, `[clipboard]`, `[policy] activation_timeout` and `[server] log_level`. The defaults are deskland-server's, except `activation_timeout`, which is 60 s rather than 30 because a GDM session takes 10-20 s to start. `desklandd --check-config` prints every effective setting, one per line. The shipped `data/deskland.toml` lists every key with its default and is checked against the parser by a test.
     - The broker protocol gained `Terminate` (daemon to agent) and `Settings` (daemon to agent, right after the agent's Hello and before the first connection), so the agent gets the configuration without reading `/etc`; the version is 2.
     - Auto-reconnect: `server::Connection` passes on the client's ARC cookie and sends Save Session Info. The agent checks the cookie against the session's `arc::Secret` and rotates it on every activation. NLA stays authoritative; a mismatch is logged.
-    - Self-enrolment: `farlandctl passwd` calls `org.farland.Farland1.EnrolSelf` on the system bus. farlandd asks polkit (`enrol-self`, auth_self; farlandctl starts pkttyagent), checks the account password with PAM and stores the NT hash with the account.
-    - `data/`: `farlandd.service`, the PAM file, the D-Bus and polkit policies, an example `farland.toml`.
-    - `farlandctl sessions` and `farlandctl terminate` (S5), tried live on Kubuntu 26.04 against the packaged daemon: a client connects, `farlandctl sessions` shows `1  farlandtest  running  test  127.0.0.1:38764  9s  4s`, `farlandctl terminate 1` answers "ending 1 session", and the next listing is empty. Two methods on the control API, `ListSessions` and `TerminateSession`. The questions arrive on the D-Bus thread and the answers live in the daemon's loop, so a `SessionView` sits between them: the loop publishes a snapshot of its registry after every turn, and a request to end a session waits there until the loop picks it up (no I/O, no clock, tested on its own). Anyone may list and end their **own** sessions; anything else needs the polkit action `org.farland.Farland1.manage-sessions` (auth_admin), and a caller without it sees only their own in the listing rather than an error. `terminate` takes a session id or `--user USER` for every session of an account, and ends them the way a policy timeout does (broker `Terminate`, EndReason `terminated`).
-    - **Upgrading restarts the daemon.** The package used to run only `systemctl enable --now`, which does nothing to a service that is already running: an upgrade left the old `farlandd` talking the broker protocol to new agents on disk. That is silent until the protocol changes, and then every session fails to start with no useful message. `postinst` now runs `try-restart` as well. Sessions still do not survive it (below).
-    - **Sessions survive a farlandd restart**, and so do the clients connected to them: a package upgrade is invisible to everyone using the machine. It works because of how the parts are already divided — the agent owns the desktop and holds the client's socket, and the network process holds the TLS connection; farlandd is only the broker, and passed the socket on without keeping a copy. Nothing had to move, only to stop being torn down:
-      - farlandd writes its sessions to `sessions` in the state directory (0600: it holds a token each) and reads them back at startup, restoring each with the id it had and waiting two minutes for its agent.
+    - Self-enrolment: `desklandctl passwd` calls `org.deskland.Deskland1.EnrolSelf` on the system bus. desklandd asks polkit (`enrol-self`, auth_self; desklandctl starts pkttyagent), checks the account password with PAM and stores the NT hash with the account.
+    - `data/`: `desklandd.service`, the PAM file, the D-Bus and polkit policies, an example `deskland.toml`.
+    - `desklandctl sessions` and `desklandctl terminate` (S5), tried live on Kubuntu 26.04 against the packaged daemon: a client connects, `desklandctl sessions` shows `1  deskland  running  test  127.0.0.1:38764  9s  4s`, `desklandctl terminate 1` answers "ending 1 session", and the next listing is empty. Two methods on the control API, `ListSessions` and `TerminateSession`. The questions arrive on the D-Bus thread and the answers live in the daemon's loop, so a `SessionView` sits between them: the loop publishes a snapshot of its registry after every turn, and a request to end a session waits there until the loop picks it up (no I/O, no clock, tested on its own). Anyone may list and end their **own** sessions; anything else needs the polkit action `org.deskland.Deskland1.manage-sessions` (auth_admin), and a caller without it sees only their own in the listing rather than an error. `terminate` takes a session id or `--user USER` for every session of an account, and ends them the way a policy timeout does (broker `Terminate`, EndReason `terminated`).
+    - **Upgrading restarts the daemon.** The package used to run only `systemctl enable --now`, which does nothing to a service that is already running: an upgrade left the old `desklandd` talking the broker protocol to new agents on disk. That is silent until the protocol changes, and then every session fails to start with no useful message. `postinst` now runs `try-restart` as well. Sessions still do not survive it (below).
+    - **Sessions survive a desklandd restart**, and so do the clients connected to them: a package upgrade is invisible to everyone using the machine. It works because of how the parts are already divided — the agent owns the desktop and holds the client's socket, and the network process holds the TLS connection; desklandd is only the broker, and passed the socket on without keeping a copy. Nothing had to move, only to stop being torn down:
+      - desklandd writes its sessions to `sessions` in the state directory (0600: it holds a token each) and reads them back at startup, restoring each with the id it had and waiting two minutes for its agent.
       - Shutdown no longer sends Terminate to the agents. It writes the table, closes the socket and goes.
-      - The agent keeps the desktop and its client when farlandd disappears, and looks for the socket every half second for two minutes; it greets the new farlandd with the token it kept, which is why the token is no longer wiped after the first greeting. An agent whose session is gone is told so (a Terminate on a hello that matches nothing) rather than retrying to its timeout.
-      - The agent's first Stats after reattaching tells farlandd which connection it is serving, so a session that has a client does not look disconnected and get ended by `disconnected_timeout`.
-      - `KillMode=process` in the unit. This was the last piece and not an obvious one: with `KillMode=mixed` systemd kills the rest of the cgroup, which includes the network process holding the client's TLS connection — the session survived and the client was dropped anyway. Nothing lingers: a network process ends with its client or its agent, and an agent that finds no farlandd gives up after two minutes.
+      - The agent keeps the desktop and its client when desklandd disappears, and looks for the socket every half second for two minutes; it greets the new desklandd with the token it kept, which is why the token is no longer wiped after the first greeting. An agent whose session is gone is told so (a Terminate on a hello that matches nothing) rather than retrying to its timeout.
+      - The agent's first Stats after reattaching tells desklandd which connection it is serving, so a session that has a client does not look disconnected and get ended by `disconnected_timeout`.
+      - `KillMode=process` in the unit. This was the last piece and not an obvious one: with `KillMode=mixed` systemd kills the rest of the cgroup, which includes the network process holding the client's TLS connection — the session survived and the client was dropped anyway. Nothing lingers: a network process ends with its client or its agent, and an agent that finds no desklandd gives up after two minutes.
       - Tried on Kubuntu 26.04 both ways: `kill -TERM` and back by hand, and a real `dpkg -i` (which runs `try-restart`). In both the session kept its id and its desktop, and in the upgrade the client stayed connected throughout.
-    - **The configuration is no longer a conffile.** `/etc/farland/farland.toml` used to be shipped into `/etc` and listed in `DEBIAN/conffiles`. It documents every key, so it changes with almost every release, and dpkg then stops to ask which version to keep — which on a non-interactive upgrade (`dpkg -i` with no terminal) fails the package and leaves it **unpacked but not configured**: the new binaries are in place, `postinst` never ran, and the service still runs the old one. The reference is the one meson installs at `/usr/share/farland/farland.toml` — not under `doc/`, because an install with `--nodocs` would leave it out and there would be nothing to copy — and `postinst` copies it to `/etc/farland/farland.toml` only when that does not exist, and `postrm purge` removes it. An administrator's file is never touched and no prompt ever appears.
+    - **The configuration is no longer a conffile.** `/etc/deskland/deskland.toml` used to be shipped into `/etc` and listed in `DEBIAN/conffiles`. It documents every key, so it changes with almost every release, and dpkg then stops to ask which version to keep — which on a non-interactive upgrade (`dpkg -i` with no terminal) fails the package and leaves it **unpacked but not configured**: the new binaries are in place, `postinst` never ran, and the service still runs the old one. The reference is the one meson installs at `/usr/share/deskland/deskland.toml` — not under `doc/`, because an install with `--nodocs` would leave it out and there would be nothing to copy — and `postinst` copies it to `/etc/deskland/deskland.toml` only when that does not exist, and `postrm purge` removes it. An administrator's file is never touched and no prompt ever appears.
   - Tested:
     - Unit tests for the registry and policies, the launcher's command lines and environments, and self-enrolment's store update.
-    - The agent in process against a scripted farlandd: handover, takeover, cookies, Terminate, logout, and the takeover question with an asker of the test's own.
+    - The agent in process against a scripted desklandd: handover, takeover, cookies, Terminate, logout, and the takeover question with an asker of the test's own.
     - `[policy] takeover`: the decisions with a fake clock, and the notification itself against a fake service on a private bus (`tests/apps/mock_notifications.py`): Yes, Cancel, dismissal, a timeout, a desktop with no service, and a question withdrawn while it stands.
-    - End to end with the real farlandd, network processes and agents (`--no-pam`, test pattern) and a scripted TLS/NLA client:
+    - End to end with the real desklandd, network processes and agents (`--no-pam`, test pattern) and a scripted TLS/NLA client:
       - Two users get separate sessions.
       - A dropped client returns to its session (keys typed before still shown, cookie verified).
       - A second connection takes over.
       - A client beyond `max_sessions` receives ERRINFO_SERVER_DENIED_CONNECTION.
     - Builds: macOS (Apple clang), Ubuntu 26.04 (GCC 15, Clang 21).
     - Live as root on Ubuntu 26.04 with GDM 50.0 and FreeRDP 3.31:
-      - PAM route with the test pattern: logind sessions of type wayland, class user, Remote=yes. Two users at once, reconnect with the typed keys still there, takeover, idle and disconnected timeouts, refusal of a user logged in at the seat. Stopping farlandd closes the PAM sessions.
-      - GNOME route with the Mutter backend of S2: a headless GNOME session per user through GDM, reconnect (the virtual monitor follows the new client size), logout ending the farland session, and stopping farlandd ending the GNOME session.
+      - PAM route with the test pattern: logind sessions of type wayland, class user, Remote=yes. Two users at once, reconnect with the typed keys still there, takeover, idle and disconnected timeouts, refusal of a user logged in at the seat. Stopping desklandd closes the PAM sessions.
+      - GNOME route with the Mutter backend of S2: a headless GNOME session per user through GDM, reconnect (the virtual monitor follows the new client size), logout ending the deskland session, and stopping desklandd ending the GNOME session.
       - Self-enrolment with polkit, including a refused wrong password.
   - Differences from the plan:
-    - GDM 50.0 has no `preauthenticated-user` for `CreateRemoteDisplay`: it only starts a greeter there. farlandd uses `CreateUserDisplay`, which logs the user in through `gdm-autologin`.
+    - GDM 50.0 has no `preauthenticated-user` for `CreateRemoteDisplay`: it only starts a greeter there. desklandd uses `CreateUserDisplay`, which logs the user in through `gdm-autologin`.
     - FreeRDP 3.31 does not announce Set Error Info support, so it shows its generic "logged off" message for takeovers, timeouts and refusals, rather than the precise reason.
   - Fixed after a live run (2026-09-19):
     - Handing the seat back created a **new greeter every time**. `switch_seat_to_greeter()` called GDM's `CreateTransientDisplay` unconditionally, and GDM makes another transient display on each call: four takeover attempts on the test host left four greeter sessions, each with a GNOME Shell of its own, until Mutter stopped answering D-Bus and every later connection died with "the desktop did not start". It now looks for a session of class `greeter` on the seat and activates that one, and only creates a display when the seat has none.
-  - **S3 (Plasma per user through farlandd) is done**, live on Kubuntu 26.04 with KWin 6.6 (2026-09-19): a client authenticates with NLA, farlandd opens a PAM session (type wayland, class user, Remote=yes), the agent starts KWin's virtual backend with `plasma_session` on a private bus, and the desktop comes up at the client's size.
-    - It needs one thing of the account that nothing said out loud: **access to a DRM render node**. KWin casts a screen only with OpenGL compositing, OpenGL needs `/dev/dri/renderD*`, and that node is `root:render` with no world access. logind puts an ACL on it for whoever is logged in at the machine; a farland session is on no seat, so it gets none, and the account has to be in the node's group. Without it KWin falls back to QPainter and answers the cast request with "unsupported compositing type", which says nothing about the cause: the first account tried failed for exactly this, while the developer's own account worked because it was in `render` already. The Plasma backend now looks at the render node when a cast is refused and says so, with the command to fix it.
+  - **S3 (Plasma per user through desklandd) is done**, live on Kubuntu 26.04 with KWin 6.6 (2026-09-19): a client authenticates with NLA, desklandd opens a PAM session (type wayland, class user, Remote=yes), the agent starts KWin's virtual backend with `plasma_session` on a private bus, and the desktop comes up at the client's size.
+    - It needs one thing of the account that nothing said out loud: **access to a DRM render node**. KWin casts a screen only with OpenGL compositing, OpenGL needs `/dev/dri/renderD*`, and that node is `root:render` with no world access. logind puts an ACL on it for whoever is logged in at the machine; a deskland session is on no seat, so it gets none, and the account has to be in the node's group. Without it KWin falls back to QPainter and answers the cast request with "unsupported compositing type", which says nothing about the cause: the first account tried failed for exactly this, while the developer's own account worked because it was in `render` already. The Plasma backend now looks at the render node when a cast is refused and says so, with the command to fix it.
   - **Tried live by the maintainer (2026-09-19): `on_local_session = "attach"`, and mstsc and
-    Windows App against farlandd.** Both were the last untested parts of M7.
+    Windows App against desklandd.** Both were the last untested parts of M7.
   - Open:
     - The agent answers the MCS Connect Initial only once its desktop has started, which takes GDM 10–20 s; FreeRDP needs `/timeout`.
 
@@ -532,7 +532,7 @@ Multi-session with headless desktops behind one port (decided 2026-09-14).
 ---
 
 ## Not in scope (deliberately)
-- An RDP client. farland is a server for the clients people already use.
+- An RDP client. deskland is a server for the clients people already use.
 - Standard RDP security (RC4) and FIPS mode.
 - Legacy GDI drawing orders (primary/secondary/alternate) and glyph/bitmap caches.
 - RemoteFX classic and NSCodec as codecs.

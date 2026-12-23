@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/codec/image.hpp>
-#include <farland/codec/yuv.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/yuv.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -14,10 +14,10 @@
 #include <span>
 #include <vector>
 
-using farland::codec::ImageView;
-using farland::codec::Yuv420Frame;
+using deskland::codec::ImageView;
+using deskland::codec::Yuv420Frame;
 
-namespace codec = farland::codec;
+namespace codec = deskland::codec;
 
 namespace {
 

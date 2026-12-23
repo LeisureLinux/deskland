@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/writer.hpp>
-#include <farland/codec/dib.hpp>
-#include <farland/codec/png.hpp>
+#include <deskland/base/writer.hpp>
+#include <deskland/codec/dib.hpp>
+#include <deskland/codec/png.hpp>
 
 #include "support/bytes.hpp"
 
@@ -16,10 +16,10 @@
 #include <string>
 #include <vector>
 
-using farland::Errc;
-using farland::Writer;
-using farland::test::hex;
-using namespace farland::codec;
+using deskland::Errc;
+using deskland::Writer;
+using deskland::test::hex;
+using namespace deskland::codec;
 
 namespace {
 
@@ -236,7 +236,7 @@ TEST_CASE("PNG: every colour type, depth and interlacing")
     const std::string name = GENERATE("gray1", "gray16-trns", "rgb8-trns", "rgb16", "pal2-trns", "pal8", "graya8",
                                       "rgba8-adam7", "gray4-adam7", "rgba16");
     INFO(name);
-    const auto dir = std::filesystem::path(FARLAND_TEST_DATA_DIR) / "png";
+    const auto dir = std::filesystem::path(DESKLAND_TEST_DATA_DIR) / "png";
     const auto png = read_file(dir / (name + ".png"));
     const auto expected = read_file(dir / (name + ".rgba"));
     const auto image = decode_png(png);

@@ -6,7 +6,7 @@
 
 #pragma once
 
-// Straightforward scalar versions of the RemoteFX kernels, as farland had
+// Straightforward scalar versions of the RemoteFX kernels, as deskland had
 // them before rfx_kernels.cpp (translated from FreeRDP 3's rfx_dwt.c,
 // rfx_quantization.c, rfx_rlgr.c, progressive.c and prim_colors.c;
 // modified: std::span). The tests hold every kernel and instruction set to
@@ -14,8 +14,8 @@
 // counterpart; its reference follows [MS-RDPEGFX] 3.2.8.1.2.2 one line at a
 // time.
 
-#include <farland/codec/image.hpp>
-#include <farland/codec/rfx_common.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/rfx_common.hpp>
 
 #include <algorithm>
 #include <bit>
@@ -24,9 +24,9 @@
 #include <span>
 #include <vector>
 
-namespace farland::test::rfx_reference {
+namespace deskland::test::rfx_reference {
 
-namespace rfx = farland::codec::rfx;
+namespace rfx = deskland::codec::rfx;
 
 inline std::int16_t to_i16(std::int32_t v)
 {
@@ -391,4 +391,4 @@ inline void rlgr_encode(rfx::RlgrMode mode, std::span<const std::int16_t> data, 
     bs.flush();
 }
 
-}  // namespace farland::test::rfx_reference
+}  // namespace deskland::test::rfx_reference

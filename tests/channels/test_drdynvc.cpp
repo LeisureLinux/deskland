@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/drdynvc.hpp>
+#include <deskland/channels/drdynvc.hpp>
 
 #include "support/bytes.hpp"
 
@@ -13,9 +13,9 @@
 #include <variant>
 #include <vector>
 
-using farland::Errc;
-using farland::test::hex;
-namespace dyn = farland::channels::drdynvc;
+using deskland::Errc;
+using deskland::test::hex;
+namespace dyn = deskland::channels::drdynvc;
 
 namespace {
 
@@ -33,7 +33,7 @@ Bytes concat(Bytes a, const Bytes& b)
 }
 
 template <class T, class Variant>
-T get(const farland::Result<Variant>& result)
+T get(const deskland::Result<Variant>& result)
 {
     REQUIRE(result.has_value());
     const auto* value = std::get_if<T>(&*result);
@@ -44,7 +44,7 @@ T get(const farland::Result<Variant>& result)
 template <class T>
 Bytes encoded(const T& pdu)
 {
-    farland::Writer w;
+    deskland::Writer w;
     dyn::encode(w, pdu);
     return std::move(w).take();
 }
@@ -57,7 +57,7 @@ TEST_CASE("[MS-RDPEDYC] 4.1.1 DVC Capabilities Request (Version 2)")
     const auto caps = get<dyn::CapsRequest>(dyn::decode_server_pdu(bytes));
     CHECK(caps.version == 2);
     CHECK(caps.priority_charges == dyn::PriorityCharges{0x3333, 0x1111, 0x0a3d, 0x04a7});
-    // farland leaves the unused Sp field zero.
+    // deskland leaves the unused Sp field zero.
     CHECK(encoded(caps) == hex("50 00 02 00 33 33 11 11 3d 0a a7 04"));
 
     const auto v1 = get<dyn::CapsRequest>(dyn::decode_server_pdu(hex("50 00 01 00")));
@@ -113,7 +113,7 @@ TEST_CASE("[MS-RDPEDYC] 4.3.1 and 4.3.2: a 3195-byte message as Data First and t
     const auto last = get<dyn::Data>(dyn::decode_client_pdu(hex("34 03 71")));
     CHECK(last.data.size() == 1);
 
-    // farland produces the same PDUs, with Sp zero.
+    // deskland produces the same PDUs, with Sp zero.
     const auto message = filled(3195);
     const auto pdus = dyn::encode_data(3, message);
     REQUIRE(pdus.size() == 3);

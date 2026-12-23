@@ -4,18 +4,18 @@
 // NVENC backend. Skipped without an NVIDIA GPU and driver; the dmabuf tests
 // also need GBM and EGL at build time and access to the render node (group
 // render or a seat), the decode checks ffmpeg. Environment:
-//   FARLAND_VAAPI_DEVICE  DRM render node of the NVIDIA GPU (default: CUDA device 0)
-//   FARLAND_FFMPEG, FARLAND_FFPROBE  tools to use instead of the ones in PATH
+//   DESKLAND_VAAPI_DEVICE  DRM render node of the NVIDIA GPU (default: CUDA device 0)
+//   DESKLAND_FFMPEG, DESKLAND_FFPROBE  tools to use instead of the ones in PATH
 
-#include <farland/base/error.hpp>
-#include <farland/base/log.hpp>
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/h264_nal.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/server/test_pattern.hpp>
-#include <farland/video/h264_encoder.hpp>
-#include <farland/video/nvenc_encoder.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/base/log.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/h264_nal.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/server/test_pattern.hpp>
+#include <deskland/video/h264_encoder.hpp>
+#include <deskland/video/nvenc_encoder.hpp>
 
 #include "h264_test_support.hpp"
 #include "nvenc_test_source.hpp"
@@ -33,18 +33,18 @@
 #include <string>
 #include <vector>
 
-namespace video = farland::video;
-namespace codec = farland::codec;
-namespace avc = farland::codec::avc;
-namespace h264 = farland::codec::h264;
-using farland::Errc;
-using namespace farland::test;  // NOLINT(google-build-using-namespace)
+namespace video = deskland::video;
+namespace codec = deskland::codec;
+namespace avc = deskland::codec::avc;
+namespace h264 = deskland::codec::h264;
+using deskland::Errc;
+using namespace deskland::test;  // NOLINT(google-build-using-namespace)
 
 namespace {
 
 std::string render_node()
 {
-    return env_or("FARLAND_VAAPI_DEVICE", "");
+    return env_or("DESKLAND_VAAPI_DEVICE", "");
 }
 
 video::EncoderConfig config_for(std::uint32_t width, std::uint32_t height)
@@ -77,12 +77,12 @@ std::unique_ptr<video::nvenc::NvencEncoder> open_encoder(const video::EncoderCon
 /// buffer cannot be imported only at that level.
 class DebugLog {
 public:
-    DebugLog() { farland::log::set_level(farland::log::Level::debug); }
+    DebugLog() { deskland::log::set_level(deskland::log::Level::debug); }
     DebugLog(const DebugLog&) = delete;
     DebugLog& operator=(const DebugLog&) = delete;
     DebugLog(DebugLog&&) = delete;
     DebugLog& operator=(DebugLog&&) = delete;
-    ~DebugLog() { farland::log::set_level(farland::log::Level::info); }
+    ~DebugLog() { deskland::log::set_level(deskland::log::Level::info); }
 };
 
 /// The dmabuf route, or a skip saying why not.
@@ -149,7 +149,7 @@ std::size_t visible_mismatches(const codec::Yuv420View& a, const codec::Yuv420Vi
 std::optional<double> worst_psnr(std::span<const std::byte> stream, const std::vector<codec::Yuv420Frame>& inputs,
                                  std::uint32_t visible_width, std::uint32_t visible_height)
 {
-    const std::string ffmpeg = env_or("FARLAND_FFMPEG", "ffmpeg");
+    const std::string ffmpeg = env_or("DESKLAND_FFMPEG", "ffmpeg");
     if (!have_tool(ffmpeg)) {
         return std::nullopt;
     }
@@ -181,7 +181,7 @@ std::optional<double> worst_psnr(std::span<const std::byte> stream, const std::v
 
 std::string probe_one(std::span<const std::byte> stream, const std::string& key)
 {
-    const std::string ffprobe = env_or("FARLAND_FFPROBE", "ffprobe");
+    const std::string ffprobe = env_or("DESKLAND_FFPROBE", "ffprobe");
     if (!have_tool(ffprobe)) {
         return {};
     }
@@ -211,7 +211,7 @@ TEST_CASE("NVENC converts colour like the CPU")
     constexpr std::uint32_t height = 238;
     auto encoder = open_encoder(config_for(width, height));
 
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     Motion motion(width, height);
     codec::Yuv420Frame cpu(encoder->config().width, encoder->config().height);
     for (const bool moving : {false, true}) {
@@ -271,7 +271,7 @@ TEST_CASE("NVENC converts and encodes dmabufs from GBM")
 
         // The zero-copy route delivers the pixels exactly: the GPU conversion
         // of the dmabuf equals the CPU conversion of the same pixels.
-        farland::server::TestPattern pattern(width, height);
+        deskland::server::TestPattern pattern(width, height);
         Motion motion(width, height);
         codec::Yuv420Frame cpu(config.width, config.height);
         for (const bool moving : {false, true}) {
@@ -327,10 +327,10 @@ TEST_CASE("NVENC converts and encodes dmabufs from GBM")
 TEST_CASE("NVENC's own RGB conversion follows the VUI")
 {
     // Evidence for nvenc_encoder.hpp: NVENC converts ARGB input with the
-    // matrix and range the VUI signals, rounding to nearest where farland
+    // matrix and range the VUI signals, rounding to nearest where deskland
     // (and FreeRDP) round down.
     constexpr std::uint32_t size = 256;
-    const std::string ffmpeg = env_or("FARLAND_FFMPEG", "ffmpeg");
+    const std::string ffmpeg = env_or("DESKLAND_FFMPEG", "ffmpeg");
     struct Colour {
         int r, g, b;
     };
@@ -467,7 +467,7 @@ TEST_CASE("NVENC signals the profile and colour space")
 {
     constexpr std::uint32_t width = 320;
     constexpr std::uint32_t height = 240;
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     codec::Yuv420Frame yuv(width, height);
     codec::bgrx_to_yuv420(pattern.render(1), yuv);
     struct Case {

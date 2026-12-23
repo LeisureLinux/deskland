@@ -6,19 +6,19 @@
 // licensing; plus the output-side decoders the tests read the server's
 // output with.
 
-#include <farland/proto/bitmap.hpp>
-#include <farland/proto/capabilities.hpp>
-#include <farland/proto/client_info.hpp>
-#include <farland/proto/fastpath.hpp>
-#include <farland/proto/license.hpp>
-#include <farland/proto/security.hpp>
-#include <farland/proto/share.hpp>
+#include <deskland/proto/bitmap.hpp>
+#include <deskland/proto/capabilities.hpp>
+#include <deskland/proto/client_info.hpp>
+#include <deskland/proto/fastpath.hpp>
+#include <deskland/proto/license.hpp>
+#include <deskland/proto/security.hpp>
+#include <deskland/proto/share.hpp>
 
 #include "fuzz.hpp"
 
 #include <span>
 
-using namespace farland;
+using namespace deskland;
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size)
 {

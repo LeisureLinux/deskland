@@ -3,12 +3,12 @@
 
 # The desktop images of packaging/container/Containerfile.desktop, GNOME
 # and Plasma, for amd64 and arm64, published to the GitHub Container
-# Registry as ghcr.io/mkenfenheuer/farland-{gnome,plasma}:
+# Registry as ghcr.io/mkenfenheuer/deskland-{gnome,plasma}:
 #
 #   latest, sha-<commit>  every push to main
 #   <tag>                 every tag
 #
-# Each architecture builds on a runner of its own kind -- compiling farland
+# Each architecture builds on a runner of its own kind -- compiling deskland
 # under emulation would take hours -- and pushes by digest; the publish job
 # then puts both under one tag.
 
@@ -35,7 +35,7 @@ jobs:
   build:
     # Only this repository publishes: a fork's images are not this
     # project's.
-    if: github.repository == 'mKenfenheuer/farland'
+    if: github.repository == 'mKenfenheuer/deskland'
     strategy:
       fail-fast: false
       matrix:
@@ -65,7 +65,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/farland-${{ matrix.desktop }}
+          images: ${{ env.REGISTRY }}/deskland-${{ matrix.desktop }}
       - id: build
         name: Build and push by digest
         uses: docker/build-push-action@v7
@@ -75,11 +75,11 @@ jobs:
           target: ${{ matrix.desktop }}
           platforms: linux/${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
-          outputs: type=image,name=${{ env.REGISTRY }}/farland-${{ matrix.desktop }},push-by-digest=true,name-canonical=true,push=true
+          outputs: type=image,name=${{ env.REGISTRY }}/deskland-${{ matrix.desktop }},push-by-digest=true,name-canonical=true,push=true
           # In the registry rather than the Actions cache, whose 10 GB four
           # desktop images would overflow.
-          cache-from: type=registry,ref=${{ env.REGISTRY }}/farland-${{ matrix.desktop }}:buildcache-${{ matrix.platform }}
-          cache-to: type=registry,ref=${{ env.REGISTRY }}/farland-${{ matrix.desktop }}:buildcache-${{ matrix.platform }},mode=max
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/deskland-${{ matrix.desktop }}:buildcache-${{ matrix.platform }}
+          cache-to: type=registry,ref=${{ env.REGISTRY }}/deskland-${{ matrix.desktop }}:buildcache-${{ matrix.platform }},mode=max
       - name: Keep the digest
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -119,7 +119,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/farland-${{ matrix.desktop }}
+          images: ${{ env.REGISTRY }}/deskland-${{ matrix.desktop }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,enable={{is_default_branch}}
@@ -127,7 +127,7 @@ jobs:
       - name: Tag the manifest list
         working-directory: ${{ runner.temp }}/digests
         env:
-          IMAGE: ${{ env.REGISTRY }}/farland-${{ matrix.desktop }}
+          IMAGE: ${{ env.REGISTRY }}/deskland-${{ matrix.desktop }}
         run: |
           set -eu
           # shellcheck disable=SC2046 # one argument per tag and per digest

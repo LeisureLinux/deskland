@@ -10,7 +10,7 @@ with the argument types checked strictly. --answer says what the user does
 with the first notification: press one of its buttons, dismiss it, or
 nothing at all.
 
-org.farland.Mock at /org/farland/Mock returns the calls it saw, one line
+org.deskland.Mock at /org/deskland/Mock returns the calls it saw, one line
 each: the method and its arguments as key=value pairs.
 
 Prints "ready" once it owns org.freedesktop.Notifications. Exits with 77
@@ -31,7 +31,7 @@ except ImportError as error:
 
 NOTIFICATIONS = "org.freedesktop.Notifications"
 PATH = "/org/freedesktop/Notifications"
-MOCK = "org.farland.Mock"
+MOCK = "org.deskland.Mock"
 
 INVALID_ARGS = "org.freedesktop.DBus.Error.InvalidArgs"
 
@@ -58,7 +58,7 @@ class Notifications(dbus.service.Object):
 
     @dbus.service.method(NOTIFICATIONS, in_signature="", out_signature="ssss")
     def GetServerInformation(self):
-        return ("mock-notifications", "farland", "1.0", "1.2")
+        return ("mock-notifications", "deskland", "1.0", "1.2")
 
     @dbus.service.method(NOTIFICATIONS, in_signature="susssasa{sv}i", out_signature="u")
     def Notify(self, app_name, replaces_id, app_icon, summary, body, actions, hints, expire_timeout):
@@ -105,7 +105,7 @@ class Notifications(dbus.service.Object):
 
 class Mock(dbus.service.Object):
     def __init__(self, bus):
-        super().__init__(bus, "/org/farland/Mock")
+        super().__init__(bus, "/org/deskland/Mock")
 
     @dbus.service.method(MOCK, in_signature="", out_signature="as")
     def Calls(self):

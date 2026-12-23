@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// farland-touch-probe: starts a real xdg-desktop-portal RemoteDesktop session,
+// deskland-touch-probe: starts a real xdg-desktop-portal RemoteDesktop session,
 // connects to the compositor's EIS server and touches the shared monitor: a
 // tap in the middle, a one-finger swipe and a two-finger spread. For trying
 // EiInput's touch path on a desktop without a touch client; it is not a test.
 
-#include <farland/base/log.hpp>
-#include <farland/platform/portal/ei_input.hpp>
-#include <farland/platform/portal/portal_session.hpp>
+#include <deskland/base/log.hpp>
+#include <deskland/platform/portal/ei_input.hpp>
+#include <deskland/platform/portal/portal_session.hpp>
 
 #include <chrono>
 #include <iostream>
@@ -17,7 +17,7 @@
 #include <string_view>
 #include <vector>
 
-namespace portal = farland::platform::portal;
+namespace portal = deskland::platform::portal;
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
 
@@ -46,10 +46,10 @@ int main(int argc, char** argv)
         if (args[i] == "--token-file" && i + 1 < args.size()) {
             token_file = std::filesystem::path(args[++i]);
         } else if (args[i] == "--verbose") {
-            farland::log::set_level(farland::log::Level::debug);
+            deskland::log::set_level(deskland::log::Level::debug);
         } else {
-            std::cerr << "usage: farland-touch-probe [--token-file PATH] [--verbose]\n"
-                         "  The token file defaults to farland-server's; the new token is written back.\n";
+            std::cerr << "usage: deskland-touch-probe [--token-file PATH] [--verbose]\n"
+                         "  The token file defaults to deskland-server's; the new token is written back.\n";
             return 2;
         }
     }
@@ -90,7 +90,7 @@ int main(int argc, char** argv)
     }
     auto& input = **connected;
     const auto [width, height] = *stream.size;
-    input.set_outputs({{farland::platform::Rect{0, 0, width, height}, stream.mapping_id}});
+    input.set_outputs({{deskland::platform::Rect{0, 0, width, height}, stream.mapping_id}});
 
     const auto deadline = Clock::now() + 5s;
     while (!input.accepts_touch() && !input.closed() && Clock::now() < deadline) {

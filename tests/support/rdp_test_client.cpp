@@ -3,16 +3,16 @@
 
 #include "rdp_test_client.hpp"
 
-#include <farland/auth/credssp.hpp>
-#include <farland/auth/ntlm.hpp>
-#include <farland/codec/planar.hpp>
-#include <farland/proto/bitmap.hpp>
-#include <farland/proto/client_info.hpp>
-#include <farland/proto/framing.hpp>
-#include <farland/proto/mcs.hpp>
-#include <farland/proto/security.hpp>
-#include <farland/proto/share.hpp>
-#include <farland/proto/x224.hpp>
+#include <deskland/auth/credssp.hpp>
+#include <deskland/auth/ntlm.hpp>
+#include <deskland/codec/planar.hpp>
+#include <deskland/proto/bitmap.hpp>
+#include <deskland/proto/client_info.hpp>
+#include <deskland/proto/framing.hpp>
+#include <deskland/proto/mcs.hpp>
+#include <deskland/proto/security.hpp>
+#include <deskland/proto/share.hpp>
+#include <deskland/proto/x224.hpp>
 
 #include "support/client_pdus.hpp"
 
@@ -25,7 +25,7 @@
 #include <thread>
 #include <unistd.h>
 
-namespace farland::test {
+namespace deskland::test {
 
 namespace {
 
@@ -267,7 +267,7 @@ std::pair<std::uint16_t, std::uint16_t> RdpTestClient::activate(std::uint16_t wi
     if (cookie) {
         proto::ExtendedInfo extended;
         extended.client_address = "127.0.0.1";
-        extended.client_dir = "C:\\farland";
+        extended.client_dir = "C:\\deskland";
         extended.time_zone = proto::TimeZoneInformation{};
         extended.session_id = 0;
         extended.performance_flags = 0;
@@ -414,4 +414,4 @@ std::uint32_t RdpTestClient::rgb(std::uint32_t x, std::uint32_t y) const
            (std::to_integer<std::uint32_t>(pixels_.at(at + 2)) << 16U);
 }
 
-}  // namespace farland::test
+}  // namespace deskland::test

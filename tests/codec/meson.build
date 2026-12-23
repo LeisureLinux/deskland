@@ -12,4 +12,4 @@ unit_test_sources += files(
   'test_yuv444.cpp',
   'test_zgfx.cpp',
 )
-unit_test_deps += farland_codec_dep
+unit_test_deps += deskland_codec_dep

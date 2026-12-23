@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/auth/openssl.hpp>
-#include <farland/auth/tls.hpp>
-#include <farland/auth/tls_identity.hpp>
+#include <deskland/auth/openssl.hpp>
+#include <deskland/auth/tls.hpp>
+#include <deskland/auth/tls_identity.hpp>
 
 #include "support/bytes.hpp"
 
@@ -14,19 +14,19 @@
 #include <string>
 #include <vector>
 
-using farland::auth::TlsClient;
-using farland::auth::TlsClientOptions;
-using farland::auth::TlsIdentity;
-using farland::auth::TlsServer;
-using farland::auth::TlsVersion;
-using farland::test::ascii;
-namespace ossl = farland::auth::ossl;
+using deskland::auth::TlsClient;
+using deskland::auth::TlsClientOptions;
+using deskland::auth::TlsIdentity;
+using deskland::auth::TlsServer;
+using deskland::auth::TlsVersion;
+using deskland::test::ascii;
+namespace ossl = deskland::auth::ossl;
 
 namespace {
 
 const TlsIdentity& identity()
 {
-    static const TlsIdentity instance = TlsIdentity::generate("farland-tls-test").value();
+    static const TlsIdentity instance = TlsIdentity::generate("deskland-tls-test").value();
     return instance;
 }
 
@@ -163,7 +163,7 @@ TEST_CASE("Client and server handshake in memory and exchange data")
 
 TEST_CASE("TLS 1.2 is negotiated when the client offers nothing newer")
 {
-    Link link(TlsClientOptions{.max_version = TlsVersion::tls1_2, .server_name = "farland-tls-test"});
+    Link link(TlsClientOptions{.max_version = TlsVersion::tls1_2, .server_name = "deskland-tls-test"});
     link.pump();
     REQUIRE(link.server.handshake_complete());
     CHECK(link.server.protocol_version() == "TLSv1.2");
@@ -218,10 +218,10 @@ TEST_CASE("Garbage ciphertext fails the server with an error")
     REQUIRE(server.process(plaintext).has_value());  // nothing to do yet
     CHECK(server.take_ciphertext().empty());
 
-    server.receive(ascii("GET / HTTP/1.1\r\nHost: farland\r\n\r\n"));
+    server.receive(ascii("GET / HTTP/1.1\r\nHost: deskland\r\n\r\n"));
     const auto result = server.process(plaintext);
     REQUIRE_FALSE(result.has_value());
-    CHECK(result.error().code == farland::Errc::invalid_value);
+    CHECK(result.error().code == deskland::Errc::invalid_value);
     CHECK(result.error().what == "TLS handshake failed");
     CHECK_FALSE(server.last_error().empty());
     CHECK(server.failed());

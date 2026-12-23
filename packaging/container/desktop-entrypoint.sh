@@ -6,22 +6,22 @@
 # becomes systemd. systemd does not hand the container's environment to its
 # services, so this is done before it starts.
 #
-# FARLAND_USER / FARLAND_PASSWORD  the account, and its RDP and login
+# DESKLAND_USER / DESKLAND_PASSWORD  the account, and its RDP and login
 #                                  password; it may use sudo
-# FARLAND_LOCALE                   language and formats, e.g. de_DE.UTF-8;
+# DESKLAND_LOCALE                   language and formats, e.g. de_DE.UTF-8;
 #                                  the image needs the language's packs
-#                                  (FARLAND_LANGUAGES at build time)
-# FARLAND_TIMEZONE                 e.g. Europe/Berlin
-# FARLAND_KEYBOARD                 XKB layout, e.g. de or de(nodeadkeys)
+#                                  (DESKLAND_LANGUAGES at build time)
+# DESKLAND_TIMEZONE                 e.g. Europe/Berlin
+# DESKLAND_KEYBOARD                 XKB layout, e.g. de or de(nodeadkeys)
 # Unset, each leaves what the last start set, or the image's default.
 set -eu
 
-user=${FARLAND_USER:-farland}
-password=${FARLAND_PASSWORD:-}
+user=${DESKLAND_USER:-deskland}
+password=${DESKLAND_PASSWORD:-}
 
 if [ -z "$password" ]; then
     password=$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 16)
-    echo "farland: no FARLAND_PASSWORD given; the password for $user is $password"
+    echo "deskland: no DESKLAND_PASSWORD given; the password for $user is $password"
 fi
 
 # A home kept on a volume outlives the container: reuse the account's uid.
@@ -65,16 +65,16 @@ as_user() {
 # A KDE setting that cannot be written is no reason not to start.
 kde_setting() {
     command -v kwriteconfig6 >/dev/null || return 0
-    as_user kwriteconfig6 "$@" 2>/dev/null || echo "farland: cannot write the KDE setting $*" >&2
+    as_user kwriteconfig6 "$@" 2>/dev/null || echo "deskland: cannot write the KDE setting $*" >&2
 }
 
 # Language and formats. The locale is generated at every start, as the
-# image carries none; /etc/default/locale reaches farland's own sessions
+# image carries none; /etc/default/locale reaches deskland's own sessions
 # through pam_env, and GDM gives a GNOME session the language AccountsService
 # has for the user. Plasma's own setting, where the user has one, would win
 # over both, so it is set too.
-if [ -n "${FARLAND_LOCALE:-}" ]; then
-    locale=$FARLAND_LOCALE
+if [ -n "${DESKLAND_LOCALE:-}" ]; then
+    locale=$DESKLAND_LOCALE
     if grep -q "^$locale " /usr/share/i18n/SUPPORTED; then
         locale-gen "$locale" >/dev/null
         language=${locale%%.*}
@@ -86,50 +86,50 @@ if [ -n "${FARLAND_LOCALE:-}" ]; then
         kde_setting --file plasma-localerc --group Formats --key LANG "$locale"
         kde_setting --file plasma-localerc --group Translations --key LANGUAGE "$language:${language%%_*}"
     else
-        echo "farland: FARLAND_LOCALE=$locale is no locale this system knows (see /usr/share/i18n/SUPPORTED)" >&2
+        echo "deskland: DESKLAND_LOCALE=$locale is no locale this system knows (see /usr/share/i18n/SUPPORTED)" >&2
     fi
 fi
 
-if [ -n "${FARLAND_TIMEZONE:-}" ]; then
-    if [ -f "/usr/share/zoneinfo/$FARLAND_TIMEZONE" ]; then
-        ln -sf "/usr/share/zoneinfo/$FARLAND_TIMEZONE" /etc/localtime
-        echo "$FARLAND_TIMEZONE" >/etc/timezone
+if [ -n "${DESKLAND_TIMEZONE:-}" ]; then
+    if [ -f "/usr/share/zoneinfo/$DESKLAND_TIMEZONE" ]; then
+        ln -sf "/usr/share/zoneinfo/$DESKLAND_TIMEZONE" /etc/localtime
+        echo "$DESKLAND_TIMEZONE" >/etc/timezone
     else
-        echo "farland: FARLAND_TIMEZONE=$FARLAND_TIMEZONE is no time zone this system knows" >&2
+        echo "deskland: DESKLAND_TIMEZONE=$DESKLAND_TIMEZONE is no time zone this system knows" >&2
     fi
 fi
 
-# The keyboard: what the desktop maps the client's keys with (farland sends
+# The keyboard: what the desktop maps the client's keys with (deskland sends
 # key positions). The system default, for new users and the login screen;
 # Plasma's own setting, which KWin reads when it starts; and for GNOME, whose
 # setting lives in dconf, a file the session applies at login
-# (farland-keyboard).
-if [ -n "${FARLAND_KEYBOARD:-}" ]; then
-    layout=${FARLAND_KEYBOARD%%(*}
+# (deskland-keyboard).
+if [ -n "${DESKLAND_KEYBOARD:-}" ]; then
+    layout=${DESKLAND_KEYBOARD%%(*}
     variant=
-    case $FARLAND_KEYBOARD in
-    *"("*")") variant=${FARLAND_KEYBOARD#*(} variant=${variant%)} ;;
+    case $DESKLAND_KEYBOARD in
+    *"("*")") variant=${DESKLAND_KEYBOARD#*(} variant=${variant%)} ;;
     esac
     printf 'XKBMODEL="pc105"\nXKBLAYOUT="%s"\nXKBVARIANT="%s"\nXKBOPTIONS=""\nBACKSPACE="guess"\n' \
         "$layout" "$variant" >/etc/default/keyboard
     kde_setting --file kxkbrc --group Layout --key Use true
     kde_setting --file kxkbrc --group Layout --key LayoutList "$layout"
     kde_setting --file kxkbrc --group Layout --key VariantList "$variant"
-    # /run is new with every container, so an unset FARLAND_KEYBOARD
+    # /run is new with every container, so an unset DESKLAND_KEYBOARD
     # enforces nothing at the next login.
-    mkdir -p /run/farland-container
-    echo "$layout${variant:++$variant}" >/run/farland-container/keyboard
+    mkdir -p /run/deskland-container
+    echo "$layout${variant:++$variant}" >/run/deskland-container/keyboard
 fi
 
 # A user's tasks: systemd allows each user a third of what the container
 # may have, which under a container limit (Podman's is 2048) is too few for
 # a desktop. The container's own limit is the one that counts.
 mkdir -p /etc/systemd/system/user-.slice.d
-printf '[Slice]\nTasksMax=infinity\n' >/etc/systemd/system/user-.slice.d/50-farland-container.conf
+printf '[Slice]\nTasksMax=infinity\n' >/etc/systemd/system/user-.slice.d/50-deskland-container.conf
 
-# What `farlandctl passwd` would store after asking polkit and PAM, which
+# What `desklandctl passwd` would store after asking polkit and PAM, which
 # are not running yet.
 printf '%s\n' "$password" |
-    farlandctl --file /var/lib/farland/users passwd "$user" --local-account "$user" --stdin
+    desklandctl --file /var/lib/deskland/users passwd "$user" --local-account "$user" --stdin
 
 exec /sbin/init

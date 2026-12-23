@@ -10,7 +10,7 @@
 #include <memory>
 #include <string>
 
-#if defined(FARLAND_TEST_HAVE_GBM)
+#if defined(DESKLAND_TEST_HAVE_GBM)
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <algorithm>
@@ -24,7 +24,7 @@
 #include <vector>
 #endif
 
-namespace farland::test {
+namespace deskland::test {
 
 namespace {
 std::atomic<bool> wrote_through_gl{false};
@@ -35,7 +35,7 @@ bool linear_writes_reliable() noexcept
     return !wrote_through_gl.load();
 }
 
-#if defined(FARLAND_TEST_HAVE_GBM)
+#if defined(DESKLAND_TEST_HAVE_GBM)
 
 namespace {
 
@@ -280,4 +280,4 @@ std::unique_ptr<GbmDmabuf> make_gbm_dmabuf(const std::string& /*render_node*/, s
 
 #endif
 
-}  // namespace farland::test
+}  // namespace deskland::test

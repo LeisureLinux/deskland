@@ -5,10 +5,10 @@
 // Section 4 has no pointer examples; the byte layouts below follow the
 // structure diagrams, including the padding examples of 2.2.9.1.1.4.4.
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/capabilities.hpp>
-#include <farland/proto/fastpath.hpp>
-#include <farland/proto/pointer.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/capabilities.hpp>
+#include <deskland/proto/fastpath.hpp>
+#include <deskland/proto/pointer.hpp>
 
 #include "support/bytes.hpp"
 
@@ -19,14 +19,14 @@
 #include <string>
 #include <vector>
 
-namespace ptr = farland::proto::pointer;
-namespace caps = farland::proto::caps;
-namespace code = farland::proto::fastpath::update_code;
-using farland::Errc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
-using farland::test::hex;
+namespace ptr = deskland::proto::pointer;
+namespace caps = deskland::proto::caps;
+namespace code = deskland::proto::fastpath::update_code;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
+using deskland::test::hex;
 
 namespace {
 
@@ -69,14 +69,14 @@ std::string slow_path_hex(const ptr::Update& update)
     return to_hex(w.view());
 }
 
-farland::Result<ptr::Update> decode_fp(std::uint8_t update_code, std::string_view text)
+deskland::Result<ptr::Update> decode_fp(std::uint8_t update_code, std::string_view text)
 {
     const auto bytes = hex(text);
     Reader r(bytes);
     return ptr::decode_fastpath(update_code, r);
 }
 
-farland::Result<ptr::Update> decode_slow(std::string_view text)
+deskland::Result<ptr::Update> decode_slow(std::string_view text)
 {
     const auto bytes = hex(text);
     Reader r(bytes);

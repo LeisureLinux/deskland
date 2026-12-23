@@ -5,8 +5,8 @@
 // PER decoders on it. Every value that decodes must re-encode and decode back
 // to the same value.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/per.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/per.hpp>
 
 #include "fuzz.hpp"
 
@@ -15,7 +15,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 
 constexpr std::uint16_t channel_id_min = 1001;
 constexpr std::size_t h221_key_min = 4;
@@ -27,7 +27,7 @@ void round_trip(const T& value, Encode encode, Decode decode)
     encode(w, value);
     Reader r(w.view());
     const auto decoded = decode(r);
-    FARLAND_ASSERT(decoded.has_value() && *decoded == value && r.empty());
+    DESKLAND_ASSERT(decoded.has_value() && *decoded == value && r.empty());
 }
 
 bool step(Reader& r, std::uint8_t op)
@@ -72,7 +72,7 @@ bool step(Reader& r, std::uint8_t op)
             per::write_octet_string(w, *v, h221_key_min);
             Reader back(w.view());
             const auto decoded = per::read_octet_string(back, h221_key_min);
-            FARLAND_ASSERT(decoded.has_value() && std::ranges::equal(*decoded, *v) && back.empty());
+            DESKLAND_ASSERT(decoded.has_value() && std::ranges::equal(*decoded, *v) && back.empty());
         }
         return v.has_value();
     }

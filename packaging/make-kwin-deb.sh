@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds Debian/Ubuntu kwin packages carrying the fix farland's Plasma
+# Builds Debian/Ubuntu kwin packages carrying the fix deskland's Plasma
 # backend needs: KWin goes on configuring its virtual outputs while the
 # session is not active on its seat, so a client can take a session whose
 # seat shows a login screen — and, having let go, take it again.
@@ -68,10 +68,10 @@ version=$(dpkg-parsechangelog -l"$tree/debian/changelog" -SVersion)
 upstream=${version%%-*}
 upstream=${upstream#*:}
 base=$(sh "$source_dir/packaging/fork-patches.sh" "$fork" "$work/patches" "v$upstream")
-echo "adding the farland patches, taken against $base"
+echo "adding the deskland patches, taken against $base"
 
 for patch in "$work/patches"/*.patch; do
-    name=farland-$(basename "$patch")
+    name=deskland-$(basename "$patch")
     cp "$patch" "$tree/debian/patches/$name"
     echo "$name" >> "$tree/debian/patches/series"
     echo "added $name"
@@ -82,20 +82,20 @@ done
 # A version of its own, above the distribution's, so that these packages are
 # not quietly replaced by the distribution's own build of the same version,
 # and so that `apt policy` shows which kwin a machine runs.
-suffix=${KWIN_DEB_SUFFIX:-+farland1}
+suffix=${KWIN_DEB_SUFFIX:-+deskland1}
 distribution=$(dpkg-parsechangelog -l"$tree/debian/changelog" -SDistribution)
-cat > "$tree/debian/changelog.farland" <<EOF
+cat > "$tree/debian/changelog.deskland" <<EOF
 kwin ($version$suffix) $distribution; urgency=medium
 
-  * Add the farland patches from packaging/kwin: KWin goes on configuring
+  * Add the deskland patches from packaging/kwin: KWin goes on configuring
     its virtual outputs while the session is not active on its seat, so a
     screen cast client can be given one while the seat shows a login screen.
 
  -- $(git -C "$fork" log -1 --format='%an <%ae>')  $(date -R)
 
 EOF
-cat "$tree/debian/changelog" >> "$tree/debian/changelog.farland"
-mv "$tree/debian/changelog.farland" "$tree/debian/changelog"
+cat "$tree/debian/changelog" >> "$tree/debian/changelog.deskland"
+mv "$tree/debian/changelog.deskland" "$tree/debian/changelog"
 echo "building $version$suffix"
 
 (cd "$tree" && DEB_BUILD_OPTIONS="nocheck ${DEB_BUILD_OPTIONS:-}" dpkg-buildpackage -b -uc -us)

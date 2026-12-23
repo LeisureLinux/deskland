@@ -17,7 +17,7 @@
 
 extern char** environ;  // NOLINT(readability-redundant-declaration)
 
-namespace farland::test {
+namespace deskland::test {
 
 std::string env_or(const char* name, const std::string& fallback)
 {
@@ -59,7 +59,7 @@ TempDir::TempDir()
 {
     static std::atomic<int> counter{0};
     path_ = std::filesystem::temp_directory_path() /
-            ("farland-h264-" + std::to_string(getpid()) + "-" + std::to_string(counter++));
+            ("deskland-h264-" + std::to_string(getpid()) + "-" + std::to_string(counter++));
     std::filesystem::create_directories(path_);
 }
 
@@ -140,4 +140,4 @@ probe_h264(const std::string& ffprobe, std::span<const std::byte> stream, const 
     return result;
 }
 
-}  // namespace farland::test
+}  // namespace deskland::test

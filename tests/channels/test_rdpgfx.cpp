@@ -6,8 +6,8 @@
 // are assembled by hand from the layouts in [MS-RDPEGFX] 2.2, and the Caps
 // Advertise from what FreeRDP 3's client sends (rdpgfx_send_supported_caps).
 
-#include <farland/base/hexdump.hpp>
-#include <farland/channels/rdpgfx.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/channels/rdpgfx.hpp>
 
 #include "support/bytes.hpp"
 
@@ -16,10 +16,10 @@
 #include <array>
 #include <string>
 
-namespace gfx = farland::channels::rdpgfx;
-using farland::Errc;
-using farland::to_hex;
-using farland::test::hex;
+namespace gfx = deskland::channels::rdpgfx;
+using deskland::Errc;
+using deskland::to_hex;
+using deskland::test::hex;
 
 namespace {
 

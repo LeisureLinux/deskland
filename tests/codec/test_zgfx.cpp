@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/error.hpp>
-#include <farland/base/hexdump.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/planar.hpp>
-#include <farland/codec/zgfx.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/planar.hpp>
+#include <deskland/codec/zgfx.hpp>
 
 #include "support/bytes.hpp"
 
@@ -21,15 +21,15 @@
 #include <string_view>
 #include <vector>
 
-using farland::Errc;
-using farland::to_hex;
-using farland::codec::ZgfxCompressor;
-using farland::codec::ZgfxDecompressor;
-using farland::codec::ZgfxMode;
-using farland::codec::ZgfxVariant;
-using farland::test::ascii;
-using farland::test::hex;
-namespace zgfx = farland::codec::zgfx;
+using deskland::Errc;
+using deskland::to_hex;
+using deskland::codec::ZgfxCompressor;
+using deskland::codec::ZgfxDecompressor;
+using deskland::codec::ZgfxMode;
+using deskland::codec::ZgfxVariant;
+using deskland::test::ascii;
+using deskland::test::hex;
+namespace zgfx = deskland::codec::zgfx;
 
 namespace {
 
@@ -339,7 +339,7 @@ TEST_CASE("ZGFX round trips", "[codec][zgfx]")
         ZgfxDecompressor d;
         Bytes data;
         for (int i = 0; i < 500; ++i) {
-            append(data, to_bytes("farland: repetitive text with numbers "));
+            append(data, to_bytes("deskland: repetitive text with numbers "));
             append(data, to_bytes(std::to_string(i % 17)));
         }
         const Bytes z = c.compress(data);
@@ -528,12 +528,12 @@ TEST_CASE("ZGFX rejects malformed input", "[codec][zgfx]")
     }
 }
 
-// Throughput and ratio; run with `farland-unit-tests "[.benchmark]"`. Needs an
+// Throughput and ratio; run with `deskland-unit-tests "[.benchmark]"`. Needs an
 // optimised build to mean anything.
 TEST_CASE("ZGFX compressor benchmark", "[.benchmark]")
 {
     using Clock = std::chrono::steady_clock;
-    namespace planar = farland::codec::planar;
+    namespace planar = deskland::codec::planar;
 
     const auto run = [](std::string_view name, const std::vector<Bytes>& messages) {
         for (const ZgfxMode mode : {ZgfxMode::compress, ZgfxMode::store}) {
@@ -611,7 +611,7 @@ TEST_CASE("ZGFX compressor benchmark", "[.benchmark]")
                 px[at + 3] = std::byte{0xFF};
             }
         }
-        const farland::codec::ImageView view{.data = px, .width = w, .height = h, .stride = std::size_t{w} * 4};
+        const deskland::codec::ImageView view{.data = px, .width = w, .height = h, .stride = std::size_t{w} * 4};
         planar_tiles.push_back(planar::encode(view, {.orientation = planar::Orientation::top_down}));
         raw_tiles.push_back(std::move(px));
     }

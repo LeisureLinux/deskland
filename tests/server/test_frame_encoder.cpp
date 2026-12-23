@@ -1,21 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/codec/planar.hpp>
-#include <farland/proto/bitmap.hpp>
-#include <farland/server/frame_encoder.hpp>
-#include <farland/server/test_pattern.hpp>
+#include <deskland/codec/planar.hpp>
+#include <deskland/proto/bitmap.hpp>
+#include <deskland/server/frame_encoder.hpp>
+#include <deskland/server/test_pattern.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
 #include <vector>
 
-namespace proto = farland::proto;
-using farland::Reader;
-using farland::codec::ImageView;
-using farland::server::BitmapCodec;
-using farland::server::FrameEncoder;
+namespace proto = deskland::proto;
+using deskland::Reader;
+using deskland::codec::ImageView;
+using deskland::server::BitmapCodec;
+using deskland::server::FrameEncoder;
 
 namespace {
 
@@ -50,8 +50,8 @@ std::size_t paint(const std::vector<std::vector<std::byte>>& updates, Frame& can
             std::vector<std::byte> decoded(static_cast<std::size_t>(rect.width) * rect.height * 4);
             if (codec == BitmapCodec::planar) {
                 REQUIRE((rect.flags & proto::bitmap_flags::compression) != 0);
-                REQUIRE(farland::codec::planar::decode(rect.data, rect.width, rect.height,
-                                                       farland::codec::planar::Orientation::bottom_up, decoded)
+                REQUIRE(deskland::codec::planar::decode(rect.data, rect.width, rect.height,
+                                                       deskland::codec::planar::Orientation::bottom_up, decoded)
                             .has_value());
             } else {
                 // 32 bpp raw: bottom-up BGRA rows.
@@ -127,7 +127,7 @@ TEST_CASE("Updates respect the maximum update size")
 
 TEST_CASE("The test pattern animates and follows the pointer")
 {
-    farland::server::TestPattern pattern(320, 240);
+    deskland::server::TestPattern pattern(320, 240);
     const auto a = pattern.render(0);
     const std::vector<std::byte> first(a.data.begin(), a.data.end());
     const auto b = pattern.render(10);
@@ -138,6 +138,6 @@ TEST_CASE("The test pattern animates and follows the pointer")
     const auto pixel = c.data.subspan((150U * 320U + 200U) * 4U, 3);
     CHECK(std::ranges::all_of(pixel, [](std::byte v) { return v == std::byte{0xFF}; }));
 
-    CHECK(farland::server::TestPattern::describe(proto::KeyboardEvent{proto::kbd_flags::release, 0x1e}) ==
+    CHECK(deskland::server::TestPattern::describe(proto::KeyboardEvent{proto::kbd_flags::release, 0x1e}) ==
           "key 0x1e up");
 }

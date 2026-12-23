@@ -1,24 +1,24 @@
 # SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 # SPDX-License-Identifier: Apache-2.0
 #
-# farlandd with a whole desktop, as on a host: systemd, logind and the
-# farland package in one image, so that a client gets the desktop a user
+# desklandd with a whole desktop, as on a host: systemd, logind and the
+# deskland package in one image, so that a client gets the desktop a user
 # logging in would get -- a user manager, the settings daemons, Settings, a
 # software store. Two targets:
 #
 #   gnome   Ubuntu's GNOME session, started by GDM
-#   plasma  Kubuntu's Plasma session, started by farlandd itself; needs a
+#   plasma  Kubuntu's Plasma session, started by desklandd itself; needs a
 #           DRM render node, as KWin casts its screen only when it
 #           composites with OpenGL. Docker Desktop on macOS has none;
 #           Podman's libkrun machine has one (docs/CONTAINERS.md).
 #
-#   docker build --target gnome -t farland-gnome -f packaging/container/Containerfile.desktop .
+#   docker build --target gnome -t deskland-gnome -f packaging/container/Containerfile.desktop .
 #
 # compose.yaml says how to run them: privileged, and with the homes, the
 # certificate, the configuration and Flatpak on volumes. More packages go in
-# with the build argument FARLAND_PACKAGES:
+# with the build argument DESKLAND_PACKAGES:
 #
-#   FARLAND_PACKAGES="code dotnet-sdk-10.0 git build-essential" ... up -d --build
+#   DESKLAND_PACKAGES="code dotnet-sdk-10.0 git build-essential" ... up -d --build
 #
 # systemd runs as PID 1, which needs --privileged. Every session is
 # headless: the container has no seat. The host's GPU is used where it has
@@ -39,7 +39,7 @@ COPY . /src
 RUN meson setup /tmp/build /src -Dtests=disabled >/dev/null \
     && sh /src/packaging/make-deb.sh /tmp/build /out
 
-# What both desktops share: systemd, sound, Flatpak, Firefox. farland itself
+# What both desktops share: systemd, sound, Flatpak, Firefox. deskland itself
 # comes last in each desktop, so that a change to it rebuilds no desktop.
 FROM docker.io/library/ubuntu:26.04 AS base
 
@@ -47,8 +47,8 @@ ENV DEBIAN_FRONTEND=noninteractive container=docker LANG=C.UTF-8
 # No meta-packages, which pull in snapd, NetworkManager and the rest of what
 # a container has no use for.
 # Ubuntu's container image drops every package's translations; a desktop
-# in another language needs them (FARLAND_LANGUAGES, FARLAND_LOCALE).
-RUN sed -i 's|^path-exclude=/usr/share/locale/\*/LC_MESSAGES/\*\.mo|# & (kept: farland desktops)|' \
+# in another language needs them (DESKLAND_LANGUAGES, DESKLAND_LOCALE).
+RUN sed -i 's|^path-exclude=/usr/share/locale/\*/LC_MESSAGES/\*\.mo|# & (kept: deskland desktops)|' \
         /etc/dpkg/dpkg.cfg.d/excludes \
     && ! grep -q '^path-exclude=/usr/share/locale' /etc/dpkg/dpkg.cfg.d/excludes
 RUN apt-get update \
@@ -75,7 +75,7 @@ RUN chmod 0644 /etc/apt/keyrings/packages.mozilla.org.asc \
     && apt-get install -y --no-install-recommends firefox \
     && rm -rf /var/lib/apt/lists/*
 
-# Microsoft's repository, for VS Code (code) in FARLAND_PACKAGES. Its
+# Microsoft's repository, for VS Code (code) in DESKLAND_PACKAGES. Its
 # package would add the repository itself on installation; it is here
 # already.
 ADD https://packages.microsoft.com/keys/microsoft.asc /etc/apt/keyrings/packages.microsoft.com.asc
@@ -102,9 +102,9 @@ RUN systemctl mask systemd-udevd.service systemd-udevd-kernel.socket systemd-ude
 
 # The account may install software without a password prompt at every
 # step.
-COPY packaging/container/49-farland-software.rules /etc/polkit-1/rules.d/
+COPY packaging/container/49-deskland-software.rules /etc/polkit-1/rules.d/
 # An audio output for the session, as there is no sound card.
-COPY packaging/container/50-farland-remote-audio.conf /etc/pipewire/pipewire.conf.d/
+COPY packaging/container/50-deskland-remote-audio.conf /etc/pipewire/pipewire.conf.d/
 EXPOSE 3389
 STOPSIGNAL SIGRTMIN+3
 ENTRYPOINT ["/usr/local/bin/entrypoint"]
@@ -122,7 +122,7 @@ RUN { apt-get update || echo 'apt-get update failed for some index; going on' >&
         ptyxis nautilus gnome-text-editor gnome-system-monitor gnome-calculator loupe \
     && rm -rf /var/lib/apt/lists/*
 
-COPY packaging/container/90_farland-container.gschema.override /usr/share/glib-2.0/schemas/
+COPY packaging/container/90_deskland-container.gschema.override /usr/share/glib-2.0/schemas/
 # Color profiles and batteries mean nothing to a remote session, and both
 # daemons want state directories that systemd cannot make on Podman's
 # overlay (docs/CONTAINERS.md), where they fail at every start.
@@ -134,45 +134,45 @@ RUN glib-compile-schemas /usr/share/glib-2.0/schemas \
 
 # What else the image carries, as package names from Ubuntu's, Mozilla's or
 # Microsoft's repository. Last, so that a new list only redoes this layer.
-# The languages the desktop can speak (FARLAND_LOCALE picks one at start):
+# The languages the desktop can speak (DESKLAND_LOCALE picks one at start):
 # Ubuntu's language packs and Firefox's, each only where the language has
-# one. FARLAND_LANGUAGES holds language codes, such as "de fr".
-ARG FARLAND_PACKAGES=""
-ARG FARLAND_LANGUAGES=""
-RUN if [ -n "$FARLAND_PACKAGES$FARLAND_LANGUAGES" ]; then \
+# one. DESKLAND_LANGUAGES holds language codes, such as "de fr".
+ARG DESKLAND_PACKAGES=""
+ARG DESKLAND_LANGUAGES=""
+RUN if [ -n "$DESKLAND_PACKAGES$DESKLAND_LANGUAGES" ]; then \
         { apt-get update || echo 'apt-get update failed for some index; going on' >&2; } \
         && packs= \
-        && for l in $FARLAND_LANGUAGES; do \
+        && for l in $DESKLAND_LANGUAGES; do \
             for p in language-pack-$l language-pack-gnome-$l firefox-l10n-$l; do \
                 if apt-cache show "$p" >/dev/null 2>&1; then packs="$packs $p"; \
                 else echo "no $p; going on without it" >&2; fi; \
             done; \
         done \
-        && apt-get install -y --no-install-recommends $packs $FARLAND_PACKAGES \
+        && apt-get install -y --no-install-recommends $packs $DESKLAND_PACKAGES \
         && rm -rf /var/lib/apt/lists/*; \
     fi
 
 # Every session headless, on GDM's remote display factory: the container
 # has no seat.
-# farland, from this checkout: after everything that does not change with
-# it, so that a change to farland redoes only this and the build stage.
+# deskland, from this checkout: after everything that does not change with
+# it, so that a change to deskland redoes only this and the build stage.
 COPY --from=build /out/*.deb /tmp/
 RUN { apt-get update || echo 'apt-get update failed for some index; going on' >&2; } \
     && apt-get install -y --no-install-recommends /tmp/*.deb \
     && rm -rf /var/lib/apt/lists/* /tmp/*.deb \
-    && systemctl enable farlandd.service \
-    && sed -i 's/^# gdm_display = "seat"/gdm_display = "headless"/' /etc/farland/farland.toml \
-    && grep -q '^gdm_display = "headless"' /etc/farland/farland.toml
+    && systemctl enable desklandd.service \
+    && sed -i 's/^# gdm_display = "seat"/gdm_display = "headless"/' /etc/deskland/deskland.toml \
+    && grep -q '^gdm_display = "headless"' /etc/deskland/deskland.toml
 
 # The entrypoint (ENTRYPOINT in base), last so that changing it rebuilds
 # nothing else.
 COPY --chmod=0755 packaging/container/desktop-entrypoint.sh /usr/local/bin/entrypoint
-# FARLAND_KEYBOARD for GNOME, which keeps its layouts where only the session
+# DESKLAND_KEYBOARD for GNOME, which keeps its layouts where only the session
 # can write them.
-COPY --chmod=0755 packaging/container/farland-keyboard.sh /usr/local/bin/farland-keyboard
-COPY packaging/container/farland-keyboard.desktop /etc/xdg/autostart/
+COPY --chmod=0755 packaging/container/deskland-keyboard.sh /usr/local/bin/deskland-keyboard
+COPY packaging/container/deskland-keyboard.desktop /etc/xdg/autostart/
 
-# Kubuntu's Plasma session, which farlandd starts itself: its own PAM and
+# Kubuntu's Plasma session, which desklandd starts itself: its own PAM and
 # logind session, and KWin on its virtual backend. No display manager.
 FROM base AS plasma
 
@@ -188,38 +188,38 @@ RUN { apt-get update || echo 'apt-get update failed for some index; going on' >&
 # Firefox draws its own title bar by default, which under Plasma on a
 # software renderer comes out black and without its buttons; KWin's title
 # bar has neither problem. A default, so a user can switch back.
-RUN printf '%s\n' '// KWin draws the title bar (farland container).' \
-        'pref("browser.tabs.inTitlebar", 0);' > /usr/lib/firefox/defaults/pref/farland-container.js
+RUN printf '%s\n' '// KWin draws the title bar (deskland container).' \
+        'pref("browser.tabs.inTitlebar", 0);' > /usr/lib/firefox/defaults/pref/deskland-container.js
 
 # What else the image carries, as package names from Ubuntu's, Mozilla's or
 # Microsoft's repository. Last, so that a new list only redoes this layer.
-# The languages the desktop can speak (FARLAND_LOCALE picks one at start):
+# The languages the desktop can speak (DESKLAND_LOCALE picks one at start):
 # Ubuntu's language packs and Firefox's, each only where the language has
-# one. FARLAND_LANGUAGES holds language codes, such as "de fr".
-ARG FARLAND_PACKAGES=""
-ARG FARLAND_LANGUAGES=""
-RUN if [ -n "$FARLAND_PACKAGES$FARLAND_LANGUAGES" ]; then \
+# one. DESKLAND_LANGUAGES holds language codes, such as "de fr".
+ARG DESKLAND_PACKAGES=""
+ARG DESKLAND_LANGUAGES=""
+RUN if [ -n "$DESKLAND_PACKAGES$DESKLAND_LANGUAGES" ]; then \
         { apt-get update || echo 'apt-get update failed for some index; going on' >&2; } \
         && packs= \
-        && for l in $FARLAND_LANGUAGES; do \
+        && for l in $DESKLAND_LANGUAGES; do \
             for p in language-pack-$l language-pack-kde-$l firefox-l10n-$l; do \
                 if apt-cache show "$p" >/dev/null 2>&1; then packs="$packs $p"; \
                 else echo "no $p; going on without it" >&2; fi; \
             done; \
         done \
-        && apt-get install -y --no-install-recommends $packs $FARLAND_PACKAGES \
+        && apt-get install -y --no-install-recommends $packs $DESKLAND_PACKAGES \
         && rm -rf /var/lib/apt/lists/*; \
     fi
 
-# farland, from this checkout: after everything that does not change with
-# it, so that a change to farland redoes only this and the build stage.
+# deskland, from this checkout: after everything that does not change with
+# it, so that a change to deskland redoes only this and the build stage.
 COPY --from=build /out/*.deb /tmp/
 RUN { apt-get update || echo 'apt-get update failed for some index; going on' >&2; } \
     && apt-get install -y --no-install-recommends /tmp/*.deb \
     && rm -rf /var/lib/apt/lists/* /tmp/*.deb \
-    && systemctl enable farlandd.service \
-    && sed -i 's/^desktop = "gnome"/desktop = "plasma"/' /etc/farland/farland.toml \
-    && grep -q '^desktop = "plasma"' /etc/farland/farland.toml
+    && systemctl enable desklandd.service \
+    && sed -i 's/^desktop = "gnome"/desktop = "plasma"/' /etc/deskland/deskland.toml \
+    && grep -q '^desktop = "plasma"' /etc/deskland/deskland.toml
 
 # The entrypoint (ENTRYPOINT in base), last so that changing it rebuilds
 # nothing else.

@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/error.hpp>
-#include <farland/base/hexdump.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/progressive.hpp>
-#include <farland/codec/rfx_common.hpp>
-#include <farland/server/test_pattern.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/progressive.hpp>
+#include <deskland/codec/rfx_common.hpp>
+#include <deskland/server/test_pattern.hpp>
 
 #include "codec/rfx_vectors.hpp"
 #include "support/bytes.hpp"
@@ -21,13 +21,13 @@
 #include <span>
 #include <vector>
 
-namespace rfx = farland::codec::rfx;
-namespace progressive = farland::codec::progressive;
-namespace vectors = farland::test::rfx_vectors;
-using farland::Errc;
-using farland::to_hex;
-using farland::codec::ImageView;
-using farland::test::hex;
+namespace rfx = deskland::codec::rfx;
+namespace progressive = deskland::codec::progressive;
+namespace vectors = deskland::test::rfx_vectors;
+using deskland::Errc;
+using deskland::to_hex;
+using deskland::codec::ImageView;
+using deskland::test::hex;
 using progressive::Rect;
 
 namespace {
@@ -120,7 +120,7 @@ constexpr std::size_t rects_at = region_at + 18;
 
 /// The error of a result that must have failed.
 template <class T>
-Errc error_code(const farland::Result<T>& result)
+Errc error_code(const deskland::Result<T>& result)
 {
     REQUIRE(!result.has_value());
     return result.error().code;
@@ -384,11 +384,11 @@ TEST_CASE("Forward and inverse classic DWT round-trip closely", "[codec][rfx]")
 
 TEST_CASE("Component quantization tables pack as in [MS-RDPEGFX] 2.2.4.2.1.5.2", "[codec][rfx]")
 {
-    farland::Writer w;
+    deskland::Writer w;
     rfx::write_component_quant(w, progressive::quant_default);
     // LL3 6 | HL3 6, LH3 6 | HH3 6, HL2 7 | LH2 7, HH2 8 | HL1 8, LH1 8 | HH1 9.
     CHECK(to_hex(w.view()) == "66 66 77 88 98");
-    farland::Reader r(w.view());
+    deskland::Reader r(w.view());
     const auto q = rfx::read_component_quant(r);
     REQUIRE(q.has_value());
     CHECK(*q == progressive::quant_default);
@@ -441,7 +441,7 @@ TEST_CASE("Round trip at the highest quality exceeds 40 dB", "[codec][progressiv
     }
     SECTION("test pattern")
     {
-        farland::server::TestPattern pattern(w, h);
+        deskland::server::TestPattern pattern(w, h);
         const ImageView view = pattern.render(3);
         progressive::Encoder encoder(w, h, options);
         auto decoder = progressive::Decoder::create(w, h);
@@ -671,7 +671,7 @@ TileData tile_data(const std::vector<std::byte>& stream)
 /// RFX_PROGRESSIVE_TILE_FIRST for tile (0, 0), quantIdx 0.
 std::vector<std::byte> tile_first_block(std::uint8_t flags, std::uint8_t quality, const TileData& data)
 {
-    farland::Writer w;
+    deskland::Writer w;
     w.u16le(0xCCC6);
     w.u32le(static_cast<std::uint32_t>(23 + data[0].size() + data[1].size() + data[2].size()));
     w.zeros(3 + 4);  // quantIdx Y, Cb, Cr; xIdx, yIdx
@@ -692,7 +692,7 @@ std::vector<std::byte> tile_first_block(std::uint8_t flags, std::uint8_t quality
 std::vector<std::byte> tile_upgrade_block(std::uint8_t quality, std::span<const std::byte> srl,
                                           std::span<const std::byte> raw)
 {
-    farland::Writer w;
+    deskland::Writer w;
     w.u16le(0xCCC7);
     w.u32le(static_cast<std::uint32_t>(26 + (3 * (srl.size() + raw.size()))));  // 6 + 20 header bytes
     w.zeros(3 + 4);
@@ -714,7 +714,7 @@ std::vector<std::byte> tile_upgrade_block(std::uint8_t quality, std::span<const 
 std::vector<std::byte> region_stream(std::uint8_t region_flags, std::span<const std::uint8_t> prog_shifts,
                                      std::span<const std::byte> tile)
 {
-    farland::Writer w;
+    deskland::Writer w;
     w.u16le(0xCCC0);
     w.u32le(12);
     w.u32le(0xCACCACCA);

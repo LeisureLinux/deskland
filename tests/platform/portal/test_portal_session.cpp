@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/portal/portal_session.hpp>
+#include <deskland/platform/portal/portal_session.hpp>
 
 #include "portal_fixture.hpp"
 
@@ -13,11 +13,11 @@
 #include <random>
 #include <thread>
 
-using farland::platform::portal::CursorMode;
-using farland::platform::portal::PortalErrc;
-using farland::platform::portal::PortalResult;
-using farland::platform::portal::PortalSession;
-using farland::test::start_mock_portal;
+using deskland::platform::portal::CursorMode;
+using deskland::platform::portal::PortalErrc;
+using deskland::platform::portal::PortalResult;
+using deskland::platform::portal::PortalSession;
+using deskland::test::start_mock_portal;
 using namespace std::chrono_literals;
 
 namespace {
@@ -42,7 +42,7 @@ PortalErrc error_code(const PortalResult<T>& result)
 std::filesystem::path temp_dir()
 {
     std::random_device rd;
-    auto dir = std::filesystem::temp_directory_path() / ("farland-portal-" + std::to_string(rd()));
+    auto dir = std::filesystem::temp_directory_path() / ("deskland-portal-" + std::to_string(rd()));
     std::filesystem::create_directories(dir);
     return dir;
 }
@@ -57,7 +57,7 @@ TEST_CASE("Portal session: start, fds and a restore token round trip")
     // can: only a client that subscribed before calling sees it.
     const auto mock = start_mock_portal({"--response-before-reply"});
     const auto dir = temp_dir();
-    const auto token_path = dir / "state" / "farland" / "portal-restore-token";
+    const auto token_path = dir / "state" / "deskland" / "portal-restore-token";
 
     {
         PortalSession session;
@@ -85,17 +85,17 @@ TEST_CASE("Portal session: start, fds and a restore token round trip")
 
         auto pipewire = session.open_pipewire_remote();
         REQUIRE(succeeded(pipewire));
-        CHECK(farland::test::read_all(pipewire->get()) == "pipewire");
+        CHECK(deskland::test::read_all(pipewire->get()) == "pipewire");
         auto eis = session.connect_to_eis();
         REQUIRE(succeeded(eis));
         REQUIRE(eis->has_value());
-        CHECK(farland::test::read_all((*eis)->get()) == "eis");
+        CHECK(deskland::test::read_all((*eis)->get()) == "eis");
 
-        REQUIRE(farland::platform::portal::save_restore_token(token_path, *session.restore_token()).has_value());
+        REQUIRE(deskland::platform::portal::save_restore_token(token_path, *session.restore_token()).has_value());
         CHECK_FALSE(session.start(mock->options()).has_value());  // only once
     }
 
-    const auto loaded = farland::platform::portal::load_restore_token(token_path);
+    const auto loaded = deskland::platform::portal::load_restore_token(token_path);
     REQUIRE(loaded.has_value());
     REQUIRE(*loaded == "token-1");
     {
@@ -286,8 +286,8 @@ TEST_CASE("Portal session: errors without a portal")
     SECTION("no bus")
     {
         PortalSession session;
-        farland::platform::portal::PortalOptions options;
-        options.bus_address = "unix:path=/nonexistent/farland-test-bus";
+        deskland::platform::portal::PortalOptions options;
+        options.bus_address = "unix:path=/nonexistent/deskland-test-bus";
         CHECK(error_code(session.start(options)) == PortalErrc::unavailable);
     }
     SECTION("fds before start()")

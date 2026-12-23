@@ -15,7 +15,7 @@ SpacesBeforeTrailingComments: 2
 FixNamespaceComments: true
 IncludeBlocks: Regroup
 IncludeCategories:
-  - Regex: '^<farland/'
+  - Regex: '^<deskland/'
     Priority: 1
   - Regex: '^"'
     Priority: 2

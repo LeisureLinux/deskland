@@ -14,9 +14,9 @@
 // repeat each message up to 63 more times (RDP 8.0: up to the 65,535 * 64
 // bytes that reach MULTIPART and the history wrap in a few runs).
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/codec/zgfx.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/codec/zgfx.hpp>
 
 #include "fuzz.hpp"
 
@@ -26,7 +26,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 using codec::ZgfxCompressor;
 using codec::ZgfxDecompressor;
 using codec::ZgfxMode;
@@ -47,7 +47,7 @@ void decompress_all(Reader& r, ZgfxVariant variant)
         if (!out.has_value()) {
             return;
         }
-        FARLAND_ASSERT(out->size() <= max_output);
+        DESKLAND_ASSERT(out->size() <= max_output);
     }
 }
 
@@ -72,9 +72,9 @@ void round_trip(Reader& r, ZgfxVariant variant, unsigned repeat)
         const auto b = storing.compress(message);
         const auto back_a = from_compressed.decompress(a);
         const auto back_b = from_stored.decompress(b);
-        FARLAND_ASSERT(back_a.has_value() && *back_a == message);
-        FARLAND_ASSERT(back_b.has_value() && *back_b == message);
-        FARLAND_ASSERT(a.size() <= b.size());
+        DESKLAND_ASSERT(back_a.has_value() && *back_a == message);
+        DESKLAND_ASSERT(back_b.has_value() && *back_b == message);
+        DESKLAND_ASSERT(a.size() <= b.size());
     }
 }
 

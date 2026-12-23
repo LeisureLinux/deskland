@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <farland/base/unique_fd.hpp>
+#include <deskland/base/unique_fd.hpp>
 
 #include <functional>
 #include <memory>
@@ -16,7 +16,7 @@
 /// seat, zkde_screencast_unstable_v1, kde_output_device_v2 and
 /// kde_output_management_v2 (custom modes), and ext-data-control-v1.
 /// The methods run on the server thread and return when done there.
-namespace farland::test {
+namespace deskland::test {
 
 class FakeKWin {
 public:
@@ -81,4 +81,4 @@ private:
     std::unique_ptr<State> state_;
 };
 
-}  // namespace farland::test
+}  // namespace deskland::test

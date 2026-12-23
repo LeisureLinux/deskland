@@ -3,12 +3,12 @@
 
 #include "support/bytes.hpp"
 
-#include <farland/base/hexdump.hpp>
+#include <deskland/base/hexdump.hpp>
 
 #include <stdexcept>
 #include <utility>
 
-namespace farland::test {
+namespace deskland::test {
 
 std::vector<std::byte> hex(std::string_view text)
 {
@@ -24,4 +24,4 @@ std::span<const std::byte> ascii(std::string_view text)
     return std::as_bytes(std::span(text));
 }
 
-}  // namespace farland::test
+}  // namespace deskland::test

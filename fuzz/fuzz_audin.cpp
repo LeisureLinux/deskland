@@ -6,9 +6,9 @@
 // must survive encoding and decoding again. The messages also drive an
 // AudinServer.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/channels/audin.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/channels/audin.hpp>
 
 #include "fuzz.hpp"
 
@@ -16,9 +16,9 @@
 #include <span>
 #include <vector>
 
-using namespace farland;
-namespace audin = farland::channels::audin;
-namespace rdpsnd = farland::channels::rdpsnd;
+using namespace deskland;
+namespace audin = deskland::channels::audin;
+namespace rdpsnd = deskland::channels::rdpsnd;
 
 namespace {
 
@@ -47,11 +47,11 @@ void check_round_trips(std::span<const std::byte> message)
     if (const auto pdu = audin::decode_client_pdu(message)) {
         const auto bytes = audin::encode_client_pdu(*pdu);
         const auto again = audin::decode_client_pdu(bytes);
-        FARLAND_ASSERT(again.has_value() && same(*again, *pdu));
+        DESKLAND_ASSERT(again.has_value() && same(*again, *pdu));
     }
     if (const auto pdu = audin::decode_server_pdu(message)) {
         const auto again = audin::decode_server_pdu(audin::encode_server_pdu(*pdu));
-        FARLAND_ASSERT(again.has_value() && *again == *pdu);
+        DESKLAND_ASSERT(again.has_value() && *again == *pdu);
     }
 }
 
@@ -74,11 +74,11 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         static_cast<void>(server.receive(message));
         while (auto event = server.poll_event()) {
             if (const auto* d = std::get_if<channels::audin_event::Data>(&*event)) {
-                FARLAND_ASSERT(d->data.size() <= message.size());
+                DESKLAND_ASSERT(d->data.size() <= message.size());
             }
         }
         for (const auto& out : server.take_output()) {
-            FARLAND_ASSERT(audin::decode_server_pdu(out).has_value());
+            DESKLAND_ASSERT(audin::decode_server_pdu(out).has_value());
         }
     }
     return 0;

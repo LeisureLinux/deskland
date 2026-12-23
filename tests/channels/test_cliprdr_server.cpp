@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/cliprdr_server.hpp>
+#include <deskland/channels/cliprdr_server.hpp>
 
 #include "support/bytes.hpp"
 
@@ -9,10 +9,10 @@
 
 #include <vector>
 
-using farland::Errc;
-using namespace farland::channels::cliprdr;
+using deskland::Errc;
+using namespace deskland::channels::cliprdr;
 using namespace std::chrono_literals;
-namespace ev = farland::channels::cliprdr::server_event;
+namespace ev = deskland::channels::cliprdr::server_event;
 
 namespace {
 
@@ -26,7 +26,7 @@ constexpr std::uint32_t files_id = 0xD002;
 
 Bytes bytes(std::string_view text)
 {
-    const auto view = farland::test::ascii(text);
+    const auto view = deskland::test::ascii(text);
     return {view.begin(), view.end()};
 }
 
@@ -288,9 +288,9 @@ TEST_CASE("Clipboard server: file contents from the server ([MS-RDPECLIP] 3.1.5.
     client.send(FileContentsRequest{5, 0, file_contents::size, 0, 8, std::nullopt});
     const auto size = client.only<ev::FileContentsRequested>(client.events());
     CHECK(size.request.stream_id == 5);
-    CHECK(client.server.answer(size.id, farland::test::hex("2c 00 00 00 00 00 00 00")));
+    CHECK(client.server.answer(size.id, deskland::test::hex("2c 00 00 00 00 00 00 00")));
     CHECK(client.only_output<FileContentsResponse>() ==
-          FileContentsResponse{true, 5, farland::test::hex("2c 00 00 00 00 00 00 00")});
+          FileContentsResponse{true, 5, deskland::test::hex("2c 00 00 00 00 00 00 00")});
 
     client.send(FileContentsRequest{6, 0, file_contents::range, 0, 4, std::nullopt});
     const auto range = client.only<ev::FileContentsRequested>(client.events());
@@ -335,10 +335,10 @@ TEST_CASE("Clipboard server: file contents from the client ([MS-RDPECLIP] 3.1.5.
           FileContentsRequest{*stream, 1, file_contents::size, 0, 8, std::nullopt});
     client.send(FileContentsResponse{true, *stream + 1, bytes("ignored!")});
     CHECK(client.events().empty());
-    client.send(FileContentsResponse{true, *stream, farland::test::hex("0a 00 00 00 00 00 00 00")});
+    client.send(FileContentsResponse{true, *stream, deskland::test::hex("0a 00 00 00 00 00 00 00")});
     const auto sized = client.only<ev::FileContentsReceived>(client.events());
     CHECK(sized.stream_id == *stream);
-    CHECK(sized.data == farland::test::hex("0a 00 00 00 00 00 00 00"));
+    CHECK(sized.data == deskland::test::hex("0a 00 00 00 00 00 00 00"));
 
     client.server.lock(11);
     CHECK(client.only_output<LockClipData>().clip_data_id == 11);
@@ -390,7 +390,7 @@ TEST_CASE("Clipboard server: malformed PDUs are fatal")
 {
     Client client;
     client.handshake();
-    const auto result = client.server.receive(farland::test::hex("04 00 00 00 08 00 00 00 0d 00 00 00"), client.now);
+    const auto result = client.server.receive(deskland::test::hex("04 00 00 00 08 00 00 00 0d 00 00 00"), client.now);
     CHECK(result.error().code == Errc::invalid_length);
     CHECK_FALSE(client.server.request_data(cf::unicode_text, client.now));
     client.server.announce({{cf::unicode_text, ""}});

@@ -5,15 +5,15 @@
 // logon info), as a client receives it. Whatever decodes must re-encode to
 // something that decodes to the same values.
 
-#include <farland/base/assert.hpp>
-#include <farland/proto/save_session_info.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/proto/save_session_info.hpp>
 
 #include "fuzz.hpp"
 
 #include <algorithm>
 #include <span>
 
-using namespace farland;
+using namespace deskland;
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size)
 {
@@ -26,9 +26,9 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     proto::encode_save_session_info(first, *info);
     Reader again(first.view());
     const auto decoded = proto::decode_save_session_info(again);
-    FARLAND_ASSERT(decoded.has_value() && again.empty());
+    DESKLAND_ASSERT(decoded.has_value() && again.empty());
     Writer second;
     proto::encode_save_session_info(second, *decoded);
-    FARLAND_ASSERT(std::ranges::equal(first.view(), second.view()));
+    DESKLAND_ASSERT(std::ranges::equal(first.view(), second.view()));
     return 0;
 }

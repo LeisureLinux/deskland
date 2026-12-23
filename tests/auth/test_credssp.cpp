@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/auth/credssp.hpp>
-#include <farland/auth/spnego.hpp>
-#include <farland/base/text.hpp>
+#include <deskland/auth/credssp.hpp>
+#include <deskland/auth/spnego.hpp>
+#include <deskland/base/text.hpp>
 
 #include "support/bytes.hpp"
 
@@ -20,15 +20,15 @@
 #include <variant>
 #include <vector>
 
-namespace auth = farland::auth;
-namespace credssp = farland::auth::credssp;
-namespace spnego = farland::auth::spnego;
+namespace auth = deskland::auth;
+namespace credssp = deskland::auth::credssp;
+namespace spnego = deskland::auth::spnego;
 using Bytes = std::vector<std::byte>;
 using Status = auth::NlaAcceptor::Status;
-using farland::Errc;
-using farland::Result;
-using farland::SecretString;
-using farland::test::hex;
+using deskland::Errc;
+using deskland::Result;
+using deskland::SecretString;
+using deskland::test::hex;
 
 namespace {
 
@@ -55,7 +55,7 @@ Bytes oid_bytes(std::span<const std::byte> oid)
     return {oid.begin(), oid.end()};
 }
 
-/// 1.3.6.1.4.1.99999.1: a stand-in for a mechanism farland lacks (Kerberos, NEGOEX).
+/// 1.3.6.1.4.1.99999.1: a stand-in for a mechanism deskland lacks (Kerberos, NEGOEX).
 const Bytes& other_oid()
 {
     static const Bytes oid = hex("2b 06 01 04 01 86 8d 1f 01");
@@ -90,7 +90,7 @@ credssp::Nonce test_nonce()
 
 auth::PasswordCredentials alice()
 {
-    return auth::PasswordCredentials{.domain = "FARLAND", .user = "alice", .password = SecretString("Secret1!")};
+    return auth::PasswordCredentials{.domain = "DESKLAND", .user = "alice", .password = SecretString("Secret1!")};
 }
 
 // A mock mechanism ---------------------------------------------------------
@@ -176,16 +176,16 @@ public:
     {
         record("unwrap");
         if (!complete_ || wrapped.size() < header_size) {
-            return farland::fail(Errc::invalid_value, "mock: cannot unwrap");
+            return deskland::fail(Errc::invalid_value, "mock: cannot unwrap");
         }
         const auto seq = static_cast<std::uint32_t>(get_le(wrapped.first(4)));
         if (seq != recv_seq_) {
-            return farland::fail(Errc::invalid_value, "mock: sequence number out of order");
+            return deskland::fail(Errc::invalid_value, "mock: sequence number out of order");
         }
         ++recv_seq_;
         Bytes plaintext = keystream(recv_direction(), seq, wrapped.subspan(header_size));
         if (get_le(wrapped.subspan(4, 8)) != mac(recv_direction(), seq, plaintext)) {
-            return farland::fail(Errc::invalid_value, "mock: wrap checksum mismatch");
+            return deskland::fail(Errc::invalid_value, "mock: wrap checksum mismatch");
         }
         return plaintext;
     }
@@ -204,15 +204,15 @@ public:
     {
         record("verify_mic");
         if (!complete_ || mic.size() != header_size) {
-            return farland::fail(Errc::invalid_value, "mock: malformed MIC");
+            return deskland::fail(Errc::invalid_value, "mock: malformed MIC");
         }
         const auto seq = static_cast<std::uint32_t>(get_le(mic.first(4)));
         if (seq != recv_seq_) {
-            return farland::fail(Errc::invalid_value, "mock: MIC sequence number out of order");
+            return deskland::fail(Errc::invalid_value, "mock: MIC sequence number out of order");
         }
         ++recv_seq_;
         if (get_le(mic.subspan(4, 8)) != mac(recv_direction() + mic_domain, seq, message)) {
-            return farland::fail(Errc::invalid_value, "mock: MIC mismatch");
+            return deskland::fail(Errc::invalid_value, "mock: MIC mismatch");
         }
         return {};
     }
@@ -278,7 +278,7 @@ private:
         if (state_ == 1) {
             const auto challenge = body(input, 'C');
             if (!challenge || challenge->size() != 8) {
-                return farland::fail(Errc::invalid_value, "mock: expected a CHALLENGE");
+                return deskland::fail(Errc::invalid_value, "mock: expected a CHALLENGE");
             }
             key_ = derive_key(*challenge);
             Bytes proof;
@@ -289,14 +289,14 @@ private:
             complete_ = true;
             return auth::Step{message('A', proof), true};
         }
-        return farland::fail(Errc::invalid_value, "mock: unexpected initiator input");
+        return deskland::fail(Errc::invalid_value, "mock: unexpected initiator input");
     }
 
     Result<auth::Step> acceptor_step(std::span<const std::byte> input)
     {
         if (state_ == 0) {
             if (!body(input, 'N')) {
-                return farland::fail(Errc::invalid_value, "mock: expected a NEGOTIATE");
+                return deskland::fail(Errc::invalid_value, "mock: expected a NEGOTIATE");
             }
             challenge_.clear();
             put_le(challenge_, fnv(fnv_offset, to_bytes(password_)) ^ 0x1234U, 8);
@@ -306,18 +306,18 @@ private:
         if (state_ == 1) {
             const auto rest = body(input, 'A');
             if (!rest || rest->size() < 8) {
-                return farland::fail(Errc::invalid_value, "mock: expected an AUTHENTICATE");
+                return deskland::fail(Errc::invalid_value, "mock: expected an AUTHENTICATE");
             }
             key_ = derive_key(challenge_);
             if (get_le(rest->first(8)) != fnv(key_, to_bytes("proof"))) {
-                return farland::fail(Errc::invalid_value, "mock: wrong password");
+                return deskland::fail(Errc::invalid_value, "mock: wrong password");
             }
             identity_.user = to_text(rest->subspan(8));
             state_ = 2;
             complete_ = true;
             return auth::Step{{}, true};
         }
-        return farland::fail(Errc::invalid_value, "mock: unexpected acceptor input");
+        return deskland::fail(Errc::invalid_value, "mock: unexpected acceptor input");
     }
 
     [[nodiscard]] std::uint64_t send_direction() const { return role_ == Role::initiator ? 0 : 1; }
@@ -357,7 +357,7 @@ private:
 std::unique_ptr<MockMechanism> client_mechanism(std::string password = "Secret1!", std::shared_ptr<Log> log = nullptr)
 {
     return std::make_unique<MockMechanism>(MockMechanism::Role::initiator, oid_bytes(spnego::ntlm_oid),
-                                           std::move(password), auth::Identity{"alice", "FARLAND"}, std::move(log));
+                                           std::move(password), auth::Identity{"alice", "DESKLAND"}, std::move(log));
 }
 
 credssp::AcceptorConfig acceptor_config(std::string password = "Secret1!", std::shared_ptr<Log> log = nullptr)
@@ -370,7 +370,7 @@ credssp::AcceptorConfig acceptor_config(std::string password = "Secret1!", std::
             return nullptr;
         }
         return std::make_unique<MockMechanism>(MockMechanism::Role::acceptor, oid_bytes(spnego::ntlm_oid), password,
-                                               auth::Identity{"", "FARLAND"}, log);
+                                               auth::Identity{"", "DESKLAND"}, log);
     };
     return config;
 }
@@ -732,13 +732,13 @@ TEST_CASE("CredSSP handshake completes for versions 2 to 6 ([MS-CSSP] 3.1.5)")
     CHECK(h.initiator().version() == version);
     CHECK(h.acceptor().used_spnego() == (mode != 0));
     CHECK(h.acceptor().identity().user == "alice");
-    CHECK(h.acceptor().identity().domain == "FARLAND");
+    CHECK(h.acceptor().identity().domain == "DESKLAND");
     CHECK(h.acceptor().failure_reason().empty());
     CHECK(h.acceptor().take_remaining_input().empty());
 
     const auto credentials = h.acceptor().take_credentials();
     REQUIRE(credentials.has_value());
-    CHECK(credentials->domain == "FARLAND");
+    CHECK(credentials->domain == "DESKLAND");
     CHECK(credentials->user == "alice");
     CHECK(credentials->password.view() == "Secret1!");
     CHECK_FALSE(h.acceptor().take_credentials().has_value());
@@ -920,7 +920,7 @@ TEST_CASE("SPNEGO acceptor restarts the client on NTLM when the optimistic token
           "(RFC 4178 3.2, 5)")
 {
     credssp::Acceptor acceptor(acceptor_config());
-    MockMechanism client(MockMechanism::Role::initiator, oid_bytes(spnego::ntlm_oid), "Secret1!", {"alice", "FARLAND"});
+    MockMechanism client(MockMechanism::Role::initiator, oid_bytes(spnego::ntlm_oid), "Secret1!", {"alice", "DESKLAND"});
 
     const auto init =
         spnego::make_neg_token_init({other_oid(), oid_bytes(spnego::ntlm_oid)}, to_bytes("MOCKMECH optimistic"));
@@ -1012,7 +1012,7 @@ TEST_CASE("SPNEGO acceptor restarts the client on NTLM when the optimistic token
 TEST_CASE("Smart-card and Remote Credential Guard credentials are rejected ([MS-CSSP] 2.2.1.2)")
 {
     credssp::Acceptor acceptor(acceptor_config());
-    MockMechanism client(MockMechanism::Role::initiator, oid_bytes(spnego::ntlm_oid), "Secret1!", {"alice", "FARLAND"});
+    MockMechanism client(MockMechanism::Role::initiator, oid_bytes(spnego::ntlm_oid), "Secret1!", {"alice", "DESKLAND"});
     handshake_until_credentials(acceptor, client);
 
     credssp::TsRequest last;
@@ -1105,7 +1105,7 @@ TEST_CASE("The acceptor fails on protocol violations")
     SECTION("the client changes its version")
     {
         MockMechanism client(MockMechanism::Role::initiator, oid_bytes(spnego::ntlm_oid), "Secret1!",
-                             {"alice", "FARLAND"});
+                             {"alice", "DESKLAND"});
         credssp::TsRequest first;
         first.nego_tokens.push_back(client.step({})->token);
         const auto challenge = exchange(acceptor, first);
@@ -1123,7 +1123,7 @@ TEST_CASE("The acceptor fails on protocol violations")
         acceptor.receive(credssp::encode(request));
         CHECK(acceptor.status() == Status::failed);
     }
-    SECTION("no mechanism in mechTypes that farland supports")
+    SECTION("no mechanism in mechTypes that deskland supports")
     {
         credssp::TsRequest request;
         request.nego_tokens.push_back(spnego::encode(spnego::make_neg_token_init({other_oid()})));

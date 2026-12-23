@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/text.hpp>
-#include <farland/channels/clipboard_formats.hpp>
+#include <deskland/base/text.hpp>
+#include <deskland/channels/clipboard_formats.hpp>
 
 #include "support/bytes.hpp"
 
@@ -12,8 +12,8 @@
 #include <string>
 #include <vector>
 
-using farland::test::hex;
-using namespace farland::channels::clipboard;
+using deskland::test::hex;
+using namespace deskland::channels::clipboard;
 
 namespace {
 
@@ -21,7 +21,7 @@ using Bytes = std::vector<std::byte>;
 
 Bytes bytes(std::string_view text)
 {
-    const auto view = farland::test::ascii(text);
+    const auto view = deskland::test::ascii(text);
     return {view.begin(), view.end()};
 }
 

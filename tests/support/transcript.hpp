@@ -11,7 +11,7 @@
 /// Connection transcripts: recorded, TLS-decrypted byte streams replayed
 /// through the sans-IO protocol core (docs/PLAN.md §5). The text format is
 /// described in tests/data/transcripts/README.md.
-namespace farland::test {
+namespace deskland::test {
 
 enum class Direction { client_to_server, server_to_client };
 
@@ -25,4 +25,4 @@ struct Record {
 [[nodiscard]] std::vector<Record> parse_transcript(std::string_view text);
 [[nodiscard]] std::vector<Record> load_transcript(const std::filesystem::path& path);
 
-}  // namespace farland::test
+}  // namespace deskland::test

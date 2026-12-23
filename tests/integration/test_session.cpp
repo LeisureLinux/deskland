@@ -1,24 +1,24 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// End to end over a real socket: farland-server's session loop (TLS pump,
+// End to end over a real socket: deskland-server's session loop (TLS pump,
 // connection state machine, test pattern, frame encoder) against a scripted
 // client that does TLS, activates, decodes the planar frames and clicks. The
 // same client runs against the in-process loop and the privilege-separated
 // network process.
 
-#include <farland/auth/credential_store.hpp>
-#include <farland/auth/credssp.hpp>
-#include <farland/auth/ntlm.hpp>
-#include <farland/auth/tls.hpp>
-#include <farland/auth/tls_identity.hpp>
-#include <farland/codec/planar.hpp>
-#include <farland/proto/bitmap.hpp>
-#include <farland/proto/fastpath.hpp>
-#include <farland/proto/framing.hpp>
-#include <farland/proto/mcs.hpp>
-#include <farland/proto/share.hpp>
-#include <farland/proto/x224.hpp>
+#include <deskland/auth/credential_store.hpp>
+#include <deskland/auth/credssp.hpp>
+#include <deskland/auth/ntlm.hpp>
+#include <deskland/auth/tls.hpp>
+#include <deskland/auth/tls_identity.hpp>
+#include <deskland/codec/planar.hpp>
+#include <deskland/proto/bitmap.hpp>
+#include <deskland/proto/fastpath.hpp>
+#include <deskland/proto/framing.hpp>
+#include <deskland/proto/mcs.hpp>
+#include <deskland/proto/share.hpp>
+#include <deskland/proto/x224.hpp>
 
 #include "desktop.hpp"
 #include "nla.hpp"
@@ -44,10 +44,10 @@
 #include <thread>
 #include <unistd.h>
 
-namespace proto = farland::proto;
-namespace mcs = farland::proto::mcs;
-namespace client = farland::test::client;
-using farland::Reader;
+namespace proto = deskland::proto;
+namespace mcs = deskland::proto::mcs;
+namespace client = deskland::test::client;
+using deskland::Reader;
 using Bytes = std::vector<std::byte>;
 
 namespace {
@@ -89,13 +89,13 @@ public:
     }
 
     /// The TLS connection, once start_tls has run.
-    [[nodiscard]] const farland::auth::TlsClient& tls() const { return *tls_; }
+    [[nodiscard]] const deskland::auth::TlsClient& tls() const { return *tls_; }
 
     /// The next complete TSRequest (CredSSP, inside TLS).
     Bytes read_ts_request()
     {
         for (;;) {
-            const auto size = farland::auth::credssp::frame_ts_request(plain_);
+            const auto size = deskland::auth::credssp::frame_ts_request(plain_);
             REQUIRE(size.has_value());
             if (size->has_value() && plain_.size() >= **size) {
                 return take(**size);
@@ -171,7 +171,7 @@ private:
     }
 
     int fd_;
-    std::optional<farland::auth::TlsClient> tls_;
+    std::optional<deskland::auth::TlsClient> tls_;
     Bytes plain_;
 };
 
@@ -216,8 +216,8 @@ struct Canvas {
             const auto rects = proto::decode_bitmap_update(u).value();
             for (const auto& rect : rects) {
                 std::vector<std::byte> decoded(static_cast<std::size_t>(rect.width) * rect.height * 4);
-                REQUIRE(farland::codec::planar::decode(rect.data, rect.width, rect.height,
-                                                       farland::codec::planar::Orientation::bottom_up, decoded)
+                REQUIRE(deskland::codec::planar::decode(rect.data, rect.width, rect.height,
+                                                       deskland::codec::planar::Orientation::bottom_up, decoded)
                             .has_value());
                 for (std::uint32_t y = rect.dest_top; y <= rect.dest_bottom; ++y) {
                     for (std::uint32_t x = rect.dest_left; x <= rect.dest_right; ++x) {
@@ -268,11 +268,11 @@ std::optional<std::uint32_t> negotiate(TestClient& c, std::uint32_t protocol, co
         return std::nullopt;
     }
 
-    namespace credssp = farland::auth::credssp;
-    namespace ntlm = farland::auth::ntlm;
+    namespace credssp = deskland::auth::credssp;
+    namespace ntlm = deskland::auth::ntlm;
     ntlm::InitiatorConfig mechanism;
     mechanism.user = login->user;
-    mechanism.password = farland::SecretString(std::string(login->password));
+    mechanism.password = deskland::SecretString(std::string(login->password));
     mechanism.workstation = "E2E";
     mechanism.channel_bindings = ntlm::channel_bindings_hash(c.tls().peer_certificate_der());
     credssp::InitiatorConfig config;
@@ -280,7 +280,7 @@ std::optional<std::uint32_t> negotiate(TestClient& c, std::uint32_t protocol, co
     const auto key = c.tls().peer_subject_public_key();
     config.server_public_key.assign(key.begin(), key.end());
     config.credentials =
-        farland::auth::PasswordCredentials{"", login->user, farland::SecretString(std::string(login->password))};
+        deskland::auth::PasswordCredentials{"", login->user, deskland::SecretString(std::string(login->password))};
     credssp::Initiator initiator(std::move(config));
     for (;;) {
         c.send(initiator.take_output());
@@ -426,7 +426,7 @@ void run_client(int fd, std::atomic<bool>& stop, std::uint32_t protocol = proto:
 }
 
 /// No NLA users: these tests cover the TLS-only path.
-class NoUsers final : public farland::auth::NtlmVerifier {
+class NoUsers final : public deskland::auth::NtlmVerifier {
 public:
     std::optional<std::array<std::byte, 16>> session_base_key(std::string_view /*user*/, std::string_view /*domain*/,
                                                               std::span<const std::byte, 8> /*challenge*/,
@@ -441,12 +441,12 @@ public:
 };
 
 /// One NLA user, alice, in an in-memory credential store.
-class AliceVerifier final : public farland::auth::NtlmVerifier {
+class AliceVerifier final : public deskland::auth::NtlmVerifier {
 public:
     AliceVerifier()
         : verifier_([this](std::string_view user, std::string_view domain) { return store_.lookup(user, domain); })
     {
-        store_.set("alice", "", farland::auth::ntlm::nt_hash("Secret1!"));
+        store_.set("alice", "", deskland::auth::ntlm::nt_hash("Secret1!"));
     }
     std::optional<std::array<std::byte, 16>> session_base_key(std::string_view user, std::string_view domain,
                                                               std::span<const std::byte, 8> challenge,
@@ -460,19 +460,19 @@ public:
     }
 
 private:
-    farland::auth::CredentialStore store_;
-    farland::auth::ntlm::LocalNtlmVerifier verifier_;
+    deskland::auth::CredentialStore store_;
+    deskland::auth::ntlm::LocalNtlmVerifier verifier_;
 };
 
 /// A shared desktop for tests: one solid frame, one cursor shape, and a sink
 /// that records the input it gets. With `dmabuf_only`, the frame comes as a
 /// dmabuf without pixels, which the session must map.
-class FakeDesktop final : public farland::app::Desktop {
+class FakeDesktop final : public deskland::app::Desktop {
 public:
     static constexpr std::uint32_t color = 0x3366CC;
 
     /// Written on the session thread; read by the test after joining it.
-    class Frames final : public farland::platform::FrameSource {
+    class Frames final : public deskland::platform::FrameSource {
     public:
         explicit Frames(bool dmabuf_only)
             : pixels_(static_cast<std::size_t>(width) * height * 4), dmabuf_only_(dmabuf_only)
@@ -485,34 +485,34 @@ public:
             }
         }
         [[nodiscard]] int wake_fd() const noexcept override { return -1; }
-        [[nodiscard]] std::optional<farland::platform::Frame> take_frame() override
+        [[nodiscard]] std::optional<deskland::platform::Frame> take_frame() override
         {
             if (!fresh_) {
                 return std::nullopt;
             }
             fresh_ = false;
             if (dmabuf_only_) {
-                farland::platform::Frame frame;
+                deskland::platform::Frame frame;
                 frame.sequence = 1;
-                frame.dmabuf = farland::platform::Dmabuf{.drm_format = 0x34325258,  // XRGB8888
+                frame.dmabuf = deskland::platform::Dmabuf{.drm_format = 0x34325258,  // XRGB8888
                                                          .width = width,
                                                          .height = height,
                                                          .plane_count = 1};
                 return frame;
             }
-            return farland::platform::Frame{
+            return deskland::platform::Frame{
                 {pixels_, width, height, std::size_t{width} * 4}, {}, 1, std::nullopt, std::nullopt};
         }
         [[nodiscard]] std::pair<std::uint32_t, std::uint32_t> size() const override { return {width, height}; }
-        void set_access(farland::platform::FrameAccess a) override { access = a; }
-        [[nodiscard]] std::optional<farland::codec::ImageView> map_frame() override
+        void set_access(deskland::platform::FrameAccess a) override { access = a; }
+        [[nodiscard]] std::optional<deskland::codec::ImageView> map_frame() override
         {
             ++maps;
-            return farland::codec::ImageView{pixels_, width, height, std::size_t{width} * 4};
+            return deskland::codec::ImageView{pixels_, width, height, std::size_t{width} * 4};
         }
         void release_frame() override { ++releases; }
 
-        std::optional<farland::platform::FrameAccess> access;
+        std::optional<deskland::platform::FrameAccess> access;
         int maps = 0;
         int releases = 0;
 
@@ -522,17 +522,17 @@ public:
         bool fresh_ = true;
     };
 
-    class Cursor final : public farland::platform::CursorSource {
+    class Cursor final : public deskland::platform::CursorSource {
     public:
         [[nodiscard]] int wake_fd() const noexcept override { return -1; }
-        [[nodiscard]] std::optional<farland::platform::CursorUpdate> take_cursor() override
+        [[nodiscard]] std::optional<deskland::platform::CursorUpdate> take_cursor() override
         {
             if (!fresh_) {
                 return std::nullopt;
             }
             fresh_ = false;
-            farland::platform::CursorImage shape{16, 16, 1, 1, std::vector<std::byte>(16 * 16 * 4, std::byte{0xFF})};
-            return farland::platform::CursorUpdate{std::move(shape), std::nullopt, true};
+            deskland::platform::CursorImage shape{16, 16, 1, 1, std::vector<std::byte>(16 * 16 * 4, std::byte{0xFF})};
+            return deskland::platform::CursorUpdate{std::move(shape), std::nullopt, true};
         }
 
     private:
@@ -540,7 +540,7 @@ public:
     };
 
     /// Written on the session thread; read by the test after joining it.
-    class Sink final : public farland::platform::InputSink {
+    class Sink final : public deskland::platform::InputSink {
     public:
         void key(std::uint32_t evdev_code, bool pressed) override
         {
@@ -566,8 +566,8 @@ public:
     explicit FakeDesktop(bool dmabuf_only = false) : frames_(dmabuf_only) {}
 
     [[nodiscard]] Frames& frames() override { return frames_; }
-    [[nodiscard]] farland::platform::CursorSource* cursor() override { return &cursor_; }
-    [[nodiscard]] farland::platform::InputSink& input() override { return sink; }
+    [[nodiscard]] deskland::platform::CursorSource* cursor() override { return &cursor_; }
+    [[nodiscard]] deskland::platform::InputSink& input() override { return sink; }
     [[nodiscard]] std::vector<int> dispatch_fds() const override { return {}; }
     void dispatch() override {}
     [[nodiscard]] bool closed() const override { return false; }
@@ -583,7 +583,7 @@ private:
 /// (Desktop::screens_follow_monitors()): it starts with two screens, drops
 /// those beyond the monitors the session asks for, and adds one on its own
 /// in dispatch() once `grow` is set.
-class FollowingDesktop final : public farland::app::Desktop {
+class FollowingDesktop final : public deskland::app::Desktop {
 public:
     FollowingDesktop()
     {
@@ -591,9 +591,9 @@ public:
         screens_.push_back(std::make_unique<FakeDesktop::Frames>(false));
     }
 
-    [[nodiscard]] farland::platform::FrameSource& frames() override { return *screens_.front(); }
-    [[nodiscard]] farland::platform::CursorSource* cursor() override { return nullptr; }
-    [[nodiscard]] farland::platform::InputSink& input() override { return sink_; }
+    [[nodiscard]] deskland::platform::FrameSource& frames() override { return *screens_.front(); }
+    [[nodiscard]] deskland::platform::CursorSource* cursor() override { return nullptr; }
+    [[nodiscard]] deskland::platform::InputSink& input() override { return sink_; }
     [[nodiscard]] std::vector<int> dispatch_fds() const override { return {}; }
     void dispatch() override
     {
@@ -604,11 +604,11 @@ public:
     }
     [[nodiscard]] bool closed() const override { return false; }
     [[nodiscard]] std::size_t screen_count() const override { return screens_.size(); }
-    [[nodiscard]] farland::platform::FrameSource& screen_frames(std::size_t index) override
+    [[nodiscard]] deskland::platform::FrameSource& screen_frames(std::size_t index) override
     {
         return *screens_.at(index);
     }
-    [[nodiscard]] farland::platform::CursorSource* screen_cursor(std::size_t /*index*/) override { return nullptr; }
+    [[nodiscard]] deskland::platform::CursorSource* screen_cursor(std::size_t /*index*/) override { return nullptr; }
     [[nodiscard]] bool resizable() const override { return true; }
     [[nodiscard]] bool screens_follow_monitors() const override { return true; }
     void request_screen_sizes(std::span<const std::pair<std::uint32_t, std::uint32_t>> sizes) override
@@ -630,10 +630,10 @@ private:
 
 /// A certificate and key on disk for the network process, removed afterwards.
 struct TempIdentity {
-    std::filesystem::path dir = std::filesystem::temp_directory_path() / ("farland-e2e-" + std::to_string(::getpid()));
+    std::filesystem::path dir = std::filesystem::temp_directory_path() / ("deskland-e2e-" + std::to_string(::getpid()));
     std::filesystem::path cert = dir / "cert.pem";
     std::filesystem::path key = dir / "key.pem";
-    TempIdentity() { REQUIRE(farland::auth::TlsIdentity::load_or_create(cert, key, "e2e.farland.test").has_value()); }
+    TempIdentity() { REQUIRE(deskland::auth::TlsIdentity::load_or_create(cert, key, "e2e.deskland.test").has_value()); }
     TempIdentity(const TempIdentity&) = delete;
     TempIdentity& operator=(const TempIdentity&) = delete;
     ~TempIdentity() { std::filesystem::remove_all(dir); }
@@ -645,37 +645,37 @@ TEST_CASE("End to end: TLS, activation, planar frames and input over a socket")
 {
     std::array<int, 2> fds{};
     REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds.data()) == 0);
-    const auto identity = farland::auth::TlsIdentity::generate("e2e.farland.test").value();
+    const auto identity = deskland::auth::TlsIdentity::generate("e2e.deskland.test").value();
     std::atomic<bool> stop{false};
-    farland::app::SessionOptions options;
+    deskland::app::SessionOptions options;
     options.frames_per_second = 60;
     options.preauth.require_nla = false;  // this test covers the TLS-only path
-    std::thread server([&] { farland::app::run_session(fds[0], "e2e", identity, options, stop); });
+    std::thread server([&] { deskland::app::run_session(fds[0], "e2e", identity, options, stop); });
     run_client(fds[1], stop);
     server.join();
 }
 
 TEST_CASE("End to end through the privilege-separated network process")
 {
-    // The network process is farland-server itself; meson passes its path.
-    const char* executable = std::getenv("FARLAND_SERVER");
+    // The network process is deskland-server itself; meson passes its path.
+    const char* executable = std::getenv("DESKLAND_SERVER");
     if (executable == nullptr) {
-        SKIP("FARLAND_SERVER is not set");
+        SKIP("DESKLAND_SERVER is not set");
     }
     const TempIdentity files;
 
     std::array<int, 2> fds{};
     REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds.data()) == 0);
-    const farland::app::ChildLaunch launch{executable,
+    const deskland::app::ChildLaunch launch{executable,
                                            {"--cert", files.cert.string(), "--key", files.key.string(), "--hostname",
-                                            "e2e.farland.test", "--log-level", "warn", "--allow-tls-only"}};
+                                            "e2e.deskland.test", "--log-level", "warn", "--allow-tls-only"}};
     NoUsers verifier;
     std::atomic<bool> stop{false};
-    farland::app::SessionOptions options;
+    deskland::app::SessionOptions options;
     options.frames_per_second = 60;
     options.preauth.require_nla = false;
     std::thread monitor(
-        [&] { farland::app::run_monitored_session(fds[0], "e2e-privsep", launch, verifier, options, stop); });
+        [&] { deskland::app::run_monitored_session(fds[0], "e2e-privsep", launch, verifier, options, stop); });
     run_client(fds[1], stop);
     monitor.join();
 }
@@ -684,16 +684,16 @@ TEST_CASE("End to end with NLA: HYBRID_EX, SPNEGO and NTLM in process")
 {
     std::array<int, 2> fds{};
     REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds.data()) == 0);
-    const auto identity = farland::auth::TlsIdentity::generate("e2e.farland.test").value();
+    const auto identity = deskland::auth::TlsIdentity::generate("e2e.deskland.test").value();
     AliceVerifier verifier;
     std::atomic<bool> stop{false};
-    farland::app::SessionOptions options;
+    deskland::app::SessionOptions options;
     options.frames_per_second = 60;
-    options.make_nla = farland::app::make_nla_factory(
+    options.make_nla = deskland::app::make_nla_factory(
         identity,
-        farland::app::NlaBackends{.verifier = verifier, .monitor = {}, .kerberos = false, .credential = nullptr},
-        "e2e.farland.test");
-    std::thread server([&] { farland::app::run_session(fds[0], "e2e-nla", identity, options, stop); });
+        deskland::app::NlaBackends{.verifier = verifier, .monitor = {}, .kerberos = false, .credential = nullptr},
+        "e2e.deskland.test");
+    std::thread server([&] { deskland::app::run_session(fds[0], "e2e-nla", identity, options, stop); });
     const Login login{"alice", "Secret1!"};
     run_client(fds[1], stop, proto::protocol::hybrid_ex, &login);
     server.join();
@@ -703,19 +703,19 @@ TEST_CASE("NLA with a wrong password ends with STATUS_LOGON_FAILURE")
 {
     std::array<int, 2> fds{};
     REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds.data()) == 0);
-    const auto identity = farland::auth::TlsIdentity::generate("e2e.farland.test").value();
+    const auto identity = deskland::auth::TlsIdentity::generate("e2e.deskland.test").value();
     AliceVerifier verifier;
     std::atomic<bool> stop{false};
-    farland::app::SessionOptions options;
-    options.make_nla = farland::app::make_nla_factory(
+    deskland::app::SessionOptions options;
+    options.make_nla = deskland::app::make_nla_factory(
         identity,
-        farland::app::NlaBackends{.verifier = verifier, .monitor = {}, .kerberos = false, .credential = nullptr},
-        "e2e.farland.test");
-    std::thread server([&] { farland::app::run_session(fds[0], "e2e-nla-bad", identity, options, stop); });
+        deskland::app::NlaBackends{.verifier = verifier, .monitor = {}, .kerberos = false, .credential = nullptr},
+        "e2e.deskland.test");
+    std::thread server([&] { deskland::app::run_session(fds[0], "e2e-nla-bad", identity, options, stop); });
     {
         TestClient c(fds[1]);
         const Login login{"alice", "wrong"};
-        CHECK(negotiate(c, proto::protocol::hybrid_ex, &login) == farland::auth::credssp::status_logon_failure);
+        CHECK(negotiate(c, proto::protocol::hybrid_ex, &login) == deskland::auth::credssp::status_logon_failure);
     }
     server.join();
 }
@@ -724,15 +724,15 @@ TEST_CASE("TLS-only clients are refused while NLA is required")
 {
     std::array<int, 2> fds{};
     REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds.data()) == 0);
-    const auto identity = farland::auth::TlsIdentity::generate("e2e.farland.test").value();
+    const auto identity = deskland::auth::TlsIdentity::generate("e2e.deskland.test").value();
     AliceVerifier verifier;
     std::atomic<bool> stop{false};
-    farland::app::SessionOptions options;
-    options.make_nla = farland::app::make_nla_factory(
+    deskland::app::SessionOptions options;
+    options.make_nla = deskland::app::make_nla_factory(
         identity,
-        farland::app::NlaBackends{.verifier = verifier, .monitor = {}, .kerberos = false, .credential = nullptr},
-        "e2e.farland.test");
-    std::thread server([&] { farland::app::run_session(fds[0], "e2e-tls-refused", identity, options, stop); });
+        deskland::app::NlaBackends{.verifier = verifier, .monitor = {}, .kerberos = false, .credential = nullptr},
+        "e2e.deskland.test");
+    std::thread server([&] { deskland::app::run_session(fds[0], "e2e-tls-refused", identity, options, stop); });
     {
         TestClient c(fds[1]);
         c.send(client::connection_request(proto::protocol::ssl));
@@ -748,22 +748,22 @@ TEST_CASE("TLS-only clients are refused while NLA is required")
 
 TEST_CASE("End to end with NLA through the privilege-separated network process")
 {
-    const char* executable = std::getenv("FARLAND_SERVER");
+    const char* executable = std::getenv("DESKLAND_SERVER");
     if (executable == nullptr) {
-        SKIP("FARLAND_SERVER is not set");
+        SKIP("DESKLAND_SERVER is not set");
     }
     const TempIdentity files;
     std::array<int, 2> fds{};
     REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds.data()) == 0);
-    const farland::app::ChildLaunch launch{executable,
+    const deskland::app::ChildLaunch launch{executable,
                                            {"--cert", files.cert.string(), "--key", files.key.string(), "--hostname",
-                                            "e2e.farland.test", "--log-level", "warn"}};
+                                            "e2e.deskland.test", "--log-level", "warn"}};
     AliceVerifier verifier;  // only the monitor holds the store
     std::atomic<bool> stop{false};
-    farland::app::SessionOptions options;
+    deskland::app::SessionOptions options;
     options.frames_per_second = 60;
     std::thread monitor(
-        [&] { farland::app::run_monitored_session(fds[0], "e2e-privsep-nla", launch, verifier, options, stop); });
+        [&] { deskland::app::run_monitored_session(fds[0], "e2e-privsep-nla", launch, verifier, options, stop); });
     const Login login{"alice", "Secret1!"};
     run_client(fds[1], stop, proto::protocol::hybrid_ex, &login);
     monitor.join();
@@ -776,14 +776,14 @@ TEST_CASE("End to end with a shared desktop: its size, frames and cursor, input 
     CAPTURE(dmabuf_only);
     std::array<int, 2> fds{};
     REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds.data()) == 0);
-    const auto identity = farland::auth::TlsIdentity::generate("e2e.farland.test").value();
+    const auto identity = deskland::auth::TlsIdentity::generate("e2e.deskland.test").value();
     FakeDesktop desktop(dmabuf_only);
     std::atomic<bool> stop{false};
-    farland::app::SessionOptions options;
+    deskland::app::SessionOptions options;
     options.frames_per_second = 60;
     options.preauth.require_nla = false;
     options.desktop = &desktop;
-    std::thread server([&] { farland::app::run_session(fds[0], "e2e-desktop", identity, options, stop); });
+    std::thread server([&] { deskland::app::run_session(fds[0], "e2e-desktop", identity, options, stop); });
     {
         TestClient c(fds[1]);
         REQUIRE_FALSE(negotiate(c, proto::protocol::ssl, nullptr).has_value());
@@ -819,7 +819,7 @@ TEST_CASE("End to end with a shared desktop: its size, frames and cursor, input 
     // Bitmap updates need pixels: the one dmabuf frame was mapped, and the
     // session leaves the desktop in CPU mode with its frame given back.
     CHECK(desktop.frames().maps == (dmabuf_only ? 1 : 0));
-    CHECK(desktop.frames().access == farland::platform::FrameAccess::cpu);
+    CHECK(desktop.frames().access == deskland::platform::FrameAccess::cpu);
     CHECK(desktop.frames().releases == 1);
 }
 
@@ -827,14 +827,14 @@ TEST_CASE("End to end with a desktop whose screens follow the client's monitors"
 {
     std::array<int, 2> fds{};
     REQUIRE(::socketpair(AF_UNIX, SOCK_STREAM, 0, fds.data()) == 0);
-    const auto identity = farland::auth::TlsIdentity::generate("e2e.farland.test").value();
+    const auto identity = deskland::auth::TlsIdentity::generate("e2e.deskland.test").value();
     FollowingDesktop desktop;
     std::atomic<bool> stop{false};
-    farland::app::SessionOptions options;
+    deskland::app::SessionOptions options;
     options.frames_per_second = 60;
     options.preauth.require_nla = false;
     options.desktop = &desktop;
-    std::thread server([&] { farland::app::run_session(fds[0], "e2e-following", identity, options, stop); });
+    std::thread server([&] { deskland::app::run_session(fds[0], "e2e-following", identity, options, stop); });
     {
         TestClient c(fds[1]);
         REQUIRE_FALSE(negotiate(c, proto::protocol::ssl, nullptr).has_value());

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/rdpei.hpp>
+#include <deskland/channels/rdpei.hpp>
 
 #include "support/bytes.hpp"
 
@@ -12,11 +12,11 @@
 #include <variant>
 #include <vector>
 
-using farland::Errc;
-using farland::Reader;
-using farland::Writer;
-using farland::test::hex;
-namespace rdpei = farland::channels::rdpei;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::Writer;
+using deskland::test::hex;
+namespace rdpei = deskland::channels::rdpei;
 
 namespace {
 
@@ -31,7 +31,7 @@ Bytes encoded(void (*write)(Writer&, T), T value)
 }
 
 template <class T>
-T decoded(farland::Result<T> (*read)(Reader&), const Bytes& bytes)
+T decoded(deskland::Result<T> (*read)(Reader&), const Bytes& bytes)
 {
     Reader r(bytes);
     const auto value = read(r);
@@ -41,7 +41,7 @@ T decoded(farland::Result<T> (*read)(Reader&), const Bytes& bytes)
 }
 
 template <class T>
-Errc decode_error(farland::Result<T> (*read)(Reader&), const Bytes& bytes)
+Errc decode_error(deskland::Result<T> (*read)(Reader&), const Bytes& bytes)
 {
     Reader r(bytes);
     const auto value = read(r);
@@ -277,7 +277,7 @@ TEST_CASE("RDPEI client PDUs are decoded strictly")
     }
     SECTION("counts")
     {
-        // 129 frames: over farland's limit, before looking at the bytes.
+        // 129 frames: over deskland's limit, before looking at the bytes.
         CHECK(client_error(hex("03 00 09 00 00 00  00 80 81")) == Errc::limit_exceeded);
         // 5 pens in a frame.
         CHECK(client_error(hex("08 00 0A 00 00 00  00 01 05 00")) == Errc::limit_exceeded);

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/hexdump.hpp>
-#include <farland/base/per.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/base/per.hpp>
 
 #include "support/bytes.hpp"
 
@@ -10,12 +10,12 @@
 
 #include <string_view>
 
-namespace per = farland::per;
-using farland::Errc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
-using farland::test::hex;
+namespace per = deskland::per;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
+using deskland::test::hex;
 
 TEST_CASE("PER length determinants (X.691 10.9)")
 {
@@ -114,7 +114,7 @@ TEST_CASE("GCC Conference Create Request header ([MS-RDPBCGR] 4.1.3)")
     per::write_padding(w, 1);
     per::write_number_of_sets(w, 1);
     per::write_choice(w, 0xc0);
-    per::write_octet_string(w, farland::test::ascii("Duca"), 4);
+    per::write_octet_string(w, deskland::test::ascii("Duca"), 4);
     per::write_length(w, 0x11c);
     CHECK(to_hex(w.view()) == wire);
 }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// [policy] takeover: farlandd's side of the question (who is asked, what
+// [policy] takeover: desklandd's side of the question (who is asked, what
 // the answer means, what happens when nobody answers) with a clock of the
 // test's own, and the agent's side against a fake notification service on a
 // private bus (mock_notifications.py).
@@ -18,7 +18,7 @@
 
 // The fake notification service runs on a private bus; the asker needs
 // sd-bus to reach it, so those tests build only where it is there.
-#if defined(FARLAND_HAVE_LIBSYSTEMD)
+#if defined(DESKLAND_HAVE_LIBSYSTEMD)
 #include <array>
 #include <cerrno>
 #include <csignal>
@@ -36,12 +36,12 @@
 extern char** environ;  // NOLINT(readability-redundant-declaration)
 #endif
 
-namespace broker = farland::server::broker;
-using farland::agent::ConsentQuestion;
-using farland::daemon::ConsentBroker;
-using farland::daemon::PolicySection;
-using farland::daemon::TakeoverDefault;
-using farland::daemon::TakeoverPolicy;
+namespace broker = deskland::server::broker;
+using deskland::agent::ConsentQuestion;
+using deskland::daemon::ConsentBroker;
+using deskland::daemon::PolicySection;
+using deskland::daemon::TakeoverDefault;
+using deskland::daemon::TakeoverPolicy;
 using Admission = ConsentBroker::Admission;
 using namespace std::chrono_literals;
 
@@ -132,7 +132,7 @@ TEST_CASE("takeover_on_timeout applies when nobody answers, and to a session wit
     static_cast<void>(allowing.ask(3, 7, alice(), clock.now));
     clock.advance(29s);
     CHECK(allowing.due(clock.now).empty());
-    // farlandd leaves the agent's own countdown a moment to come in first.
+    // desklandd leaves the agent's own countdown a moment to come in first.
     clock.advance(1s);
     CHECK(allowing.due(clock.now).empty());
     clock.advance(ConsentBroker::answer_grace);
@@ -187,16 +187,16 @@ TEST_CASE("The prompt says who wants the session, and the countdown runs in the 
     question.user = "LAB\\alice";
     question.peer = "192.0.2.10:50123";
     question.client_name = "WORKSTATION";
-    CHECK(farland::agent::consent_summary() == "Hand over your session?");
-    const auto body = farland::agent::consent_body(question, "14:32");
+    CHECK(deskland::agent::consent_summary() == "Hand over your session?");
+    const auto body = deskland::agent::consent_body(question, "14:32");
     CHECK(body.starts_with("Someone is trying to connect to your session via RDP."));
     CHECK(body.find("\nLAB\\alice from 192.0.2.10:50123 (WORKSTATION), 14:32") != std::string::npos);
 
-    const auto [yes, cancel] = farland::agent::consent_buttons(question, 30s);
+    const auto [yes, cancel] = deskland::agent::consent_buttons(question, 30s);
     CHECK(yes == "Yes (30s)");
     CHECK(cancel == "Cancel");
     question.allow_on_timeout = false;
-    const auto [yes_plain, cancel_counting] = farland::agent::consent_buttons(question, 7s);
+    const auto [yes_plain, cancel_counting] = deskland::agent::consent_buttons(question, 7s);
     CHECK(yes_plain == "Yes");
     CHECK(cancel_counting == "Cancel (7s)");
 
@@ -205,13 +205,13 @@ TEST_CASE("The prompt says who wants the session, and the countdown runs in the 
     ConsentQuestion nameless;
     nameless.user = "bob & co";
     nameless.peer = "[2001:db8::1]:3389";
-    const auto plain = farland::agent::consent_body(nameless, "09:05");
+    const auto plain = deskland::agent::consent_body(nameless, "09:05");
     CHECK(plain.find("bob &amp; co from [2001:db8::1]:3389, 09:05") != std::string::npos);
     CHECK(plain.find("(") == std::string::npos);
-    CHECK_FALSE(farland::agent::local_time_now().empty());
+    CHECK_FALSE(deskland::agent::local_time_now().empty());
 }
 
-#if defined(FARLAND_HAVE_LIBSYSTEMD)
+#if defined(DESKLAND_HAVE_LIBSYSTEMD)
 
 namespace {
 
@@ -309,7 +309,7 @@ std::string read_line(int fd, std::chrono::milliseconds timeout)
 
 std::string mock_script()
 {
-    return (std::filesystem::path(FARLAND_TEST_DATA_DIR).parent_path() / "apps" / "mock_notifications.py").string();
+    return (std::filesystem::path(DESKLAND_TEST_DATA_DIR).parent_path() / "apps" / "mock_notifications.py").string();
 }
 
 /// Starts the bus and, with `answer` other than "no service", the mock.
@@ -364,18 +364,18 @@ TEST_CASE("The user presses Yes or Cancel in the notification")
 {
     const std::atomic<bool> cancel{false};
     {
-        const auto mock = start_mock({"--answer", "farland-allow"});
-        CHECK(farland::agent::ask_over_notifications(question_on(*mock, 20s), cancel) ==
+        const auto mock = start_mock({"--answer", "deskland-allow"});
+        CHECK(deskland::agent::ask_over_notifications(question_on(*mock, 20s), cancel) ==
               broker::ConsentAnswer::allowed);
     }
     {
-        const auto mock = start_mock({"--answer", "farland-deny"});
-        CHECK(farland::agent::ask_over_notifications(question_on(*mock, 20s), cancel) == broker::ConsentAnswer::denied);
+        const auto mock = start_mock({"--answer", "deskland-deny"});
+        CHECK(deskland::agent::ask_over_notifications(question_on(*mock, 20s), cancel) == broker::ConsentAnswer::denied);
     }
     {
         // Dismissing the notification answers nothing; the default applies.
         const auto mock = start_mock({"--answer", "dismiss"});
-        CHECK(farland::agent::ask_over_notifications(question_on(*mock, 20s), cancel) ==
+        CHECK(deskland::agent::ask_over_notifications(question_on(*mock, 20s), cancel) ==
               broker::ConsentAnswer::timed_out);
     }
 }
@@ -386,16 +386,16 @@ TEST_CASE("A prompt nobody answers runs out, and one nobody serves does not wait
     {
         const auto mock = start_mock({"--answer", "none"});
         const auto started = std::chrono::steady_clock::now();
-        CHECK(farland::agent::ask_over_notifications(question_on(*mock, 2s), cancel) ==
+        CHECK(deskland::agent::ask_over_notifications(question_on(*mock, 2s), cancel) ==
               broker::ConsentAnswer::timed_out);
         CHECK(std::chrono::steady_clock::now() - started >= 2s);
     }
     {
-        // A bus with no notification service on it: farlandd's default
+        // A bus with no notification service on it: desklandd's default
         // applies rather than the client waiting.
         const auto mock = start_mock({}, false);
         const auto started = std::chrono::steady_clock::now();
-        CHECK(farland::agent::ask_over_notifications(question_on(*mock, 60s), cancel) ==
+        CHECK(deskland::agent::ask_over_notifications(question_on(*mock, 60s), cancel) ==
               broker::ConsentAnswer::unavailable);
         CHECK(std::chrono::steady_clock::now() - started < 30s);
     }
@@ -406,7 +406,7 @@ TEST_CASE("The prompt is withdrawn when the person holding the session leaves")
     const auto mock = start_mock({"--answer", "none"});
     std::atomic<bool> cancel{false};
     auto answer = broker::ConsentAnswer::allowed;
-    std::thread asking([&] { answer = farland::agent::ask_over_notifications(question_on(*mock, 60s), cancel); });
+    std::thread asking([&] { answer = deskland::agent::ask_over_notifications(question_on(*mock, 60s), cancel); });
     std::this_thread::sleep_for(500ms);
     cancel = true;
     asking.join();

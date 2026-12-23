@@ -3,7 +3,7 @@
 
 // Needs libopus at runtime; skipped where it does not load.
 
-#include <farland/audio/opus.hpp>
+#include <deskland/audio/opus.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -11,8 +11,8 @@
 #include <numbers>
 #include <vector>
 
-namespace opus = farland::audio::opus;
-using farland::audio::PcmFormat;
+namespace opus = deskland::audio::opus;
+using deskland::audio::PcmFormat;
 using std::chrono::milliseconds;
 
 TEST_CASE("Opus encodes a tone that decodes to the same tone")

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 project(
-  'farland',
+  'deskland',
   'cpp',
   version: '0.0.1',
   license: 'Apache-2.0',
@@ -23,10 +23,10 @@ cxx = meson.get_compiler('cpp')
 # libstdc++'s std::expected; Ubuntu 24.04 ships clang-19). Apple clang (local
 # development on macOS only) uses its own version numbers and is not gated.
 if cxx.get_id() == 'gcc' and cxx.version().version_compare('< 13')
-  error('farland needs GCC >= 13, found @0@'.format(cxx.version()))
+  error('deskland needs GCC >= 13, found @0@'.format(cxx.version()))
 endif
 if cxx.get_id() == 'clang' and host_machine.system() != 'darwin' and cxx.version().version_compare('< 19')
-  error('farland needs Clang >= 19, found @0@ (on Ubuntu 24.04: apt install clang-19, CXX=clang++-19)'.format(cxx.version()))
+  error('deskland needs Clang >= 19, found @0@ (on Ubuntu 24.04: apt install clang-19, CXX=clang++-19)'.format(cxx.version()))
 endif
 
 add_project_arguments(
@@ -46,7 +46,7 @@ add_project_arguments(
     '-Wduplicated-cond',
     '-Wlogical-op',
     '-Wextra-semi',
-    # FARLAND_TRY names its temporaries with __COUNTER__, which every supported
+    # DESKLAND_TRY names its temporaries with __COUNTER__, which every supported
     # compiler has; Clang 21 and later call it a C2y extension under -Wpedantic.
     '-Wno-c2y-extensions',
   ),
@@ -66,7 +66,7 @@ endif
 
 # Hardening, docs/PLAN.md §6. Sanitizer and fuzzing builds turn this off.
 # Meson itself enables standard library assertions only while b_ndebug is off
-# (libc++ in "fast" mode); farland keeps them in release builds too, and uses
+# (libc++ in "fast" mode); deskland keeps them in release builds too, and uses
 # libc++'s stricter "extensive" mode.
 if get_option('hardening')
   add_project_arguments(
@@ -92,20 +92,20 @@ endif
 
 # Code that parses network input must not do raw pointer arithmetic
 # (Clang's C++ Safe Buffers). Libraries opt in through this variable.
-farland_safe_buffer_args = []
+deskland_safe_buffer_args = []
 if cxx.get_id() == 'clang'
-  farland_safe_buffer_args = cxx.get_supported_arguments('-Werror=unsafe-buffer-usage')
+  deskland_safe_buffer_args = cxx.get_supported_arguments('-Werror=unsafe-buffer-usage')
 endif
 
 if get_option('fuzzing')
   if cxx.get_id() != 'clang'
     error('-Dfuzzing=true needs clang (libFuzzer)')
   endif
-  # Coverage feedback for all farland code, not only the fuzz entry points.
+  # Coverage feedback for all deskland code, not only the fuzz entry points.
   add_project_arguments('-fsanitize=fuzzer-no-link', language: 'cpp')
 endif
 
-farland_inc = include_directories('src')
+deskland_inc = include_directories('src')
 
 # TLS and the cryptographic primitives (docs/PLAN.md §2).
 openssl_dep = dependency('openssl', version: '>= 3.0')
@@ -136,7 +136,7 @@ summary(
     'tests': catch2_dep.found(),
     'fuzzing (libFuzzer)': get_option('fuzzing'),
     'hardening': get_option('hardening'),
-    'safe buffers enforced': farland_safe_buffer_args.length() > 0,
+    'safe buffers enforced': deskland_safe_buffer_args.length() > 0,
   },
   section: 'Configuration',
   bool_yn: true,

@@ -15,4 +15,4 @@ unit_test_sources += files(
   'test_spec_vectors.cpp',
   'test_x224.cpp',
 )
-unit_test_deps += farland_proto_dep
+unit_test_deps += deskland_proto_dep

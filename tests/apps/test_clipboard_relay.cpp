@@ -12,8 +12,8 @@
 #include <poll.h>
 #include <thread>
 
-using farland::app::ClipboardRelay;
-namespace platform = farland::platform;
+using deskland::app::ClipboardRelay;
+namespace platform = deskland::platform;
 namespace ce = platform::clipboard_event;
 
 namespace {

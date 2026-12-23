@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 # SPDX-License-Identifier: Apache-2.0
-"""Add farland's compositor patches to a distribution's PKGBUILD.
+"""Add deskland's compositor patches to a distribution's PKGBUILD.
 
     python3 packaging/patch-pkgbuild.py PKGBUILD PKGREL_SUFFIX PATCH...
 

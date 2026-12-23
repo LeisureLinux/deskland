@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/x224.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/x224.hpp>
 
 #include "support/bytes.hpp"
 #include "support/transcript.hpp"
@@ -11,20 +11,20 @@
 
 #include <string_view>
 
-namespace proto = farland::proto;
-using farland::Errc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
-using farland::test::ascii;
-using farland::test::hex;
+namespace proto = deskland::proto;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
+using deskland::test::ascii;
+using deskland::test::hex;
 
 namespace {
 
-farland::Result<proto::ConnectionRequest> decode_cr(std::span<const std::byte> packet)
+deskland::Result<proto::ConnectionRequest> decode_cr(std::span<const std::byte> packet)
 {
     Reader r(packet);
-    FARLAND_TRY(Reader tpdu, proto::read_tpkt(r));
+    DESKLAND_TRY(Reader tpdu, proto::read_tpkt(r));
     return proto::decode_connection_request(tpdu);
 }
 
@@ -33,7 +33,7 @@ farland::Result<proto::ConnectionRequest> decode_cr(std::span<const std::byte> p
 TEST_CASE("Connection Request without cookie (mstsc)")
 {
     const auto records =
-        farland::test::load_transcript(FARLAND_TEST_DATA_DIR "/transcripts/x224-connection-request.txt");
+        deskland::test::load_transcript(DESKLAND_TEST_DATA_DIR "/transcripts/x224-connection-request.txt");
     const auto request = decode_cr(records.at(0).bytes).value();
     CHECK(request.cookie.empty());
     CHECK(request.routing_token.empty());

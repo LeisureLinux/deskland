@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/ber.hpp>
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/mcs.hpp>
+#include <deskland/base/ber.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/mcs.hpp>
 
 #include "support/bytes.hpp"
 
@@ -11,12 +11,12 @@
 
 #include <array>
 
-namespace mcs = farland::proto::mcs;
-using farland::Errc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
-using farland::test::hex;
+namespace mcs = deskland::proto::mcs;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
+using deskland::test::hex;
 
 namespace {
 
@@ -157,15 +157,15 @@ TEST_CASE("Domain parameters as mstsc encodes them (65535 without a sign octet)"
     const auto bytes = hex("30 19 02 01 22 02 01 02 02 01 00 02 01 01 02 01 00 02 01 01 02 02 ff ff 02 01 02");
     // Decode through a full Connect-Initial built around these parameters.
     Writer w;
-    farland::ber::write_constructed(w, farland::ber::application(101), [&bytes](Writer& body) {
+    deskland::ber::write_constructed(w, deskland::ber::application(101), [&bytes](Writer& body) {
         const std::array selector{std::byte{0x01}};
-        farland::ber::write_octet_string(body, selector);
-        farland::ber::write_octet_string(body, selector);
-        farland::ber::write_boolean(body, true);
+        deskland::ber::write_octet_string(body, selector);
+        deskland::ber::write_octet_string(body, selector);
+        deskland::ber::write_boolean(body, true);
         body.bytes(bytes);
         body.bytes(bytes);
         body.bytes(bytes);
-        farland::ber::write_octet_string(body, {});
+        deskland::ber::write_octet_string(body, {});
     });
     Reader ci(w.view());
     const auto decoded = mcs::decode_connect_initial(ci).value();

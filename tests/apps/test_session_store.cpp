@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// The table farlandd writes so that its sessions outlive it: what a line
+// The table desklandd writes so that its sessions outlive it: what a line
 // looks like, and that nothing an agent could put in a field breaks it.
 
 #include "session_store.hpp"
@@ -17,17 +17,17 @@
 #include <unistd.h>  // getpid
 #include <vector>
 
-using farland::daemon::decode_sessions;
-using farland::daemon::encode_sessions;
-using farland::daemon::load_sessions;
-using farland::daemon::save_sessions;
-using farland::daemon::StoredSession;
+using deskland::daemon::decode_sessions;
+using deskland::daemon::encode_sessions;
+using deskland::daemon::load_sessions;
+using deskland::daemon::save_sessions;
+using deskland::daemon::StoredSession;
 
 namespace {
 
-farland::server::broker::Token token_of(std::uint8_t first)
+deskland::server::broker::Token token_of(std::uint8_t first)
 {
-    farland::server::broker::Token token{};
+    deskland::server::broker::Token token{};
     for (std::size_t i = 0; i < token.size(); ++i) {
         token[i] = static_cast<std::byte>(first + i);
     }
@@ -47,7 +47,7 @@ StoredSession session_of(std::uint32_t id, std::string account)
 /// A directory of this test's own, removed with it.
 struct TempDir {
     std::filesystem::path path = std::filesystem::temp_directory_path() /
-                                 ("farland-sessions-" + std::to_string(::getpid()) + "-" +
+                                 ("deskland-sessions-" + std::to_string(::getpid()) + "-" +
                                   std::to_string(std::filesystem::hash_value(std::filesystem::current_path())));
     TempDir() { std::filesystem::create_directories(path); }
     TempDir(const TempDir&) = delete;
@@ -69,7 +69,7 @@ TEST_CASE("Session table: a session round-trips with every field", "[daemon][ses
     s.attached = true;
     s.gdm = true;
     s.login_session = "1234";
-    s.unit = "farland-agent-7.service";
+    s.unit = "deskland-agent-7.service";
 
     const auto decoded = decode_sessions(encode_sessions({s}));
     REQUIRE(decoded.size() == 1);
@@ -78,7 +78,7 @@ TEST_CASE("Session table: a session round-trips with every field", "[daemon][ses
 
 TEST_CASE("Session table: the empty fields survive", "[daemon][sessions]")
 {
-    // A PAM session has no unit, and an agent farlandd started itself has no
+    // A PAM session has no unit, and an agent desklandd started itself has no
     // login session it knows by name.
     const StoredSession s = session_of(1, "bob");
     CHECK(s.login_session.empty());

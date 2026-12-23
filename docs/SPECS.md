@@ -1,6 +1,6 @@
 # Specification index
 
-farland implements RDP from the published specifications. FreeRDP, IronRDP, ZeroVDI and macRDP are behavioural references only (docs/PLAN.md §4).
+deskland implements RDP from the published specifications. FreeRDP, IronRDP, ZeroVDI and macRDP are behavioural references only (docs/PLAN.md §4).
 
 ## Citing specifications in code
 
@@ -11,7 +11,7 @@ Every parser and encoder cites the section that defines its structure, next to t
 ```
 
 - State-machine transitions cite the processing-rules section (usually 3.x).
-- When farland deviates from the text for interoperability, say which peer needs it and point to the regression test, for example `// mstsc rejects ... without this (error 0x608); see tests/proto/test_gcc.cpp`.
+- When deskland deviates from the text for interoperability, say which peer needs it and point to the regression test, for example `// mstsc rejects ... without this (error 0x608); see tests/proto/test_gcc.cpp`.
 - Test names cite the section they check.
 
 ## Documents
@@ -26,7 +26,7 @@ Markdown copies of MS-RDPBCGR, -RDPEGFX, -RDPRFX, -RDPEDYC, -RDPECLIP and -RDPEV
 | MS-RDPELE | Licensing | M1 |
 | ITU-T X.224 / RFC 1006 (TPKT) | Transport framing | M1 |
 | ITU-T T.125 (MCS), T.124 (GCC) | Domain and conference PDUs | M1 |
-| ITU-T X.690 (BER/DER), X.691 (PER) | ASN.1 encodings in `farland-base` | M0 |
+| ITU-T X.690 (BER/DER), X.691 (PER) | ASN.1 encodings in `deskland-base` | M0 |
 | **MS-CSSP** | CredSSP / NLA | M2 |
 | MS-NLMP | NTLM | M2 |
 | MS-SPNG, RFC 4178 | SPNEGO | M2 |

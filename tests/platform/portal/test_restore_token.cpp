@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/portal/portal_session.hpp>
+#include <deskland/platform/portal/portal_session.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -10,7 +10,7 @@
 #include <fstream>
 #include <random>
 
-namespace portal = farland::platform::portal;
+namespace portal = deskland::platform::portal;
 using std::filesystem::perms;
 
 namespace {
@@ -18,7 +18,7 @@ namespace {
 std::filesystem::path temp_dir()
 {
     std::random_device rd;
-    auto dir = std::filesystem::temp_directory_path() / ("farland-token-" + std::to_string(rd()));
+    auto dir = std::filesystem::temp_directory_path() / ("deskland-token-" + std::to_string(rd()));
     std::filesystem::create_directories(dir);
     return dir;
 }
@@ -28,7 +28,7 @@ std::filesystem::path temp_dir()
 TEST_CASE("Restore tokens are stored with mode 0600")
 {
     const auto dir = temp_dir();
-    const auto path = dir / "farland" / "portal-restore-token";
+    const auto path = dir / "deskland" / "portal-restore-token";
 
     const auto missing = portal::load_restore_token(path);
     REQUIRE(missing.has_value());
@@ -54,7 +54,7 @@ TEST_CASE("Restore tokens are stored with mode 0600")
         std::ofstream(path) << "not a token\n";
     }
     std::filesystem::permissions(path, perms::owner_read | perms::owner_write);
-    CHECK(portal::load_restore_token(path).error().code == farland::Errc::invalid_value);
+    CHECK(portal::load_restore_token(path).error().code == deskland::Errc::invalid_value);
 
     REQUIRE(portal::remove_restore_token(path).has_value());
     REQUIRE(portal::remove_restore_token(path).has_value());  // already gone
@@ -68,11 +68,11 @@ TEST_CASE("The restore token lives in XDG_STATE_HOME")
     const std::string saved = old_state != nullptr ? old_state : "";
 
     ::setenv("XDG_STATE_HOME", "/state", 1);
-    CHECK(portal::default_restore_token_path() == std::filesystem::path("/state/farland/portal-restore-token"));
+    CHECK(portal::default_restore_token_path() == std::filesystem::path("/state/deskland/portal-restore-token"));
     ::setenv("XDG_STATE_HOME", "relative", 1);  // the spec says to ignore relative paths
     if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
         CHECK(portal::default_restore_token_path() ==
-              std::filesystem::path(home) / ".local/state/farland/portal-restore-token");
+              std::filesystem::path(home) / ".local/state/deskland/portal-restore-token");
     }
 
     if (old_state != nullptr) {

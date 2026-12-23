@@ -3,15 +3,15 @@
 
 #include "support/client_pdus.hpp"
 
-#include <farland/proto/client_info.hpp>
-#include <farland/proto/input.hpp>
-#include <farland/proto/mcs.hpp>
-#include <farland/proto/security.hpp>
-#include <farland/proto/x224.hpp>
+#include <deskland/proto/client_info.hpp>
+#include <deskland/proto/input.hpp>
+#include <deskland/proto/mcs.hpp>
+#include <deskland/proto/security.hpp>
+#include <deskland/proto/x224.hpp>
 
 #include <array>
 
-namespace farland::test::client {
+namespace deskland::test::client {
 
 namespace {
 
@@ -267,4 +267,4 @@ Bytes AutoDetectResponder::response(const proto::autodetect::Response& response)
     return domain(mcs::SendDataRequest{user_, message_channel_, payload.view()});
 }
 
-}  // namespace farland::test::client
+}  // namespace deskland::test::client

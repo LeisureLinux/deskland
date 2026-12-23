@@ -4,13 +4,13 @@
 // Where a frame's time went (docs/ROADMAP.md M4). The clock is given to the
 // tracker, so a whole run happens in one test with no waiting.
 
-#include <farland/server/latency.hpp>
+#include <deskland/server/latency.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
 
-using farland::server::LatencyTracker;
+using deskland::server::LatencyTracker;
 using Clock = LatencyTracker::Clock;
 using namespace std::chrono_literals;
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/kwin/kwin_launcher.hpp>
+#include <deskland/platform/kwin/kwin_launcher.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-using namespace farland::platform::kwin;
+using namespace deskland::platform::kwin;
 
 namespace {
 
@@ -19,9 +19,9 @@ PlasmaLaunchOptions options()
     PlasmaLaunchOptions o;
     o.width = 1280;
     o.height = 800;
-    o.runtime_dir = "/run/user/1000/farland/plasma-7";
-    o.data_dir = "/run/user/1000/farland/kwin-data";
-    o.client_executable = "/usr/bin/farland-server";
+    o.runtime_dir = "/run/user/1000/deskland/plasma-7";
+    o.data_dir = "/run/user/1000/deskland/kwin-data";
+    o.client_executable = "/usr/bin/deskland-server";
     return o;
 }
 
@@ -55,10 +55,10 @@ bool removed(const LaunchPlan& plan, const std::string& name)
 TEST_CASE("KWin launch: a private bus and KWin's virtual backend with plasma_session")
 {
     const auto plan = plan_plasma_launch(options(), environment({}));
-    CHECK(plan.bus_address == "unix:path=/run/user/1000/farland/plasma-7/bus");
+    CHECK(plan.bus_address == "unix:path=/run/user/1000/deskland/plasma-7/bus");
     CHECK(plan.dbus_argv == std::vector<std::string>{"dbus-daemon", "--session", "--nofork", "--nopidfile",
                                                      "--nosyslog",
-                                                     "--address=unix:path=/run/user/1000/farland/plasma-7/bus"});
+                                                     "--address=unix:path=/run/user/1000/deskland/plasma-7/bus"});
     CHECK(plan.kwin_argv == std::vector<std::string>{"kwin_wayland_wrapper", "--virtual", "--width", "1280", "--height",
                                                      "800", "--no-lockscreen", "--xwayland",
                                                      "--exit-with-session=plasma_session"});
@@ -88,22 +88,22 @@ TEST_CASE("KWin launch: the desktop file is found through XDG_DATA_DIRS")
     {
         const auto plan = plan_plasma_launch(options(), environment({}));
         CHECK(change(plan, "XDG_DATA_DIRS") ==
-              std::optional<std::string>("/usr/local/share:/usr/share:/run/user/1000/farland/kwin-data"));
+              std::optional<std::string>("/usr/local/share:/usr/share:/run/user/1000/deskland/kwin-data"));
     }
     SECTION("appended once to the session's")
     {
         const auto plan =
             plan_plasma_launch(options(), environment({{"XDG_DATA_DIRS", "/usr/share/plasma:/usr/share"}}));
         CHECK(change(plan, "XDG_DATA_DIRS") ==
-              std::optional<std::string>("/usr/share/plasma:/usr/share:/run/user/1000/farland/kwin-data"));
+              std::optional<std::string>("/usr/share/plasma:/usr/share:/run/user/1000/deskland/kwin-data"));
         const auto again = plan_plasma_launch(
-            options(), environment({{"XDG_DATA_DIRS", "/usr/share:/run/user/1000/farland/kwin-data"}}));
+            options(), environment({{"XDG_DATA_DIRS", "/usr/share:/run/user/1000/deskland/kwin-data"}}));
         CHECK(change(again, "XDG_DATA_DIRS") ==
-              std::optional<std::string>("/usr/share:/run/user/1000/farland/kwin-data"));
+              std::optional<std::string>("/usr/share:/run/user/1000/deskland/kwin-data"));
     }
     const auto plan = plan_plasma_launch(options(), environment({}));
-    CHECK(plan.desktop_file == "/run/user/1000/farland/kwin-data/applications/org.farland.headless-kwin.desktop");
-    CHECK(plan.desktop_file_contents.find("\nExec=/usr/bin/farland-server\n") != std::string::npos);
+    CHECK(plan.desktop_file == "/run/user/1000/deskland/kwin-data/applications/org.deskland.headless-kwin.desktop");
+    CHECK(plan.desktop_file_contents.find("\nExec=/usr/bin/deskland-server\n") != std::string::npos);
     CHECK(plan.desktop_file_contents.find("\nX-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1\n") !=
           std::string::npos);
     CHECK(plan.desktop_file_contents.starts_with("[Desktop Entry]\nType=Application\n"));
@@ -111,8 +111,8 @@ TEST_CASE("KWin launch: the desktop file is found through XDG_DATA_DIRS")
 
 TEST_CASE("KWin launch: Exec quotes paths with spaces")
 {
-    const auto text = screencast_desktop_file("/home/max/my builds/farland-server");
-    CHECK(text.find("\nExec=\"/home/max/my builds/farland-server\"\n") != std::string::npos);
+    const auto text = screencast_desktop_file("/home/max/my builds/deskland-server");
+    CHECK(text.find("\nExec=\"/home/max/my builds/deskland-server\"\n") != std::string::npos);
 }
 
 TEST_CASE("KWin launch: the keymap layout")

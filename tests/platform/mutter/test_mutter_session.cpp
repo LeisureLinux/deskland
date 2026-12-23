@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/mutter/headless_shell.hpp>
-#include <farland/platform/mutter/mutter_session.hpp>
+#include <deskland/platform/mutter/headless_shell.hpp>
+#include <deskland/platform/mutter/mutter_session.hpp>
 
 #include "mutter_fixture.hpp"
 
@@ -16,12 +16,12 @@
 #include <unistd.h>
 #include <vector>
 
-using farland::platform::mutter::MutterResult;
-using farland::platform::mutter::MutterSession;
-using farland::platform::mutter::PortalErrc;
-using farland::test::start_mock_mutter;
+using deskland::platform::mutter::MutterResult;
+using deskland::platform::mutter::MutterSession;
+using deskland::platform::mutter::PortalErrc;
+using deskland::test::start_mock_mutter;
 using namespace std::chrono_literals;
-namespace mutter = farland::platform::mutter;
+namespace mutter = deskland::platform::mutter;
 
 namespace {
 
@@ -102,7 +102,7 @@ TEST_CASE("Mutter session: taking the session's monitors over")
     REQUIRE(succeeded(state));
     // The seat's monitor is the primary one, and ours is next to it.
     REQUIRE(state->monitors.size() == 2);
-    const auto seat = std::ranges::find(state->monitors, false, &farland::platform::mutter::Monitor::is_virtual);
+    const auto seat = std::ranges::find(state->monitors, false, &deskland::platform::mutter::Monitor::is_virtual);
     REQUIRE(seat != state->monitors.end());
     CHECK(seat->connector == "Virtual-1");
     CHECK(seat->active);
@@ -122,7 +122,7 @@ TEST_CASE("Mutter session: taking the session's monitors over")
         CHECK(monitor.primary == monitor.is_virtual);
     }
     // What was attached besides ours comes back the way it was.
-    std::vector<farland::platform::mutter::LogicalMonitor> before;
+    std::vector<deskland::platform::mutter::LogicalMonitor> before;
     for (const auto& entry : state->active_layout()) {
         if (std::ranges::find(ours, entry.connector) == ours.end()) {
             before.push_back(entry);
@@ -276,7 +276,7 @@ TEST_CASE("Headless shell: a private bus, and the compositor on it")
     // The runtime directory must be the user's own; CI containers may lack one.
     std::filesystem::path temporary;
     if (mutter::user_runtime_dir().empty()) {
-        temporary = std::filesystem::temp_directory_path() / ("farland-runtime-" + std::to_string(::getpid()));
+        temporary = std::filesystem::temp_directory_path() / ("deskland-runtime-" + std::to_string(::getpid()));
         std::filesystem::create_directories(temporary);
         std::filesystem::permissions(temporary, std::filesystem::perms::owner_all);
         ::setenv("XDG_RUNTIME_DIR", temporary.c_str(), 1);  // NOLINT(concurrency-mt-unsafe): single-threaded here
@@ -285,7 +285,7 @@ TEST_CASE("Headless shell: a private bus, and the compositor on it")
         // A stand-in for gnome-shell: the mock Mutter on the private bus.
         const auto probe = start_mock_mutter({}, false);  // skips without dbus-daemon
         mutter::HeadlessShellOptions options;
-        options.command = {"python3", farland::test::mock_mutter_script()};
+        options.command = {"python3", deskland::test::mock_mutter_script()};
         auto shell = mutter::HeadlessShell::launch(options);
         REQUIRE(succeeded(shell));
         CHECK((*shell)->bus_address().starts_with("unix:"));

@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds Fedora mutter or kwin packages carrying what farland's backends
+# Builds Fedora mutter or kwin packages carrying what deskland's backends
 # need: a compositor that goes on drawing a virtual output while the session
 # is not active on its seat, so a client can hold the session while the
 # screen at the machine shows a login screen.
@@ -59,13 +59,13 @@ fi
 
 # The fork's commits, against whatever release its branch sits on.
 base=$(sh "$source_dir/packaging/fork-patches.sh" "$fork" "$work/patches" "$version")
-echo "adding the farland patches, taken against $base"
+echo "adding the deskland patches, taken against $base"
 
 for patch in "$work/patches"/*.patch; do
-    cp "$patch" "$work/rpmbuild/SOURCES/farland-$(basename "$patch")"
+    cp "$patch" "$work/rpmbuild/SOURCES/deskland-$(basename "$patch")"
 done
 
-# Fedora's spec numbers its patches; farland's go after the last of them, so
+# Fedora's spec numbers its patches; deskland's go after the last of them, so
 # the distribution's own still apply to the source they were made for.
 python3 - "$spec" "$work/patches" <<'PY'
 import glob, os, re, sys
@@ -94,7 +94,7 @@ if anchor is None:
 
 added = []
 for name in patches:
-    added.append(f'Patch{nxt}:         farland-{name}')
+    added.append(f'Patch{nxt}:         deskland-{name}')
     nxt += 1
 lines[anchor + 1:anchor + 1] = added
 with open(spec_path, 'w', encoding='utf-8', errors='surrogateescape') as f:
@@ -105,7 +105,7 @@ PY
 # A release of its own, above Fedora's, so these are not quietly replaced by
 # the distribution's own build of the same version and `rpm -q` says which
 # compositor a machine runs.
-suffix=${COMPOSITOR_RPM_SUFFIX:-.farland1}
+suffix=${COMPOSITOR_RPM_SUFFIX:-.deskland1}
 sed -i "0,/^Release:/s/^\\(Release:[[:space:]]*\\)\\(.*\\)$/\\1\\2$suffix/" "$spec"
 echo "building $(rpm -q --qf '%{version}-%{release}' --specfile "$spec" | head -n 1)"
 

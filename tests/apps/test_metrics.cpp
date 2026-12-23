@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// What a Prometheus scrape of farlandd says, and the address it is served on.
+// What a Prometheus scrape of desklandd says, and the address it is served on.
 
 #include "metrics.hpp"
 
@@ -13,11 +13,11 @@
 #include <vector>
 
 using Catch::Matchers::ContainsSubstring;
-using farland::daemon::Metrics;
-using farland::daemon::MetricsSnapshot;
-using farland::daemon::render_metrics;
-using farland::daemon::SessionMetrics;
-using farland::daemon::split_listen_address;
+using deskland::daemon::Metrics;
+using deskland::daemon::MetricsSnapshot;
+using deskland::daemon::render_metrics;
+using deskland::daemon::SessionMetrics;
+using deskland::daemon::split_listen_address;
 
 namespace {
 
@@ -31,8 +31,8 @@ SessionMetrics session(std::uint32_t id, std::string account, std::string state)
 }
 
 /// Whether a line stands on its own in the exposition, rather than as the
-/// prefix of a longer one: `farland_sessions 1` is not
-/// `farland_sessions_connected 1`.
+/// prefix of a longer one: `deskland_sessions 1` is not
+/// `deskland_sessions_connected 1`.
 [[nodiscard]] bool has_line(const std::string& text, const std::string& line)
 {
     const auto needle = line + "\n";
@@ -48,12 +48,12 @@ TEST_CASE("Metrics: an idle daemon still says so", "[daemon][metrics]")
 
     // Every metric is declared even with nothing to report, so a dashboard
     // does not have to wait for the first session to learn the names.
-    CHECK_THAT(text, ContainsSubstring("# TYPE farland_sessions gauge"));
-    CHECK_THAT(text, ContainsSubstring("# TYPE farland_connections_total counter"));
-    CHECK(has_line(text, R"(farland_sessions{state="running"} 0)"));
-    CHECK(has_line(text, "farland_sessions_connected 0"));
-    CHECK(has_line(text, "farland_connections_total 0"));
-    CHECK(has_line(text, "farland_sessions_started_total 0"));
+    CHECK_THAT(text, ContainsSubstring("# TYPE deskland_sessions gauge"));
+    CHECK_THAT(text, ContainsSubstring("# TYPE deskland_connections_total counter"));
+    CHECK(has_line(text, R"(deskland_sessions{state="running"} 0)"));
+    CHECK(has_line(text, "deskland_sessions_connected 0"));
+    CHECK(has_line(text, "deskland_connections_total 0"));
+    CHECK(has_line(text, "deskland_sessions_started_total 0"));
 }
 
 TEST_CASE("Metrics: the sessions and what they are doing", "[daemon][metrics]")
@@ -73,21 +73,21 @@ TEST_CASE("Metrics: the sessions and what they are doing", "[daemon][metrics]")
 
     const auto text = render_metrics(snapshot);
 
-    CHECK(has_line(text, R"(farland_sessions{state="running"} 1)"));
-    CHECK(has_line(text, R"(farland_sessions{state="starting"} 1)"));
-    CHECK(has_line(text, R"(farland_sessions{state="ending"} 0)"));
-    CHECK(has_line(text, "farland_sessions_connected 1"));
-    CHECK(has_line(text, R"(farland_session_uptime_seconds{session="7",account="alice"} 3600)"));
-    CHECK(has_line(text, R"(farland_session_idle_seconds{session="7",account="alice"} 12)"));
-    CHECK(has_line(text, R"(farland_session_frames_sent_total{session="7",account="alice"} 4500)"));
-    CHECK(has_line(text, R"(farland_session_bytes_sent_total{session="7",account="alice"} 900000)"));
-    CHECK(has_line(text, R"(farland_session_bytes_received_total{session="7",account="alice"} 3000)"));
+    CHECK(has_line(text, R"(deskland_sessions{state="running"} 1)"));
+    CHECK(has_line(text, R"(deskland_sessions{state="starting"} 1)"));
+    CHECK(has_line(text, R"(deskland_sessions{state="ending"} 0)"));
+    CHECK(has_line(text, "deskland_sessions_connected 1"));
+    CHECK(has_line(text, R"(deskland_session_uptime_seconds{session="7",account="alice"} 3600)"));
+    CHECK(has_line(text, R"(deskland_session_idle_seconds{session="7",account="alice"} 12)"));
+    CHECK(has_line(text, R"(deskland_session_frames_sent_total{session="7",account="alice"} 4500)"));
+    CHECK(has_line(text, R"(deskland_session_bytes_sent_total{session="7",account="alice"} 900000)"));
+    CHECK(has_line(text, R"(deskland_session_bytes_received_total{session="7",account="alice"} 3000)"));
     // Prometheus counts in base units: milliseconds become seconds, and the
     // agent's kbit/s becomes bit/s.
-    CHECK(has_line(text, R"(farland_session_round_trip_seconds{session="7",account="alice"} 0.025)"));
-    CHECK(has_line(text, R"(farland_session_bandwidth_bits_per_second{session="7",account="alice"} 48000000)"));
+    CHECK(has_line(text, R"(deskland_session_round_trip_seconds{session="7",account="alice"} 0.025)"));
+    CHECK(has_line(text, R"(deskland_session_bandwidth_bits_per_second{session="7",account="alice"} 48000000)"));
     // A session with nothing measured is still listed, at zero.
-    CHECK(has_line(text, R"(farland_session_round_trip_seconds{session="8",account="bob"} 0.000)"));
+    CHECK(has_line(text, R"(deskland_session_round_trip_seconds{session="8",account="bob"} 0.000)"));
 }
 
 TEST_CASE("Metrics: an account name cannot break out of its label", "[daemon][metrics]")
@@ -99,7 +99,7 @@ TEST_CASE("Metrics: an account name cannot break out of its label", "[daemon][me
     const auto text = render_metrics(snapshot);
 
     CHECK_THAT(text, ContainsSubstring(R"(account="od\"d\\one")"));
-    CHECK_THAT(text, ContainsSubstring(R"(farland_sessions_ended_total{reason="a \"reason\""} 2)"));
+    CHECK_THAT(text, ContainsSubstring(R"(deskland_sessions_ended_total{reason="a \"reason\""} 2)"));
 }
 
 TEST_CASE("Metrics: the counters the loop keeps", "[daemon][metrics]")
@@ -138,7 +138,7 @@ TEST_CASE("Metrics: a scrape and the loop can run at once", "[daemon][metrics]")
     });
     for (int i = 0; i < 2000; ++i) {
         const auto text = render_metrics(metrics.snapshot());
-        CHECK_THAT(text, ContainsSubstring("farland_connections_total"));
+        CHECK_THAT(text, ContainsSubstring("deskland_connections_total"));
     }
 }
 

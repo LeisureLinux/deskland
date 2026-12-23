@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/drdynvc.hpp>
-#include <farland/channels/dvc_server.hpp>
-#include <farland/channels/svc.hpp>
+#include <deskland/channels/drdynvc.hpp>
+#include <deskland/channels/dvc_server.hpp>
+#include <deskland/channels/svc.hpp>
 
 #include "support/bytes.hpp"
 
@@ -18,17 +18,17 @@
 #include <variant>
 #include <vector>
 
-using farland::Errc;
-using farland::Result;
-using farland::channels::DvcChannelOptions;
-using farland::channels::DvcDecompressor;
-using farland::channels::DvcEvent;
-using farland::channels::DvcServer;
-using farland::channels::DvcServerConfig;
-using farland::test::hex;
-namespace dyn = farland::channels::drdynvc;
-namespace svc = farland::channels::svc;
-namespace ev = farland::channels::dvc_event;
+using deskland::Errc;
+using deskland::Result;
+using deskland::channels::DvcChannelOptions;
+using deskland::channels::DvcDecompressor;
+using deskland::channels::DvcEvent;
+using deskland::channels::DvcServer;
+using deskland::channels::DvcServerConfig;
+using deskland::test::hex;
+namespace dyn = deskland::channels::drdynvc;
+namespace svc = deskland::channels::svc;
+namespace ev = deskland::channels::dvc_event;
 
 namespace {
 
@@ -164,7 +164,7 @@ DvcServerConfig spec_decompressor_config(int& contexts)
             if (std::ranges::equal(block, hex("06 71 71 71"))) {
                 return filled(3);
             }
-            return farland::fail(Errc::invalid_value, "unknown test block");
+            return deskland::fail(Errc::invalid_value, "unknown test block");
         };
     };
     return config;

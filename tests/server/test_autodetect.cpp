@@ -4,12 +4,12 @@
 // The auto-detect schedule and estimates ([MS-RDPBCGR] 3.3.5.14), driven
 // with made-up times.
 
-#include <farland/server/autodetect.hpp>
+#include <deskland/server/autodetect.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
-namespace ad = farland::proto::autodetect;
-using farland::server::AutoDetect;
+namespace ad = deskland::proto::autodetect;
+using deskland::server::AutoDetect;
 using namespace std::chrono_literals;
 
 namespace {

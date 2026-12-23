@@ -10,12 +10,12 @@
 // AVC444 region rectangles that fit a 64x64 picture are also applied to one
 // the way a client combines the views (codec/yuv444.hpp), in both versions.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/h264_nal.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/codec/yuv444.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/h264_nal.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/codec/yuv444.hpp>
 
 #include "fuzz.hpp"
 
@@ -25,8 +25,8 @@
 
 namespace {
 
-using namespace farland;
-using namespace farland::codec;
+using namespace deskland;
+using namespace deskland::codec;
 
 void split(std::span<const std::byte> bitstream)
 {
@@ -34,18 +34,18 @@ void split(std::span<const std::byte> bitstream)
     if (!units.has_value()) {
         return;
     }
-    FARLAND_ASSERT(!units->empty() && units->size() <= h264::max_nal_units);
+    DESKLAND_ASSERT(!units->empty() && units->size() <= h264::max_nal_units);
     for (const auto& unit : *units) {
-        FARLAND_ASSERT(!unit.data.empty() && unit.data.back() != std::byte{0});
-        FARLAND_ASSERT(unit.data.data() >= bitstream.data() &&
+        DESKLAND_ASSERT(!unit.data.empty() && unit.data.back() != std::byte{0});
+        DESKLAND_ASSERT(unit.data.data() >= bitstream.data() &&
                        unit.data.data() + unit.data.size() <= bitstream.data() + bitstream.size());
     }
 }
 
 void check_same(const avc::Avc420Stream& a, const avc::Avc420Stream& b)
 {
-    FARLAND_ASSERT(a.regions == b.regions);
-    FARLAND_ASSERT(std::ranges::equal(a.bitstream, b.bitstream));
+    DESKLAND_ASSERT(a.regions == b.regions);
+    DESKLAND_ASSERT(std::ranges::equal(a.bitstream, b.bitstream));
 }
 
 void check_avc420(std::span<const std::byte> input)
@@ -57,7 +57,7 @@ void check_avc420(std::span<const std::byte> input)
     split(stream->bitstream);
     const auto bytes = avc::encode_avc420(stream->regions, stream->bitstream);
     const auto again = avc::decode_avc420(bytes);
-    FARLAND_ASSERT(again.has_value());
+    DESKLAND_ASSERT(again.has_value());
     check_same(*stream, *again);
 }
 
@@ -99,7 +99,7 @@ void combine_regions(const avc::Avc444Stream& stream)
             }
         }
         const auto y = out.view().y;
-        FARLAND_ASSERT(std::ranges::all_of(y, [](std::byte b) { return b == std::byte{0} || b == std::byte{1}; }));
+        DESKLAND_ASSERT(std::ranges::all_of(y, [](std::byte b) { return b == std::byte{0} || b == std::byte{1}; }));
     }
 }
 
@@ -109,7 +109,7 @@ void check_avc444(std::span<const std::byte> input)
     if (!stream.has_value()) {
         return;
     }
-    FARLAND_ASSERT(stream->second.has_value() == (stream->layout == avc::Avc444Layout::luma_and_chroma));
+    DESKLAND_ASSERT(stream->second.has_value() == (stream->layout == avc::Avc444Layout::luma_and_chroma));
     split(stream->first.bitstream);
     std::optional<avc::Avc420Part> second;
     if (stream->second.has_value()) {
@@ -119,9 +119,9 @@ void check_avc444(std::span<const std::byte> input)
     const auto bytes = avc::encode_avc444(
         stream->layout, {.regions = stream->first.regions, .bitstream = stream->first.bitstream}, second);
     const auto again = avc::decode_avc444(bytes);
-    FARLAND_ASSERT(again.has_value() && again->layout == stream->layout);
+    DESKLAND_ASSERT(again.has_value() && again->layout == stream->layout);
     check_same(stream->first, again->first);
-    FARLAND_ASSERT(again->second.has_value() == stream->second.has_value());
+    DESKLAND_ASSERT(again->second.has_value() == stream->second.has_value());
     if (stream->second.has_value()) {
         check_same(*stream->second, *again->second);
     }

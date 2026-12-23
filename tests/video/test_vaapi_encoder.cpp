@@ -4,17 +4,17 @@
 // The VA-API encoder beyond what every backend is tested for
 // (test_h264_encoder.cpp): profiles, both ways of writing headers, dmabuf
 // input with the GPU colour conversion, and rate control. Skipped without a
-// VA-API device (FARLAND_VAAPI_DEVICE picks one); the decode checks need
-// ffmpeg and ffprobe (FARLAND_FFMPEG, FARLAND_FFPROBE).
+// VA-API device (DESKLAND_VAAPI_DEVICE picks one); the decode checks need
+// ffmpeg and ffprobe (DESKLAND_FFMPEG, DESKLAND_FFPROBE).
 
-#include <farland/base/error.hpp>
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/h264_nal.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/server/test_pattern.hpp>
-#include <farland/video/h264_encoder.hpp>
-#include <farland/video/vaapi_encoder.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/h264_nal.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/server/test_pattern.hpp>
+#include <deskland/video/h264_encoder.hpp>
+#include <deskland/video/vaapi_encoder.hpp>
 
 #include "h264_test_support.hpp"
 #include "vaapi_test_source.hpp"
@@ -31,18 +31,18 @@
 #include <string>
 #include <vector>
 
-namespace video = farland::video;
-namespace codec = farland::codec;
-namespace avc = farland::codec::avc;
-namespace h264 = farland::codec::h264;
-using farland::Errc;
-using namespace farland::test;  // NOLINT(google-build-using-namespace)
+namespace video = deskland::video;
+namespace codec = deskland::codec;
+namespace avc = deskland::codec::avc;
+namespace h264 = deskland::codec::h264;
+using deskland::Errc;
+using namespace deskland::test;  // NOLINT(google-build-using-namespace)
 
 namespace {
 
 std::string device_or_skip()
 {
-    const auto info = video::vaapi::probe(env_or("FARLAND_VAAPI_DEVICE", ""));
+    const auto info = video::vaapi::probe(env_or("DESKLAND_VAAPI_DEVICE", ""));
     if (!info) {
         SKIP("no VA-API device: " + info.error().message());
     }
@@ -102,7 +102,7 @@ private:
 std::optional<double> worst_psnr(std::span<const std::byte> stream, const std::vector<codec::Yuv420Frame>& inputs,
                                  std::uint32_t visible_width, std::uint32_t visible_height)
 {
-    const std::string ffmpeg = env_or("FARLAND_FFMPEG", "ffmpeg");
+    const std::string ffmpeg = env_or("DESKLAND_FFMPEG", "ffmpeg");
     if (!have_tool(ffmpeg)) {
         return std::nullopt;
     }
@@ -134,7 +134,7 @@ std::optional<double> worst_psnr(std::span<const std::byte> stream, const std::v
 
 std::string probe_one(std::span<const std::byte> stream, const std::string& key)
 {
-    const std::string ffprobe = env_or("FARLAND_FFPROBE", "ffprobe");
+    const std::string ffprobe = env_or("DESKLAND_FFPROBE", "ffprobe");
     if (!have_tool(ffprobe)) {
         return {};
     }
@@ -167,14 +167,14 @@ TEST_CASE("VA-API encodes every profile, with packed and driver headers")
             explicit PackedHeaders(bool on)
             {
                 if (!on) {
-                    ::setenv("FARLAND_VAAPI_PACKED_HEADERS", "0", 1);  // NOLINT(concurrency-mt-unsafe)
+                    ::setenv("DESKLAND_VAAPI_PACKED_HEADERS", "0", 1);  // NOLINT(concurrency-mt-unsafe)
                 }
             }
             PackedHeaders(const PackedHeaders&) = delete;
             PackedHeaders& operator=(const PackedHeaders&) = delete;
             PackedHeaders(PackedHeaders&&) = delete;
             PackedHeaders& operator=(PackedHeaders&&) = delete;
-            ~PackedHeaders() { ::unsetenv("FARLAND_VAAPI_PACKED_HEADERS"); }  // NOLINT(concurrency-mt-unsafe)
+            ~PackedHeaders() { ::unsetenv("DESKLAND_VAAPI_PACKED_HEADERS"); }  // NOLINT(concurrency-mt-unsafe)
         } const env(packed);
         // Drivers that take a packed slice header (Mesa 26 radeonsi) write no
         // SPS, PPS or slice NAL header of their own; only report them.
@@ -189,7 +189,7 @@ TEST_CASE("VA-API encodes every profile, with packed and driver headers")
             auto config = config_for(width, height);
             config.profile = profile;
             auto encoder = open_encoder(node, config);
-            farland::server::TestPattern pattern(width, height);
+            deskland::server::TestPattern pattern(width, height);
             std::vector<codec::Yuv420Frame> inputs;
             std::vector<std::byte> stream;
             for (int i = 0; i < 8; ++i) {
@@ -241,7 +241,7 @@ TEST_CASE("VA-API converts dmabufs like the CPU")
     std::cout << "VA-exported dmabuf: fourcc " << std::hex << source->frame().fourcc << ", modifier "
               << source->frame().modifier << std::dec << ", " << source->frame().plane_count << " planes\n";
 
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     Motion motion(width, height);
     for (const bool moving : {false, true}) {
         const auto image = moving ? motion.render(3) : pattern.render(5);
@@ -302,7 +302,7 @@ TEST_CASE("VA-API encodes dmabufs from VA and GBM")
         std::cout << name << ": modifier " << std::hex << source->frame().modifier << std::dec << '\n';
         auto encoder = open_encoder(node, config);
         REQUIRE(encoder->accepts_dmabuf());
-        farland::server::TestPattern pattern(width, height);
+        deskland::server::TestPattern pattern(width, height);
         std::vector<codec::Yuv420Frame> inputs;
         std::vector<std::byte> stream;
         for (int i = 0; i < 10; ++i) {

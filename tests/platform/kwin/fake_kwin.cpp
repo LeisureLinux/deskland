@@ -3,7 +3,7 @@
 
 #include "fake_kwin.hpp"
 
-#include <farland/platform/kwin/wayland_connection.hpp>
+#include <deskland/platform/kwin/wayland_connection.hpp>
 
 #include <algorithm>
 #include <array>
@@ -25,7 +25,7 @@
 #include <wayland-server.h>
 #include <zkde-screencast-unstable-v1-server-protocol.h>
 
-namespace farland::test {
+namespace deskland::test {
 
 using platform::kwin::ignore_event;
 
@@ -195,7 +195,7 @@ struct FakeKWin::State {
             std::tie(x, y) = *configuration.position;
             if (device != nullptr) {
                 const auto& mode = modes.at(current);
-                kde_output_device_v2_send_geometry(device, x, y, mode.width, mode.height, 0, "farland", "fake", 0);
+                kde_output_device_v2_send_geometry(device, x, y, mode.width, mode.height, 0, "deskland", "fake", 0);
             }
         }
         if (configuration.priority) {
@@ -334,7 +334,7 @@ FakeKWin::FakeKWin(Options options) : state_(std::make_unique<State>())
             static const struct wl_output_interface impl{.release = &destroy_resource};
             wl_resource_set_implementation(resource, &impl, &state, [](wl_resource* r) { State::of(r).forget(r); });
             state.outputs.push_back(resource);
-            wl_output_send_geometry(resource, 0, 0, 0, 0, WL_OUTPUT_SUBPIXEL_UNKNOWN, "farland", "fake",
+            wl_output_send_geometry(resource, 0, 0, 0, 0, WL_OUTPUT_SUBPIXEL_UNKNOWN, "deskland", "fake",
                                     WL_OUTPUT_TRANSFORM_NORMAL);
             if (version >= WL_OUTPUT_NAME_SINCE_VERSION) {
                 wl_output_send_scale(resource, 1);
@@ -410,7 +410,7 @@ FakeKWin::FakeKWin(Options options) : state_(std::make_unique<State>())
             kde_output_device_v2_send_capabilities(device, custom_modes_capability);
             kde_output_device_v2_send_enabled(device, state.output_enabled ? 1 : 0);
             kde_output_device_v2_send_geometry(device, state.x, state.y, state.options.width, state.options.height, 0,
-                                               "farland", "fake", 0);
+                                               "deskland", "fake", 0);
             kde_output_device_v2_send_priority(device, state.priority);
             auto modes = std::move(state.modes);
             state.modes.clear();
@@ -710,4 +710,4 @@ std::vector<std::string> FakeKWin::client_selection()
     return types;
 }
 
-}  // namespace farland::test
+}  // namespace deskland::test

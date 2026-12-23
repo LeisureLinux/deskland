@@ -3,11 +3,11 @@
 
 // YUV444 and the AVC444 v1/v2 split. The layouts are checked against
 // transcriptions of FreeRDP's encoder and decoder loops (prim_YUV.c), which
-// index the planes differently from farland's code.
+// index the planes differently from deskland's code.
 
-#include <farland/codec/image.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/codec/yuv444.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/codec/yuv444.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -20,12 +20,12 @@
 #include <span>
 #include <vector>
 
-namespace codec = farland::codec;
+namespace codec = deskland::codec;
 using codec::Avc444Version;
 using codec::ChromaFilter;
 using codec::Yuv420Frame;
 using codec::Yuv444Frame;
-using Rect16 = farland::codec::avc::Rect16;
+using Rect16 = deskland::codec::avc::Rect16;
 
 namespace {
 

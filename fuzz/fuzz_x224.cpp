@@ -4,9 +4,9 @@
 // Framing and X.224: Connection Request/Confirm must never crash, and a
 // Connection Request that decodes must re-encode to one that decodes the same.
 
-#include <farland/base/assert.hpp>
-#include <farland/proto/framing.hpp>
-#include <farland/proto/x224.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/proto/framing.hpp>
+#include <deskland/proto/x224.hpp>
 
 #include "fuzz.hpp"
 
@@ -14,7 +14,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 
 void check_request(const proto::ConnectionRequest& request)
 {
@@ -23,13 +23,13 @@ void check_request(const proto::ConnectionRequest& request)
     proto::encode_connection_request(w, request);
     Reader r(w.view());
     auto tpdu = proto::read_tpkt(r);
-    FARLAND_ASSERT(tpdu.has_value());
+    DESKLAND_ASSERT(tpdu.has_value());
     const auto again = proto::decode_connection_request(*tpdu);
-    FARLAND_ASSERT(again.has_value());
-    FARLAND_ASSERT(again->cookie == request.cookie);
-    FARLAND_ASSERT(again->negotiation.has_value() == request.negotiation.has_value());
+    DESKLAND_ASSERT(again.has_value());
+    DESKLAND_ASSERT(again->cookie == request.cookie);
+    DESKLAND_ASSERT(again->negotiation.has_value() == request.negotiation.has_value());
     if (request.negotiation) {
-        FARLAND_ASSERT(again->negotiation->requested_protocols == request.negotiation->requested_protocols);
+        DESKLAND_ASSERT(again->negotiation->requested_protocols == request.negotiation->requested_protocols);
     }
 }
 

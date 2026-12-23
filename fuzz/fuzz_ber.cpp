@@ -4,8 +4,8 @@
 // Walks arbitrary input as nested BER/DER TLVs. Checks that DER values
 // re-encode to exactly the bytes they were decoded from.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/ber.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/ber.hpp>
 
 #include "fuzz.hpp"
 
@@ -14,7 +14,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 
 constexpr int max_depth = 32;
 
@@ -36,7 +36,7 @@ void check_der_round_trip(const ber::Tlv& tlv, std::span<const std::byte> origin
     } else {
         ber::write_tlv(w, tlv.tag, tlv.value);
     }
-    FARLAND_ASSERT(std::ranges::equal(w.view(), original));
+    DESKLAND_ASSERT(std::ranges::equal(w.view(), original));
 }
 
 void walk(Reader r, ber::Rules rules, int depth)

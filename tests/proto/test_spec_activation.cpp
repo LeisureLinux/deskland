@@ -5,15 +5,15 @@
 // licensing, capability exchange, finalization and input. The encrypted
 // originals were rebuilt as TLS-mode PDUs (tests/data/spec/*-decrypted.txt).
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/client_info.hpp>
-#include <farland/proto/gcc.hpp>
-#include <farland/proto/input.hpp>
-#include <farland/proto/license.hpp>
-#include <farland/proto/mcs.hpp>
-#include <farland/proto/security.hpp>
-#include <farland/proto/share.hpp>
-#include <farland/proto/x224.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/client_info.hpp>
+#include <deskland/proto/gcc.hpp>
+#include <deskland/proto/input.hpp>
+#include <deskland/proto/license.hpp>
+#include <deskland/proto/mcs.hpp>
+#include <deskland/proto/security.hpp>
+#include <deskland/proto/share.hpp>
+#include <deskland/proto/x224.hpp>
 
 #include "support/transcript.hpp"
 
@@ -22,18 +22,18 @@
 #include <string>
 #include <vector>
 
-namespace proto = farland::proto;
-namespace mcs = farland::proto::mcs;
-namespace gcc = farland::proto::gcc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
+namespace proto = deskland::proto;
+namespace mcs = deskland::proto::mcs;
+namespace gcc = deskland::proto::gcc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
 
 namespace {
 
 std::vector<std::byte> spec(const std::string& name)
 {
-    const auto records = farland::test::load_transcript(std::string(FARLAND_TEST_DATA_DIR) + "/spec/" + name);
+    const auto records = deskland::test::load_transcript(std::string(DESKLAND_TEST_DATA_DIR) + "/spec/" + name);
     REQUIRE(records.size() == 1);
     return records[0].bytes;
 }
@@ -214,7 +214,7 @@ TEST_CASE("4.1.12 Server Demand Active PDU")
     CHECK(caps.bitmap.has_value());
     CHECK(caps.order.has_value());
     REQUIRE(caps.pointer.has_value());
-    CHECK(caps.pointer->color_pointer_cache_size == 25);  // farland's server offers the same
+    CHECK(caps.pointer->color_pointer_cache_size == 25);  // deskland's server offers the same
     CHECK(caps.pointer->pointer_cache_size == 25);
     CHECK(caps.input.has_value());
     CHECK(caps.virtual_channel.has_value());

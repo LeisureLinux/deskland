@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// farland-nvenc-bench: CPU time and latency of NVENC encoding, for the M5
+// deskland-nvenc-bench: CPU time and latency of NVENC encoding, for the M5
 // exit criterion (4K30 with less than 10% of one core, docs/ROADMAP.md).
 // Not part of `meson test`.
 //
@@ -12,15 +12,15 @@
 // dmabuf to finished access unit. --cpu adds the path without dmabufs:
 // BGRX->I420 on the CPU, upload, encode; --linear uses LINEAR dmabufs.
 //
-//   farland-nvenc-bench [--device /dev/dri/renderD128] [--width 3840] [--height 2160]
+//   deskland-nvenc-bench [--device /dev/dri/renderD128] [--width 3840] [--height 2160]
 //                       [--fps 30] [--frames 300] [--rate cqp:23|cbr:KBPS|vbr:KBPS]
 //                       [--profile baseline|main|high] [--preset 1..7] [--low-latency]
 //                       [--unpaced] [--cpu] [--linear]
 
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/video/nvenc_encoder.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/video/nvenc_encoder.hpp>
 
 #include "nvenc_test_source.hpp"
 
@@ -36,8 +36,8 @@
 #include <thread>
 #include <vector>
 
-namespace video = farland::video;
-namespace codec = farland::codec;
+namespace video = deskland::video;
+namespace codec = deskland::codec;
 
 namespace {
 
@@ -181,7 +181,7 @@ int main(int argc, char** argv)
     // Eight different frames, rendered and written before timing starts.
     constexpr std::uint32_t distinct = 8;
     std::vector<std::byte> pixels(std::size_t{options.width} * options.height * 4);
-    std::vector<std::unique_ptr<farland::test::GbmDmabuf>> sources;
+    std::vector<std::unique_ptr<deskland::test::GbmDmabuf>> sources;
     std::vector<std::vector<std::byte>> images;
     const bool dmabuf = encoder.accepts_dmabuf();
     for (std::uint32_t i = 0; i < distinct; ++i) {
@@ -189,7 +189,7 @@ int main(int argc, char** argv)
         const codec::ImageView image{
             .data = pixels, .width = options.width, .height = options.height, .stride = std::size_t{options.width} * 4};
         if (dmabuf) {
-            auto source = farland::test::make_gbm_dmabuf(encoder.device().render_node, options.width, options.height,
+            auto source = deskland::test::make_gbm_dmabuf(encoder.device().render_node, options.width, options.height,
                                                          options.linear);
             if (source == nullptr || !source->write(image)) {
                 std::cerr << "cannot create a BGRX dmabuf through GBM\n";

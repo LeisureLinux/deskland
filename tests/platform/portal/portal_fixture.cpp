@@ -3,7 +3,7 @@
 
 #include "portal_fixture.hpp"
 
-#include <farland/platform/portal/sd_bus.hpp>
+#include <deskland/platform/portal/sd_bus.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -21,7 +21,7 @@
 
 extern char** environ;  // NOLINT(readability-redundant-declaration)
 
-namespace farland::test {
+namespace deskland::test {
 
 namespace {
 
@@ -93,7 +93,7 @@ void stop(pid_t& pid)
 
 std::string mock_script()
 {
-    return (std::filesystem::path(FARLAND_TEST_DATA_DIR).parent_path() / "platform" / "portal" / "mock_portal.py")
+    return (std::filesystem::path(DESKLAND_TEST_DATA_DIR).parent_path() / "platform" / "portal" / "mock_portal.py")
         .string();
 }
 
@@ -123,7 +123,7 @@ std::optional<std::vector<std::string>> fetch_calls(const std::string& address)
     }
     platform::portal::detail::BusError error;
     sd_bus_message* raw = nullptr;
-    if (sd_bus_call_method(bus.get(), "org.freedesktop.portal.Desktop", "/org/farland/Mock", "org.farland.Mock",
+    if (sd_bus_call_method(bus.get(), "org.freedesktop.portal.Desktop", "/org/deskland/Mock", "org.deskland.Mock",
                            "Calls", error.get(), &raw, "") < 0) {
         return std::nullopt;
     }
@@ -217,7 +217,7 @@ bool MockPortal::close_sessions() const
         return false;
     }
     platform::portal::detail::BusError error;
-    return sd_bus_call_method(bus.get(), "org.freedesktop.portal.Desktop", "/org/farland/Mock", "org.farland.Mock",
+    return sd_bus_call_method(bus.get(), "org.freedesktop.portal.Desktop", "/org/deskland/Mock", "org.deskland.Mock",
                               "CloseSessions", error.get(), nullptr, "") >= 0;
 }
 
@@ -228,8 +228,8 @@ bool MockPortal::copy(const std::vector<std::string>& mime_types, const std::vec
         return false;
     }
     sd_bus_message* raw = nullptr;
-    if (sd_bus_message_new_method_call(bus.get(), &raw, "org.freedesktop.portal.Desktop", "/org/farland/Mock",
-                                       "org.farland.Mock", "Copy") < 0) {
+    if (sd_bus_message_new_method_call(bus.get(), &raw, "org.freedesktop.portal.Desktop", "/org/deskland/Mock",
+                                       "org.deskland.Mock", "Copy") < 0) {
         return false;
     }
     platform::portal::detail::MessagePtr call(raw);
@@ -255,7 +255,7 @@ std::optional<std::uint32_t> MockPortal::paste(const std::string& mime_type) con
     }
     platform::portal::detail::BusError error;
     sd_bus_message* raw = nullptr;
-    if (sd_bus_call_method(bus.get(), "org.freedesktop.portal.Desktop", "/org/farland/Mock", "org.farland.Mock",
+    if (sd_bus_call_method(bus.get(), "org.freedesktop.portal.Desktop", "/org/deskland/Mock", "org.deskland.Mock",
                            "Paste", error.get(), &raw, "s", mime_type.c_str()) < 0) {
         return std::nullopt;
     }
@@ -275,7 +275,7 @@ std::optional<std::pair<bool, std::string>> MockPortal::written(std::uint32_t se
     }
     platform::portal::detail::BusError error;
     sd_bus_message* raw = nullptr;
-    if (sd_bus_call_method(bus.get(), "org.freedesktop.portal.Desktop", "/org/farland/Mock", "org.farland.Mock",
+    if (sd_bus_call_method(bus.get(), "org.freedesktop.portal.Desktop", "/org/deskland/Mock", "org.deskland.Mock",
                            "Written", error.get(), &raw, "u", serial) < 0) {
         return std::nullopt;
     }
@@ -310,4 +310,4 @@ std::string read_all(int fd)
     }
 }
 
-}  // namespace farland::test
+}  // namespace deskland::test

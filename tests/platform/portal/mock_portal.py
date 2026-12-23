@@ -4,11 +4,11 @@
 
 """A fake xdg-desktop-portal for the portal client tests.
 
-Implements what farland uses of org.freedesktop.portal.RemoteDesktop,
+Implements what deskland uses of org.freedesktop.portal.RemoteDesktop,
 .ScreenCast, .Clipboard, .Request and .Session, and checks the argument types
-strictly. org.farland.Mock also plays the desktop's side of the clipboard:
+strictly. org.deskland.Mock also plays the desktop's side of the clipboard:
 Copy, Paste and Written.
-org.farland.Mock at /org/farland/Mock returns the calls it saw, one line each:
+org.deskland.Mock at /org/deskland/Mock returns the calls it saw, one line each:
 the method name followed by its options or arguments as sorted key=value
 pairs (handle tokens left out).
 
@@ -38,7 +38,7 @@ CLIPBOARD = "org.freedesktop.portal.Clipboard"
 REQUEST = "org.freedesktop.portal.Request"
 SESSION = "org.freedesktop.portal.Session"
 PROPERTIES = "org.freedesktop.DBus.Properties"
-MOCK = "org.farland.Mock"
+MOCK = "org.deskland.Mock"
 
 INVALID_ARGS = "org.freedesktop.DBus.Error.InvalidArgs"
 
@@ -458,7 +458,7 @@ class Portal(dbus.service.Object):
 
 class Mock(dbus.service.Object):
     def __init__(self, bus, portal):
-        super().__init__(bus, "/org/farland/Mock")
+        super().__init__(bus, "/org/deskland/Mock")
         self.portal = portal
 
     @dbus.service.method(MOCK, in_signature="", out_signature="as")

@@ -1,21 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/capabilities.hpp>
-#include <farland/proto/client_info.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/capabilities.hpp>
+#include <deskland/proto/client_info.hpp>
 
 #include "support/bytes.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
-namespace caps = farland::proto::caps;
-namespace proto = farland::proto;
-using farland::Errc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
-using farland::test::hex;
+namespace caps = deskland::proto::caps;
+namespace proto = deskland::proto;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
+using deskland::test::hex;
 
 TEST_CASE("Capability sets round-trip ([MS-RDPBCGR] 2.2.7)")
 {
@@ -120,7 +120,7 @@ TEST_CASE("Client Info round-trips with extended info and an auto-reconnect cook
     info.flags = proto::info_flags::unicode | proto::info_flags::autologon | proto::info_flags::logon_errors;
     info.domain = "CORP";
     info.user_name = "jürgen";
-    info.password = farland::SecretString("s3cr3t");
+    info.password = deskland::SecretString("s3cr3t");
     info.working_dir = "C:\\";
     proto::ExtendedInfo ext;
     ext.client_address = "192.0.2.10";

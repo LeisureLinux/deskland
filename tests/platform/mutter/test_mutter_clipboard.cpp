@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/mutter/mutter_clipboard.hpp>
-#include <farland/platform/mutter/mutter_session.hpp>
+#include <deskland/platform/mutter/mutter_clipboard.hpp>
+#include <deskland/platform/mutter/mutter_session.hpp>
 
 #include "mutter_fixture.hpp"
 
@@ -15,12 +15,12 @@
 #include <string>
 #include <vector>
 
-using farland::platform::ClipboardEvent;
-using farland::platform::mutter::MutterClipboard;
-using farland::platform::mutter::MutterResult;
-using farland::platform::mutter::MutterSession;
-using farland::test::start_mock_mutter;
-namespace pev = farland::platform::clipboard_event;
+using deskland::platform::ClipboardEvent;
+using deskland::platform::mutter::MutterClipboard;
+using deskland::platform::mutter::MutterResult;
+using deskland::platform::mutter::MutterSession;
+using deskland::test::start_mock_mutter;
+namespace pev = deskland::platform::clipboard_event;
 using namespace std::chrono_literals;
 
 namespace {

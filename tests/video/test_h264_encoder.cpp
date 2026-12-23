@@ -4,20 +4,20 @@
 // H.264 encoder backends. Tests that need a backend skip when it is missing
 // (CI has neither OpenH264 nor x264); the decode checks also need ffmpeg and
 // ffprobe. Environment:
-//   FARLAND_OPENH264_LIBRARY  OpenH264 to load instead of the default names
-//   FARLAND_VAAPI_DEVICE      DRM render node for VA-API (and NVENC) instead of the first that works
-//   FARLAND_FFMPEG, FARLAND_FFPROBE  tools to use instead of the ones in PATH
-// The latency benchmark is hidden: farland-unit-tests "[benchmark]".
+//   DESKLAND_OPENH264_LIBRARY  OpenH264 to load instead of the default names
+//   DESKLAND_VAAPI_DEVICE      DRM render node for VA-API (and NVENC) instead of the first that works
+//   DESKLAND_FFMPEG, DESKLAND_FFPROBE  tools to use instead of the ones in PATH
+// The latency benchmark is hidden: deskland-unit-tests "[benchmark]".
 
-#include <farland/base/error.hpp>
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/h264_nal.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/codec/yuv444.hpp>
-#include <farland/server/test_pattern.hpp>
-#include <farland/video/avc444_encoder.hpp>
-#include <farland/video/h264_encoder.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/h264_nal.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/codec/yuv444.hpp>
+#include <deskland/server/test_pattern.hpp>
+#include <deskland/video/avc444_encoder.hpp>
+#include <deskland/video/h264_encoder.hpp>
 
 #include "h264_test_support.hpp"
 
@@ -44,12 +44,12 @@
 #include <unistd.h>
 #include <vector>
 
-namespace video = farland::video;
-namespace codec = farland::codec;
-namespace avc = farland::codec::avc;
-namespace h264 = farland::codec::h264;
-using farland::Errc;
-using namespace farland::test;  // NOLINT(google-build-using-namespace)
+namespace video = deskland::video;
+namespace codec = deskland::codec;
+namespace avc = deskland::codec::avc;
+namespace h264 = deskland::codec::h264;
+using deskland::Errc;
+using namespace deskland::test;  // NOLINT(google-build-using-namespace)
 
 namespace {
 
@@ -59,8 +59,8 @@ constexpr int frame_count = 12;
 
 video::BackendOptions backend_options()
 {
-    return {.openh264_library = env_or("FARLAND_OPENH264_LIBRARY", ""),
-            .render_node = env_or("FARLAND_VAAPI_DEVICE", "")};
+    return {.openh264_library = env_or("DESKLAND_OPENH264_LIBRARY", ""),
+            .render_node = env_or("DESKLAND_VAAPI_DEVICE", "")};
 }
 
 video::EncoderConfig small_config()
@@ -96,7 +96,7 @@ void check_backend(video::Backend backend)
     auto encoder = open_or_skip(backend, config);
     CHECK(encoder->backend() == backend);
 
-    farland::server::TestPattern pattern(surface_width, surface_height);
+    deskland::server::TestPattern pattern(surface_width, surface_height);
     codec::Yuv420Frame yuv(config.width, config.height);
     std::vector<codec::Yuv420Frame> inputs;
     std::vector<std::vector<std::byte>> sources;
@@ -141,8 +141,8 @@ void check_backend(video::Backend backend)
         stream.insert(stream.end(), frame->bitstream.begin(), frame->bitstream.end());
     }
 
-    const std::string ffmpeg = env_or("FARLAND_FFMPEG", "ffmpeg");
-    const std::string ffprobe = env_or("FARLAND_FFPROBE", "ffprobe");
+    const std::string ffmpeg = env_or("DESKLAND_FFMPEG", "ffmpeg");
+    const std::string ffprobe = env_or("DESKLAND_FFPROBE", "ffprobe");
     if (!have_tool(ffmpeg) || !have_tool(ffprobe)) {
         SKIP("ffmpeg or ffprobe not found: encoded, but not decoded");
     }
@@ -249,7 +249,7 @@ void check_backend(video::Backend backend)
 void check_reconfiguration(video::Backend backend)
 {
     auto encoder = open_or_skip(backend, small_config());
-    farland::server::TestPattern pattern(surface_width, surface_height);
+    deskland::server::TestPattern pattern(surface_width, surface_height);
     codec::Yuv420Frame yuv(encoder->config().width, encoder->config().height);
     auto encode = [&](std::uint64_t n) {
         codec::bgrx_to_yuv420(pattern.render(n), yuv);
@@ -318,7 +318,7 @@ void paint_coloured_text(std::vector<std::byte>& bgrx, std::uint32_t width, std:
 /// client model (codec::apply_main_view/apply_aux_view per region, FreeRDP's
 /// reverse filter) then rebuilds the 4:4:4 picture.
 ///
-/// With FARLAND_AVC444_DUMP set to a directory, the bitmap streams and the
+/// With DESKLAND_AVC444_DUMP set to a directory, the bitmap streams and the
 /// source pictures are written there, for decoding with FreeRDP's avc444_decompress
 /// as an independent oracle.
 void check_avc444(video::Backend backend, codec::Avc444Version version)
@@ -333,7 +333,7 @@ void check_avc444(video::Backend backend, codec::Avc444Version version)
     video::Avc444Encoder encoder(open_or_skip(backend, config), static_cast<std::uint16_t>(width),
                                  static_cast<std::uint16_t>(height), version);
 
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     const avc::Rect16 whole{0, 0, static_cast<std::uint16_t>(width), static_cast<std::uint16_t>(height)};
     std::vector<std::vector<std::byte>> sources;
     std::vector<std::vector<std::byte>> messages;
@@ -379,7 +379,7 @@ void check_avc444(video::Backend backend, codec::Avc444Version version)
         sources.push_back(std::move(pixels));
     }
 
-    if (const char* dump = std::getenv("FARLAND_AVC444_DUMP"); dump != nullptr && *dump != '\0') {
+    if (const char* dump = std::getenv("DESKLAND_AVC444_DUMP"); dump != nullptr && *dump != '\0') {
         const std::filesystem::path dir =
             std::filesystem::path(dump) / (std::string(video::to_string(backend)) + (v2 ? "-v2" : "-v1"));
         std::filesystem::create_directories(dir);
@@ -391,7 +391,7 @@ void check_avc444(video::Backend backend, codec::Avc444Version version)
         }
     }
 
-    const std::string ffmpeg = env_or("FARLAND_FFMPEG", "ffmpeg");
+    const std::string ffmpeg = env_or("DESKLAND_FFMPEG", "ffmpeg");
     if (!have_tool(ffmpeg)) {
         SKIP("ffmpeg not found: encoded, but not decoded");
     }
@@ -525,9 +525,9 @@ TEST_CASE("H.264 encoder configurations are validated")
 TEST_CASE("H.264 backends have names")
 {
     REQUIRE_FALSE(video::compiled_backends().empty());
-#if defined(FARLAND_HAVE_NVENC)
+#if defined(DESKLAND_HAVE_NVENC)
     CHECK(video::compiled_backends().front() == video::Backend::nvenc);
-#elif defined(FARLAND_HAVE_VAAPI)
+#elif defined(DESKLAND_HAVE_VAAPI)
     CHECK(video::compiled_backends().front() == video::Backend::vaapi);
 #else
     CHECK(video::compiled_backends().front() == video::Backend::openh264);
@@ -626,7 +626,7 @@ TEST_CASE("H.264 encode latency at 1080p", "[.][benchmark]")
     constexpr std::uint32_t width = 1920;
     constexpr std::uint32_t height = 1080;
     constexpr int frames = 120;
-    const auto threads = static_cast<std::uint32_t>(std::stoul(env_or("FARLAND_BENCH_THREADS", "1")));
+    const auto threads = static_cast<std::uint32_t>(std::stoul(env_or("DESKLAND_BENCH_THREADS", "1")));
 
     // Scrolling high-contrast texture: every macroblock changes every frame.
     std::vector<std::byte> motion(std::size_t{width} * height * 4);
@@ -657,7 +657,7 @@ TEST_CASE("H.264 encode latency at 1080p", "[.][benchmark]")
             continue;
         }
         auto& encoder = **created;
-        farland::server::TestPattern pattern(width, height);
+        deskland::server::TestPattern pattern(width, height);
         codec::Yuv420Frame yuv(config.width, config.height);
 
         for (const bool full_motion : {false, true}) {

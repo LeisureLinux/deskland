@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds Debian/Ubuntu mutter packages carrying the feature farland's GNOME
+# Builds Debian/Ubuntu mutter packages carrying the feature deskland's GNOME
 # backend needs: a virtual monitor that Mutter keeps drawing while the
 # session is not active on its seat, so a client holds the session while the
 # screen at the machine shows a login screen
@@ -58,10 +58,10 @@ version=$(dpkg-parsechangelog -l"$tree/debian/changelog" -SVersion)
 upstream=${version%%-*}
 upstream=${upstream#*:}
 base=$(sh "$source_dir/packaging/fork-patches.sh" "$fork" "$work/patches" "$upstream")
-echo "adding the farland patches, taken against $base"
+echo "adding the deskland patches, taken against $base"
 
 for patch in "$work/patches"/*.patch; do
-    name=farland-$(basename "$patch")
+    name=deskland-$(basename "$patch")
     cp "$patch" "$tree/debian/patches/$name"
     echo "$name" >> "$tree/debian/patches/series"
     echo "added $name"
@@ -72,20 +72,20 @@ done
 # A version of its own, above the distribution's, so that these packages are
 # not quietly replaced by the distribution's own build of the same version,
 # and so that `apt policy` shows which mutter a machine runs.
-suffix=${MUTTER_DEB_SUFFIX:-+farland1}
+suffix=${MUTTER_DEB_SUFFIX:-+deskland1}
 distribution=$(dpkg-parsechangelog -l"$tree/debian/changelog" -SDistribution)
-cat > "$tree/debian/changelog.farland" <<EOF
+cat > "$tree/debian/changelog.deskland" <<EOF
 mutter ($version$suffix) $distribution; urgency=medium
 
-  * Add the farland patches from packaging/mutter: a virtual monitor that
+  * Add the deskland patches from packaging/mutter: a virtual monitor that
     Mutter keeps drawing while the session is not active on its seat
     (RecordVirtual's "keep-rendering-when-inactive", ScreenCast version 5).
 
  -- $(git -C "$fork" log -1 --format='%an <%ae>')  $(date -R)
 
 EOF
-cat "$tree/debian/changelog" >> "$tree/debian/changelog.farland"
-mv "$tree/debian/changelog.farland" "$tree/debian/changelog"
+cat "$tree/debian/changelog" >> "$tree/debian/changelog.deskland"
+mv "$tree/debian/changelog.deskland" "$tree/debian/changelog"
 echo "building $version$suffix"
 
 (cd "$tree" && DEB_BUILD_OPTIONS="nocheck ${DEB_BUILD_OPTIONS:-}" dpkg-buildpackage -b -uc -us)

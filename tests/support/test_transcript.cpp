@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/reader.hpp>
+#include <deskland/base/reader.hpp>
 
 #include "support/transcript.hpp"
 
@@ -10,8 +10,8 @@
 
 #include <stdexcept>
 
-using farland::test::Direction;
-using farland::test::parse_transcript;
+using deskland::test::Direction;
+using deskland::test::parse_transcript;
 
 TEST_CASE("Transcript records, continuation lines and comments")
 {
@@ -39,12 +39,12 @@ TEST_CASE("Malformed transcripts report the line number")
 TEST_CASE("The X.224 Connection Request sample transcript loads")
 {
     const auto records =
-        farland::test::load_transcript(FARLAND_TEST_DATA_DIR "/transcripts/x224-connection-request.txt");
+        deskland::test::load_transcript(DESKLAND_TEST_DATA_DIR "/transcripts/x224-connection-request.txt");
     REQUIRE(records.size() == 1);
     REQUIRE(records[0].direction == Direction::client_to_server);
 
     // TPKT header, [MS-RDPBCGR] 2.2.1.1 / RFC 1006: version 3, then the total length.
-    farland::Reader r(records[0].bytes);
+    deskland::Reader r(records[0].bytes);
     CHECK(r.u8().value() == 3);
     CHECK(r.u8().value() == 0);
     CHECK(r.u16be().value() == records[0].bytes.size());

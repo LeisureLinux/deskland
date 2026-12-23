@@ -2,20 +2,20 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Libraries follow docs/PLAN.md §3.1.
-subdir('farland/base')
-subdir('farland/proto')
-subdir('farland/channels')
-subdir('farland/codec')
-subdir('farland/video')
-subdir('farland/audio')
-subdir('farland/auth')
-subdir('farland/platform')
-subdir('farland/server')
-subdir('farland/platform/portal')
+subdir('deskland/base')
+subdir('deskland/proto')
+subdir('deskland/channels')
+subdir('deskland/codec')
+subdir('deskland/video')
+subdir('deskland/audio')
+subdir('deskland/auth')
+subdir('deskland/platform')
+subdir('deskland/server')
+subdir('deskland/platform/portal')
 # Shared by the compositor backends: the seat and the display manager.
-subdir('farland/platform/logind')
+subdir('deskland/platform/logind')
 # wlroots first: its generated Wayland protocol code is shared with KWin,
 # which speaks some of the same protocols.
-subdir('farland/platform/wlroots')
-subdir('farland/platform/kwin')
-subdir('farland/platform/mutter')
+subdir('deskland/platform/wlroots')
+subdir('deskland/platform/kwin')
+subdir('deskland/platform/mutter')

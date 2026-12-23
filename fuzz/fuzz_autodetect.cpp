@@ -7,15 +7,15 @@
 // in its connect-time detection that gets the rest as message channel PDUs,
 // each prefixed with a length byte.
 
-#include <farland/base/assert.hpp>
-#include <farland/proto/autodetect.hpp>
-#include <farland/proto/client_info.hpp>
-#include <farland/proto/framing.hpp>
-#include <farland/proto/gcc.hpp>
-#include <farland/proto/mcs.hpp>
-#include <farland/proto/security.hpp>
-#include <farland/proto/x224.hpp>
-#include <farland/server/connection.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/proto/autodetect.hpp>
+#include <deskland/proto/client_info.hpp>
+#include <deskland/proto/framing.hpp>
+#include <deskland/proto/gcc.hpp>
+#include <deskland/proto/mcs.hpp>
+#include <deskland/proto/security.hpp>
+#include <deskland/proto/x224.hpp>
+#include <deskland/server/connection.hpp>
 
 #include "fuzz.hpp"
 
@@ -25,7 +25,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 namespace ad = proto::autodetect;
 namespace mcs = proto::mcs;
 namespace gcc = proto::gcc;
@@ -44,7 +44,7 @@ void round_trip(std::span<const std::byte> input, Decode decode, Encode encode)
     }
     Writer w;
     encode(w, *decoded);
-    FARLAND_ASSERT(std::ranges::equal(w.view(), input.first(r.position())));
+    DESKLAND_ASSERT(std::ranges::equal(w.view(), input.first(r.position())));
 }
 
 template <class Pdu>
@@ -61,7 +61,7 @@ void check_framing(std::span<const std::byte> out)
 {
     while (!out.empty()) {
         const auto frame = proto::peek_frame(out);
-        FARLAND_ASSERT(frame.has_value() && frame->has_value() && (*frame)->length <= out.size());
+        DESKLAND_ASSERT(frame.has_value() && frame->has_value() && (*frame)->length <= out.size());
         out = out.subspan((*frame)->length);
     }
 }
@@ -108,7 +108,7 @@ void fuzz_connection(std::span<const std::byte> fuzz)
     proto::encode_client_info(info, proto::ClientInfo{});
     c.receive(domain(mcs::SendDataRequest{user_id, mcs::io_channel_id, info.view()}));
     check_framing(c.take_output());
-    FARLAND_ASSERT(c.state() == server::State::connect_time_autodetect);
+    DESKLAND_ASSERT(c.state() == server::State::connect_time_autodetect);
 
     while (!fuzz.empty() && c.state() != server::State::closed) {
         const std::size_t length = std::min<std::size_t>(std::to_integer<std::size_t>(fuzz[0]), fuzz.size() - 1);
@@ -146,7 +146,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         if (const auto heartbeat = ad::decode_heartbeat(r)) {
             Writer w;
             ad::encode(w, *heartbeat);
-            FARLAND_ASSERT(std::ranges::equal(w.view().subspan(1), fuzz.subspan(1, 3)));
+            DESKLAND_ASSERT(std::ranges::equal(w.view().subspan(1), fuzz.subspan(1, 3)));
         }
         break;
     }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/audin.hpp>
+#include <deskland/channels/audin.hpp>
 
 #include "support/bytes.hpp"
 
@@ -9,13 +9,13 @@
 
 #include <vector>
 
-using farland::Errc;
-using farland::test::hex;
-namespace audin = farland::channels::audin;
-namespace rdpsnd = farland::channels::rdpsnd;
-namespace ev = farland::channels::audin_event;
-using farland::channels::AudinServer;
-using farland::channels::AudinServerConfig;
+using deskland::Errc;
+using deskland::test::hex;
+namespace audin = deskland::channels::audin;
+namespace rdpsnd = deskland::channels::rdpsnd;
+namespace ev = deskland::channels::audin_event;
+using deskland::channels::AudinServer;
+using deskland::channels::AudinServerConfig;
 using Bytes = std::vector<std::byte>;
 
 namespace {

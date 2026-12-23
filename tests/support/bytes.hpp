@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace farland::test {
+namespace deskland::test {
 
 /// Parses hex (whitespace ignored). Throws std::invalid_argument on bad input,
 /// which Catch2 reports as a test failure.
@@ -27,4 +27,4 @@ namespace literals {
 
 }  // namespace literals
 
-}  // namespace farland::test
+}  // namespace deskland::test

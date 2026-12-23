@@ -1,21 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/portal/ei_input.hpp>
+#include <deskland/platform/portal/ei_input.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <string>
 
-using farland::platform::portal::EiInput;
+using deskland::platform::portal::EiInput;
 
 TEST_CASE("EiInput rejects an invalid EIS socket")
 {
     CHECK_FALSE(EiInput::connect_fd(-1).has_value());
-    CHECK_FALSE(EiInput::connect_socket("/nonexistent/farland-test-eis-socket").has_value());
+    CHECK_FALSE(EiInput::connect_socket("/nonexistent/deskland-test-eis-socket").has_value());
 }
 
-#if !defined(FARLAND_TEST_HAVE_LIBEIS)
+#if !defined(DESKLAND_TEST_HAVE_LIBEIS)
 
 TEST_CASE("EiInput against an in-process EIS server")
 {
@@ -363,7 +363,7 @@ TEST_CASE("EiInput binds the seat and emulates on every device")
     Session s;
     CHECK(s.input->state() == EiInput::State::connected);
     CHECK_FALSE(s.input->closed());
-    CHECK(s.server.client_name == "farland");
+    CHECK(s.server.client_name == "deskland");
     CHECK(s.server.client_is_sender);
     CHECK(s.input->can_send(Capability::button));
     CHECK(s.input->can_send(Capability::scroll));
@@ -444,7 +444,7 @@ TEST_CASE("EiInput maps desktop pixels into the absolute device's regions")
 
 TEST_CASE("EiInput sends touches through the touch device, mapped into its regions")
 {
-#if !defined(FARLAND_TEST_HAVE_EI_TOUCH)
+#if !defined(DESKLAND_TEST_HAVE_EI_TOUCH)
     // libei 1.2 (Ubuntu 24.04, which CI builds on) has no ei_touch_cancel,
     // and carries none of the touch stream this expects: the devices come
     // up and accept touches, and the server is sent nothing. ei_input.cpp
@@ -617,7 +617,7 @@ TEST_CASE("EiInput notices when the EIS server disconnects")
 
 TEST_CASE("EiInput connects to an EIS socket path")
 {
-    std::string dir_template = (std::filesystem::temp_directory_path() / "farland-eis-XXXXXX").string();
+    std::string dir_template = (std::filesystem::temp_directory_path() / "deskland-eis-XXXXXX").string();
     REQUIRE(::mkdtemp(dir_template.data()) != nullptr);
     const std::filesystem::path dir(dir_template);
     const std::string path = (dir / "eis-0").string();

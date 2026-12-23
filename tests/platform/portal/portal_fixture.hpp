@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <farland/platform/portal/portal_session.hpp>
+#include <deskland/platform/portal/portal_session.hpp>
 
 #include <chrono>
 #include <cstdint>
@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace farland::test {
+namespace deskland::test {
 
 /// A private D-Bus daemon with mock_portal.py on it.
 class MockPortal {
@@ -66,4 +66,4 @@ private:
 /// Reads what is in the pipe behind `fd`.
 [[nodiscard]] std::string read_all(int fd);
 
-}  // namespace farland::test
+}  // namespace deskland::test

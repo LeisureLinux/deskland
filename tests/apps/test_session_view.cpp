@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// The bit between farlandd's D-Bus thread and its loop: what
-// `farlandctl sessions` sees, and what `farlandctl terminate` asks for.
+// The bit between desklandd's D-Bus thread and its loop: what
+// `desklandctl sessions` sees, and what `desklandctl terminate` asks for.
 
 #include "session_view.hpp"
 
@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-using farland::daemon::SessionView;
+using deskland::daemon::SessionView;
 
 namespace {
 

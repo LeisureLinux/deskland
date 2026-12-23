@@ -1,22 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// Broker protocol: farlandd parses what a (possibly compromised) agent
-// sends, and the agent what farlandd sends. Input: records of one byte whose
+// Broker protocol: desklandd parses what a (possibly compromised) agent
+// sends, and the agent what desklandd sends. Input: records of one byte whose
 // bit 0 says whether a descriptor came along, then a framed message. Every
 // frame must decode or fail cleanly; decoding is canonical, so a decoded
-// message must encode to exactly its frame; and farlandd's AgentLink must
+// message must encode to exactly its frame; and desklandd's AgentLink must
 // accept nothing before a hello with the right token.
 
-#include <farland/base/assert.hpp>
-#include <farland/server/broker.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/server/broker.hpp>
 
 #include "fuzz.hpp"
 
 #include <algorithm>
 #include <span>
 
-namespace broker = farland::server::broker;
+namespace broker = deskland::server::broker;
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size)
 {
@@ -37,22 +37,22 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
 
         const auto message = broker::decode(frame);
         if (message.has_value()) {
-            FARLAND_ASSERT(std::ranges::equal(broker::encode(*message), frame));
+            DESKLAND_ASSERT(std::ranges::equal(broker::encode(*message), frame));
             static_cast<void>(broker::decode_from(broker::Sender::daemon, frame, with_fd));
         }
         const auto accepted = link.receive(frame, with_fd);
         if (!accepted.has_value()) {
-            break;  // farlandd drops a misbehaving agent
+            break;  // desklandd drops a misbehaving agent
         }
-        FARLAND_ASSERT(message.has_value());
+        DESKLAND_ASSERT(message.has_value());
         if (std::holds_alternative<broker::Hello>(*accepted)) {
-            FARLAND_ASSERT(!greeted);
-            FARLAND_ASSERT(std::get<broker::Hello>(*message).token == token);
+            DESKLAND_ASSERT(!greeted);
+            DESKLAND_ASSERT(std::get<broker::Hello>(*message).token == token);
             greeted = true;
         } else {
-            FARLAND_ASSERT(greeted);
-            FARLAND_ASSERT(!std::holds_alternative<broker::NewConnection>(*accepted));
-            FARLAND_ASSERT(!with_fd);
+            DESKLAND_ASSERT(greeted);
+            DESKLAND_ASSERT(!std::holds_alternative<broker::NewConnection>(*accepted));
+            DESKLAND_ASSERT(!with_fd);
         }
     }
     return 0;

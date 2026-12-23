@@ -3,11 +3,11 @@
 
 // The cursor encoder: platform cursor updates in, pointer updates out. The
 // output is checked the way a client sees it, by encoding, decoding and
-// drawing it with farland's own pointer decoder.
+// drawing it with deskland's own pointer decoder.
 
-#include <farland/proto/pointer.hpp>
-#include <farland/server/connection.hpp>
-#include <farland/server/cursor_encoder.hpp>
+#include <deskland/proto/pointer.hpp>
+#include <deskland/server/connection.hpp>
+#include <deskland/server/cursor_encoder.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -15,14 +15,14 @@
 #include <optional>
 #include <vector>
 
-namespace proto = farland::proto;
-namespace ptr = farland::proto::pointer;
-namespace caps = farland::proto::caps;
-using farland::Reader;
-using farland::Writer;
-using farland::platform::CursorImage;
-using farland::platform::CursorUpdate;
-using farland::server::CursorEncoder;
+namespace proto = deskland::proto;
+namespace ptr = deskland::proto::pointer;
+namespace caps = deskland::proto::caps;
+using deskland::Reader;
+using deskland::Writer;
+using deskland::platform::CursorImage;
+using deskland::platform::CursorUpdate;
+using deskland::server::CursorEncoder;
 
 namespace {
 
@@ -350,7 +350,7 @@ TEST_CASE("reset() restores the cursor with an empty client cache")
 
 TEST_CASE("The negotiated encoder configuration")
 {
-    farland::server::Session session;
+    deskland::server::Session session;
     session.pointer = {20, 21, caps::large_pointer_flags::size_96x96 | caps::large_pointer_flags::size_384x384};
     session.fastpath_output = true;
     auto c = CursorEncoder::Config::negotiated(session, 1000000);

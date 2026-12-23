@@ -15,11 +15,11 @@
 #include <va/va_drmcommon.h>
 #include <vector>
 
-#if defined(FARLAND_TEST_HAVE_GBM)
+#if defined(DESKLAND_TEST_HAVE_GBM)
 #include <gbm.h>
 #endif
 
-namespace farland::test {
+namespace deskland::test {
 
 namespace {
 
@@ -135,7 +135,7 @@ private:
     video::DmabufFrame frame_;
 };
 
-#if defined(FARLAND_TEST_HAVE_GBM)
+#if defined(DESKLAND_TEST_HAVE_GBM)
 class GbmSource final : public DmabufSource {
 public:
     GbmSource() = default;
@@ -222,7 +222,7 @@ std::unique_ptr<DmabufSource> make_va_source(const std::string& render_node, std
 std::unique_ptr<DmabufSource> make_gbm_source(const std::string& render_node, std::uint32_t width, std::uint32_t height,
                                               bool linear)
 {
-#if defined(FARLAND_TEST_HAVE_GBM)
+#if defined(DESKLAND_TEST_HAVE_GBM)
     auto source = std::make_unique<GbmSource>();
     if (!source->open(render_node, width, height, linear)) {
         return nullptr;
@@ -237,4 +237,4 @@ std::unique_ptr<DmabufSource> make_gbm_source(const std::string& render_node, st
 #endif
 }
 
-}  // namespace farland::test
+}  // namespace deskland::test

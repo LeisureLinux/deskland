@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/text.hpp>
-#include <farland/channels/clipboard_formats.hpp>
-#include <farland/channels/cliprdr.hpp>
+#include <deskland/base/text.hpp>
+#include <deskland/channels/clipboard_formats.hpp>
+#include <deskland/channels/cliprdr.hpp>
 
 #include "support/bytes.hpp"
 
@@ -12,9 +12,9 @@
 #include <string>
 #include <vector>
 
-using farland::Errc;
-using farland::test::hex;
-using namespace farland::channels::cliprdr;
+using deskland::Errc;
+using deskland::test::hex;
+using namespace deskland::channels::cliprdr;
 
 namespace {
 
@@ -46,7 +46,7 @@ Bytes concat(Bytes a, const Bytes& b)
 
 Bytes utf16_field(std::string_view text, std::size_t size)
 {
-    auto bytes = farland::utf8_to_utf16le(text);
+    auto bytes = deskland::utf8_to_utf16le(text);
     bytes.resize(size);
     return bytes;
 }
@@ -193,7 +193,7 @@ TEST_CASE("Format Data Request and Response ([MS-RDPECLIP] 4.4.1, 4.4.2)")
                               "64 00 00 00");
     const auto data = decode_as<FormatDataResponse>(response);
     CHECK(data.ok);
-    CHECK(farland::channels::clipboard::unicode_text_to_utf8(data.data) == "hello world");
+    CHECK(deskland::channels::clipboard::unicode_text_to_utf8(data.data) == "hello world");
     CHECK(encode(data) == response);
 
     CHECK(encode(FormatDataResponse{false, {}}) == hex("05 00 02 00 00 00 00 00"));
@@ -234,7 +234,7 @@ TEST_CASE("File Contents Request and Response ([MS-RDPECLIP] 4.4.3, 4.4.4)")
 
     const std::string text = "The quick brown fox jumps over the lazy dog.";
     const auto contents = concat(hex("09 00 01 00 30 00 00 00 02 00 00 00"),
-                                 Bytes(farland::test::ascii(text).begin(), farland::test::ascii(text).end()));
+                                 Bytes(deskland::test::ascii(text).begin(), deskland::test::ascii(text).end()));
     CHECK(decode_as<FileContentsResponse>(contents).data.size() == text.size());
     CHECK(encode(decode_as<FileContentsResponse>(contents)) == contents);
 

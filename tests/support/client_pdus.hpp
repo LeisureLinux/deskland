@@ -3,9 +3,9 @@
 
 #pragma once
 
-#include <farland/proto/autodetect.hpp>
-#include <farland/proto/gcc.hpp>
-#include <farland/proto/share.hpp>
+#include <deskland/proto/autodetect.hpp>
+#include <deskland/proto/gcc.hpp>
+#include <deskland/proto/share.hpp>
 
 #include <chrono>
 #include <cstdint>
@@ -14,8 +14,8 @@
 #include <vector>
 
 /// Client-side PDUs for scripting a well-behaved RDP client in tests, built
-/// with farland's own encoders.
-namespace farland::test::client {
+/// with deskland's own encoders.
+namespace deskland::test::client {
 
 using Bytes = std::vector<std::byte>;
 
@@ -76,4 +76,4 @@ private:
     std::uint64_t measured_bytes_ = 0;
 };
 
-}  // namespace farland::test::client
+}  // namespace deskland::test::client

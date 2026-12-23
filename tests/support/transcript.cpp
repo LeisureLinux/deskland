@@ -3,7 +3,7 @@
 
 #include "support/transcript.hpp"
 
-#include <farland/base/hexdump.hpp>
+#include <deskland/base/hexdump.hpp>
 
 #include <format>
 #include <fstream>
@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace farland::test {
+namespace deskland::test {
 
 std::vector<Record> parse_transcript(std::string_view text)
 {
@@ -67,4 +67,4 @@ std::vector<Record> load_transcript(const std::filesystem::path& path)
     return parse_transcript(text);
 }
 
-}  // namespace farland::test
+}  // namespace deskland::test

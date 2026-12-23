@@ -1,24 +1,24 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/auth/spnego.hpp>
-#include <farland/proto/x224.hpp>
-#include <farland/server/privsep.hpp>
+#include <deskland/auth/spnego.hpp>
+#include <deskland/proto/x224.hpp>
+#include <deskland/server/privsep.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
 #include <memory>
 
-namespace privsep = farland::server::privsep;
-namespace proto = farland::proto;
-using farland::Errc;
+namespace privsep = deskland::server::privsep;
+namespace proto = deskland::proto;
+using deskland::Errc;
 
 namespace {
 
 /// Accepts user "alice" (any domain) when the response starts with 0xAA, and
 /// the password "pw".
-class FakeVerifier final : public farland::auth::NtlmVerifier {
+class FakeVerifier final : public deskland::auth::NtlmVerifier {
 public:
     std::optional<std::array<std::byte, 16>> session_base_key(std::string_view user, std::string_view /*domain*/,
                                                               std::span<const std::byte, 8> /*challenge*/,
@@ -43,7 +43,7 @@ public:
 /// A RemoteVerifier talking to a MonitorService directly, as over a socketpair.
 privsep::RemoteVerifier::Call direct(privsep::MonitorService& monitor)
 {
-    return [&monitor](std::span<const std::byte> request) -> farland::Result<std::vector<std::byte>> {
+    return [&monitor](std::span<const std::byte> request) -> deskland::Result<std::vector<std::byte>> {
         auto reply = monitor.handle(request);
         if (!reply) {
             return std::unexpected(reply.error());
@@ -55,32 +55,32 @@ privsep::RemoteVerifier::Call direct(privsep::MonitorService& monitor)
 /// A Kerberos context the monitor would hold: it takes one token, reports
 /// `alice@EXAMPLE.COM`, and seals by flipping every byte -- enough to tell
 /// whether the proxy carried the bytes both ways.
-class FakeKerberos final : public farland::auth::SecurityContext {
+class FakeKerberos final : public deskland::auth::SecurityContext {
 public:
     [[nodiscard]] std::span<const std::byte> mechanism() const noexcept override
     {
-        return farland::auth::spnego::kerberos_oid;
+        return deskland::auth::spnego::kerberos_oid;
     }
 
-    [[nodiscard]] farland::Result<farland::auth::Step> step(std::span<const std::byte> input) override
+    [[nodiscard]] deskland::Result<deskland::auth::Step> step(std::span<const std::byte> input) override
     {
         ++steps;
         if (input.empty() || input[0] != std::byte{0x60}) {
-            return farland::fail(Errc::invalid_value, "not a ticket");
+            return deskland::fail(Errc::invalid_value, "not a ticket");
         }
         identity_ = {"alice", "EXAMPLE.COM"};
         complete_ = true;
-        return farland::auth::Step{.token = {std::byte{0xA0}}, .complete = true};
+        return deskland::auth::Step{.token = {std::byte{0xA0}}, .complete = true};
     }
 
     [[nodiscard]] bool complete() const noexcept override { return complete_; }
 
     [[nodiscard]] std::vector<std::byte> wrap(std::span<const std::byte> plaintext) override { return flip(plaintext); }
 
-    [[nodiscard]] farland::Result<std::vector<std::byte>> unwrap(std::span<const std::byte> wrapped) override
+    [[nodiscard]] deskland::Result<std::vector<std::byte>> unwrap(std::span<const std::byte> wrapped) override
     {
         if (wrapped.empty()) {
-            return farland::fail(Errc::truncated, "nothing to unseal");
+            return deskland::fail(Errc::truncated, "nothing to unseal");
         }
         return flip(wrapped);
     }
@@ -90,16 +90,16 @@ public:
         return {std::byte{static_cast<unsigned char>(message.size())}};
     }
 
-    [[nodiscard]] farland::Result<void> verify_mic(std::span<const std::byte> message,
+    [[nodiscard]] deskland::Result<void> verify_mic(std::span<const std::byte> message,
                                                    std::span<const std::byte> mic) override
     {
         if (mic.size() != 1 || mic[0] != std::byte{static_cast<unsigned char>(message.size())}) {
-            return farland::fail(Errc::invalid_value, "wrong signature");
+            return deskland::fail(Errc::invalid_value, "wrong signature");
         }
         return {};
     }
 
-    [[nodiscard]] const farland::auth::Identity& identity() const noexcept override { return identity_; }
+    [[nodiscard]] const deskland::auth::Identity& identity() const noexcept override { return identity_; }
 
     int steps = 0;
 
@@ -114,19 +114,19 @@ private:
     }
 
     bool complete_ = false;
-    farland::auth::Identity identity_;
+    deskland::auth::Identity identity_;
 };
 
-farland::server::Negotiation nla_negotiation(std::string user, std::string domain)
+deskland::server::Negotiation nla_negotiation(std::string user, std::string domain)
 {
     return {"alice", proto::protocol::hybrid_ex | proto::protocol::ssl, proto::protocol::hybrid_ex,
-            farland::auth::Identity{std::move(user), std::move(domain)}};
+            deskland::auth::Identity{std::move(user), std::move(domain)}};
 }
 
 /// The Call a RemoteKerberos uses, straight into a MonitorService.
 privsep::Call direct_call(privsep::MonitorService& monitor)
 {
-    return [&monitor](std::span<const std::byte> request) -> farland::Result<std::vector<std::byte>> {
+    return [&monitor](std::span<const std::byte> request) -> deskland::Result<std::vector<std::byte>> {
         auto reply = monitor.handle(request);
         if (!reply) {
             return std::unexpected(reply.error());
@@ -143,8 +143,8 @@ TEST_CASE("Privsep: a Kerberos context is driven from the sandbox", "[privsep][k
     FakeKerberos* context = nullptr;
     privsep::MonitorService monitor(real);
     monitor.serve_kerberos(
-        [&context](std::span<const std::byte> oid) -> std::unique_ptr<farland::auth::SecurityContext> {
-            if (!std::ranges::equal(oid, farland::auth::spnego::kerberos_oid)) {
+        [&context](std::span<const std::byte> oid) -> std::unique_ptr<deskland::auth::SecurityContext> {
+            if (!std::ranges::equal(oid, deskland::auth::spnego::kerberos_oid)) {
                 return nullptr;
             }
             auto made = std::make_unique<FakeKerberos>();
@@ -152,7 +152,7 @@ TEST_CASE("Privsep: a Kerberos context is driven from the sandbox", "[privsep][k
             return made;
         });
 
-    privsep::RemoteKerberos remote(direct_call(monitor), farland::auth::spnego::kerberos_oid);
+    privsep::RemoteKerberos remote(direct_call(monitor), deskland::auth::spnego::kerberos_oid);
     CHECK_FALSE(remote.complete());
 
     const std::array ticket{std::byte{0x60}, std::byte{0x01}};
@@ -187,7 +187,7 @@ TEST_CASE("Privsep: Kerberos is refused where the host does not serve it", "[pri
 {
     FakeVerifier real;
     privsep::MonitorService monitor(real);  // no serve_kerberos
-    privsep::RemoteKerberos remote(direct_call(monitor), farland::auth::spnego::kerberos_oid);
+    privsep::RemoteKerberos remote(direct_call(monitor), deskland::auth::spnego::kerberos_oid);
 
     const std::array ticket{std::byte{0x60}, std::byte{0x01}};
     CHECK_FALSE(remote.step(ticket).has_value());
@@ -201,12 +201,12 @@ TEST_CASE("Privsep: a mechanism that is not Kerberos gets no context", "[privsep
 {
     FakeVerifier real;
     privsep::MonitorService monitor(real);
-    monitor.serve_kerberos([](std::span<const std::byte> oid) -> std::unique_ptr<farland::auth::SecurityContext> {
-        return std::ranges::equal(oid, farland::auth::spnego::kerberos_oid) ? std::make_unique<FakeKerberos>()
+    monitor.serve_kerberos([](std::span<const std::byte> oid) -> std::unique_ptr<deskland::auth::SecurityContext> {
+        return std::ranges::equal(oid, deskland::auth::spnego::kerberos_oid) ? std::make_unique<FakeKerberos>()
                                                                             : nullptr;
     });
     // The network process asks with the NTLM OID: the monitor makes nothing.
-    privsep::RemoteKerberos remote(direct_call(monitor), farland::auth::spnego::ntlm_oid);
+    privsep::RemoteKerberos remote(direct_call(monitor), deskland::auth::spnego::ntlm_oid);
     CHECK_FALSE(remote.step(std::array{std::byte{0x60}}).has_value());
 }
 
@@ -214,10 +214,10 @@ TEST_CASE("Privsep: a bad ticket is refused, and costs an attempt", "[privsep][k
 {
     FakeVerifier real;
     privsep::MonitorService monitor(real, 2);
-    monitor.serve_kerberos([](std::span<const std::byte>) -> std::unique_ptr<farland::auth::SecurityContext> {
+    monitor.serve_kerberos([](std::span<const std::byte>) -> std::unique_ptr<deskland::auth::SecurityContext> {
         return std::make_unique<FakeKerberos>();
     });
-    privsep::RemoteKerberos remote(direct_call(monitor), farland::auth::spnego::kerberos_oid);
+    privsep::RemoteKerberos remote(direct_call(monitor), deskland::auth::spnego::kerberos_oid);
 
     // Not a ticket: the context refuses it and the answer says only that.
     CHECK_FALSE(remote.step(std::array{std::byte{0x00}}).has_value());
@@ -311,11 +311,11 @@ TEST_CASE("The monitor accepts only identities it verified")
     {
         privsep::MonitorService monitor(real);
         // TLS-only connections carry no identity.
-        farland::server::Negotiation tls{"", proto::protocol::ssl, proto::protocol::ssl, std::nullopt};
+        deskland::server::Negotiation tls{"", proto::protocol::ssl, proto::protocol::ssl, std::nullopt};
         REQUIRE(monitor.handle(privsep::encode(privsep::Authenticated{tls})).has_value());
         CHECK(monitor.take_authenticated().has_value());
         privsep::MonitorService other(real);
-        tls.identity = farland::auth::Identity{"alice", ""};
+        tls.identity = deskland::auth::Identity{"alice", ""};
         CHECK_FALSE(other.handle(privsep::encode(privsep::Authenticated{tls})).has_value());
     }
 }

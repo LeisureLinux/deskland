@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/server/scroll_detector.hpp>
+#include <deskland/server/scroll_detector.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -11,12 +11,12 @@
 
 namespace {
 
-using farland::codec::ImageView;
-using farland::server::apply_scroll;
-using farland::server::detect_vertical_scroll;
-using farland::server::PixelRect;
-using farland::server::ScrollDetectorConfig;
-using farland::server::ScrollMove;
+using deskland::codec::ImageView;
+using deskland::server::apply_scroll;
+using deskland::server::detect_vertical_scroll;
+using deskland::server::PixelRect;
+using deskland::server::ScrollDetectorConfig;
+using deskland::server::ScrollMove;
 
 constexpr std::uint32_t width = 1024;
 constexpr std::uint32_t height = 512;

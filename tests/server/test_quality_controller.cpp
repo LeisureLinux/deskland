@@ -4,15 +4,15 @@
 // The quality ladder over simulated link traces: bandwidth drops, RTT
 // spikes, a slow client and recovery, sampled every 500 ms.
 
-#include <farland/codec/progressive.hpp>
-#include <farland/server/quality_controller.hpp>
+#include <deskland/codec/progressive.hpp>
+#include <deskland/server/quality_controller.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <vector>
 
-using farland::server::NetworkEstimate;
-using farland::server::QualityController;
+using deskland::server::NetworkEstimate;
+using deskland::server::QualityController;
 using Clock = QualityController::Clock;
 using namespace std::chrono_literals;
 
@@ -216,7 +216,7 @@ TEST_CASE("Tiers honour a configured bitrate floor, ceiling and target", "[serve
     config.fps = 30;
 
     const auto plain = QualityController::make_tier(0, config);
-    CHECK(plain.h264.mode == farland::video::RateControl::Mode::constant_quality);
+    CHECK(plain.h264.mode == deskland::video::RateControl::Mode::constant_quality);
 
     SECTION("a ceiling holds every tier down")
     {
@@ -252,7 +252,7 @@ TEST_CASE("Tiers honour a configured bitrate floor, ceiling and target", "[serve
         for (unsigned level = 0; level < QualityController::tier_count; ++level) {
             const auto tier = QualityController::make_tier(level, config);
             INFO("tier " << level);
-            CHECK(tier.h264.mode == farland::video::RateControl::Mode::bitrate);
+            CHECK(tier.h264.mode == deskland::video::RateControl::Mode::bitrate);
             CHECK(tier.h264.bitrate_kbps == tier.h264.max_bitrate_kbps);
             if (level == 0) {
                 CHECK(tier.h264.bitrate_kbps == 4000);
@@ -279,8 +279,8 @@ TEST_CASE("Quality tiers: frame rate, quantization and an H.264 budget that scal
     const auto high = QualityController::make_tier(0, config);
     CHECK(high.name == "high");
     CHECK(high.fps == 30);
-    CHECK(high.progressive_quant == farland::codec::progressive::quant_default);
-    CHECK(high.h264.mode == farland::video::RateControl::Mode::constant_quality);
+    CHECK(high.progressive_quant == deskland::codec::progressive::quant_default);
+    CHECK(high.h264.mode == deskland::video::RateControl::Mode::constant_quality);
     CHECK(high.h264.quality == 23);
     CHECK(high.h264.max_bitrate_kbps == 6220);  // 0.10 bit per pixel per frame, ZeroVDI's tier 0
     CHECK(high.budget_kbps == 6220);
@@ -303,7 +303,7 @@ TEST_CASE("Quality tiers: frame rate, quantization and an H.264 budget that scal
     for (unsigned level = 1; level < QualityController::tier_count; ++level) {
         const auto finer = QualityController::make_tier(level - 1, config).progressive_quant;
         const auto coarser = QualityController::make_tier(level, config).progressive_quant;
-        for (std::size_t band = 0; band < farland::codec::rfx::band_count; ++band) {
+        for (std::size_t band = 0; band < deskland::codec::rfx::band_count; ++band) {
             CHECK(coarser.bands.at(band) >= finer.bands.at(band));
             CHECK(coarser.bands.at(band) <= 15);
         }

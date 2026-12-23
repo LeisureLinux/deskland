@@ -1,20 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/server/display_layout.hpp>
+#include <deskland/server/display_layout.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <array>
 #include <utility>
 
-namespace disp = farland::channels::disp;
-namespace gcc = farland::proto::gcc;
-using farland::Errc;
-using farland::server::DisplayLayout;
-using farland::server::DisplayLimits;
-using farland::server::letterbox;
-using farland::server::PixelRect;
+namespace disp = deskland::channels::disp;
+namespace gcc = deskland::proto::gcc;
+using deskland::Errc;
+using deskland::server::DisplayLayout;
+using deskland::server::DisplayLimits;
+using deskland::server::letterbox;
+using deskland::server::PixelRect;
 
 namespace {
 
@@ -53,8 +53,8 @@ TEST_CASE("Display layout: [MS-RDPEDISP] 2.2.2.2.1 layouts are normalised to a d
 
     const auto defs = layout->gfx_monitors();
     REQUIRE(defs.size() == 2);
-    CHECK(defs[0] == farland::channels::rdpgfx::MonitorDef{1080, 420, 2999, 1499, 1});
-    CHECK(defs[1] == farland::channels::rdpgfx::MonitorDef{0, 0, 1079, 1919, 0});
+    CHECK(defs[0] == deskland::channels::rdpgfx::MonitorDef{1080, 420, 2999, 1499, 1});
+    CHECK(defs[1] == deskland::channels::rdpgfx::MonitorDef{0, 0, 1079, 1919, 0});
 }
 
 TEST_CASE("Display layout: invalid layouts are refused")

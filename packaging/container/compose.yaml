@@ -6,16 +6,16 @@
 # GPU render node, which Docker Desktop on macOS does not have and Podman's
 # libkrun machine does; docs/CONTAINERS.md has the details. Both, or one:
 #
-#   FARLAND_USER=alice FARLAND_PASSWORD=secret \
+#   DESKLAND_USER=alice DESKLAND_PASSWORD=secret \
 #       docker compose -f packaging/container/compose.yaml up -d [gnome|plasma]
 #   xfreerdp3 /v:localhost:3389 /u:alice /p:secret /cert:tofu /dynamic-resolution /timeout:60000
 #
 # That runs the images CI publishes. --build builds them from this checkout
 # instead, which is how packages beyond the desktop go in: the variable
-# FARLAND_PACKAGES, and a new list takes another --build:
+# DESKLAND_PACKAGES, and a new list takes another --build:
 #
-#   FARLAND_PACKAGES="code dotnet-sdk-10.0 git build-essential" \
-#   FARLAND_USER=alice FARLAND_PASSWORD=secret \
+#   DESKLAND_PACKAGES="code dotnet-sdk-10.0 git build-essential" \
+#   DESKLAND_USER=alice DESKLAND_PASSWORD=secret \
 #       docker compose -f packaging/container/compose.yaml up -d --build
 #
 # Compose also reads the variables from packaging/container/.env.
@@ -23,10 +23,10 @@
 # The account itself is made again at every start, with the uid its home
 # already has and the password from the environment: a password changed
 # inside the desktop lasts until the next start. Packages installed with apt
-# go with the container: name them in FARLAND_PACKAGES, or install
+# go with the container: name them in DESKLAND_PACKAGES, or install
 # applications from Flathub.
 
-name: farland
+name: deskland
 
 x-desktop: &desktop
   # systemd as PID 1.
@@ -42,13 +42,13 @@ x-desktop: &desktop
   # container has: 675 tasks, which VS Code alone runs out of.
   pids_limit: -1
   environment:
-    FARLAND_USER: ${FARLAND_USER:-farland}
-    FARLAND_PASSWORD: ${FARLAND_PASSWORD:?set FARLAND_PASSWORD, the account's RDP and login password}
+    DESKLAND_USER: ${DESKLAND_USER:-deskland}
+    DESKLAND_PASSWORD: ${DESKLAND_PASSWORD:?set DESKLAND_PASSWORD, the account's RDP and login password}
     # Language and formats (de_DE.UTF-8), time zone (Europe/Berlin) and
     # keyboard layout (de, de(nodeadkeys)); empty: the image's defaults.
-    FARLAND_LOCALE: ${FARLAND_LOCALE:-}
-    FARLAND_TIMEZONE: ${FARLAND_TIMEZONE:-}
-    FARLAND_KEYBOARD: ${FARLAND_KEYBOARD:-}
+    DESKLAND_LOCALE: ${DESKLAND_LOCALE:-}
+    DESKLAND_TIMEZONE: ${DESKLAND_TIMEZONE:-}
+    DESKLAND_KEYBOARD: ${DESKLAND_KEYBOARD:-}
   restart: unless-stopped
 
 x-build: &build
@@ -57,10 +57,10 @@ x-build: &build
   args:
     # Packages the image carries beyond the desktop, from Ubuntu's,
     # Mozilla's or Microsoft's repository; empty: none.
-    FARLAND_PACKAGES: ${FARLAND_PACKAGES:-}
+    DESKLAND_PACKAGES: ${DESKLAND_PACKAGES:-}
     # Languages the image carries translations for, as codes ("de fr");
-    # FARLAND_LOCALE then picks one at start.
-    FARLAND_LANGUAGES: ${FARLAND_LANGUAGES:-}
+    # DESKLAND_LOCALE then picks one at start.
+    DESKLAND_LANGUAGES: ${DESKLAND_LANGUAGES:-}
 
 services:
   gnome:
@@ -68,10 +68,10 @@ services:
     build:
       <<: *build
       target: gnome
-    image: ghcr.io/mkenfenheuer/farland-gnome:latest
+    image: ghcr.io/mkenfenheuer/deskland-gnome:latest
     # The name the desktop shows and the certificate was made for, so that
     # it stays the same from one container to the next.
-    hostname: farland
+    hostname: deskland
     ports:
       - "3389:3389"
     volumes:
@@ -80,9 +80,9 @@ services:
       - home:/home
       # The TLS certificate, so clients do not ask again, and the NLA
       # credential store.
-      - state:/var/lib/farland
-      # farland.toml; like the packages, a new image never overwrites it.
-      - config:/etc/farland
+      - state:/var/lib/deskland
+      # deskland.toml; like the packages, a new image never overwrites it.
+      - config:/etc/deskland
       # Flatpak apps installed for every user, and the Flathub catalogue.
       - flatpak:/var/lib/flatpak
       # The users' pictures and languages as the login and Settings show them.
@@ -98,16 +98,16 @@ services:
     build:
       <<: *build
       target: plasma
-    image: ghcr.io/mkenfenheuer/farland-plasma:latest
-    hostname: farland-plasma
+    image: ghcr.io/mkenfenheuer/deskland-plasma:latest
+    hostname: deskland-plasma
     ports:
       - "3390:3389"
     # The same, apart from GNOME's: the two desktops keep different settings
     # in the same places.
     volumes:
       - plasma-home:/home
-      - plasma-state:/var/lib/farland
-      - plasma-config:/etc/farland
+      - plasma-state:/var/lib/deskland
+      - plasma-config:/etc/deskland
       - plasma-flatpak:/var/lib/flatpak
       - plasma-accounts:/var/lib/AccountsService
       - plasma-systemd:/var/lib/systemd

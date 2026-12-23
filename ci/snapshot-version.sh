@@ -8,7 +8,7 @@
 # Prints nothing for a tag, which is a release and keeps meson.build's
 # version as it is.
 #
-#   FARLAND_SNAPSHOT=$(sh ci/snapshot-version.sh) sh packaging/make-deb.sh ...
+#   DESKLAND_SNAPSHOT=$(sh ci/snapshot-version.sh) sh packaging/make-deb.sh ...
 #
 # Needs the whole history (actions/checkout with fetch-depth: 0): a shallow
 # clone counts one commit.

@@ -13,7 +13,7 @@
 #include <chrono>
 #include <thread>
 
-using farland::daemon::SeatTakeoverGate;
+using deskland::daemon::SeatTakeoverGate;
 using namespace std::chrono_literals;
 
 TEST_CASE("a login is held up only for an account whose session a client holds")
@@ -77,16 +77,16 @@ TEST_CASE("a login waits for the answer and is let through when it never comes")
     CHECK(gate.await(*lonely, 20ms));
 }
 
-TEST_CASE("nothing keeps a login waiting for farland")
+TEST_CASE("nothing keeps a login waiting for deskland")
 {
     SeatTakeoverGate gate;
-    // A cookie nobody knows (farlandd restarted under the login).
+    // A cookie nobody knows (desklandd restarted under the login).
     CHECK(gate.await(1234, 1s));
 
     gate.set_held_accounts({"max"});
     const auto cookie = gate.begin("max");
     REQUIRE(cookie.has_value());
-    // farlandd is going away with a login waiting on it.
+    // desklandd is going away with a login waiting on it.
     gate.release_all();
     CHECK(gate.await(*cookie, 1s));
     // And nothing new is held up afterwards.

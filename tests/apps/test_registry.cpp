@@ -6,9 +6,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-using farland::daemon::LocalSessionPolicy;
-using farland::daemon::PolicySection;
-using farland::daemon::SessionRegistry;
+using deskland::daemon::LocalSessionPolicy;
+using deskland::daemon::PolicySection;
+using deskland::daemon::SessionRegistry;
 using Admission = SessionRegistry::Admission;
 using Kind = SessionRegistry::Action::Kind;
 using namespace std::chrono_literals;
@@ -162,23 +162,23 @@ TEST_CASE("Registry: idle_timeout disconnects an idle connection once")
 
 TEST_CASE("Local graphical sessions are those on a seat")
 {
-    farland::daemon::LoginSession session{"2", "seat0", "wayland", "user", "active", false};
-    CHECK(farland::daemon::is_local_graphical(session));
+    deskland::daemon::LoginSession session{"2", "seat0", "wayland", "user", "active", false};
+    CHECK(deskland::daemon::is_local_graphical(session));
     session.state = "online";
-    CHECK(farland::daemon::is_local_graphical(session));
+    CHECK(deskland::daemon::is_local_graphical(session));
     auto headless = session;
-    headless.seat.clear();  // GDM's remote displays and farland's own sessions
-    CHECK_FALSE(farland::daemon::is_local_graphical(headless));
+    headless.seat.clear();  // GDM's remote displays and deskland's own sessions
+    CHECK_FALSE(deskland::daemon::is_local_graphical(headless));
     auto greeter = session;
     greeter.session_class = "greeter";
-    CHECK_FALSE(farland::daemon::is_local_graphical(greeter));
+    CHECK_FALSE(deskland::daemon::is_local_graphical(greeter));
     auto tty = session;
     tty.type = "tty";
-    CHECK_FALSE(farland::daemon::is_local_graphical(tty));
+    CHECK_FALSE(deskland::daemon::is_local_graphical(tty));
     auto closing = session;
     closing.state = "closing";
-    CHECK_FALSE(farland::daemon::is_local_graphical(closing));
+    CHECK_FALSE(deskland::daemon::is_local_graphical(closing));
     auto remote = session;
     remote.remote = true;
-    CHECK_FALSE(farland::daemon::is_local_graphical(remote));
+    CHECK_FALSE(deskland::daemon::is_local_graphical(remote));
 }

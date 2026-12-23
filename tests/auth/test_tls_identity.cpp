@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/auth/openssl.hpp>
-#include <farland/auth/tls_identity.hpp>
-#include <farland/base/ber.hpp>
-#include <farland/base/reader.hpp>
+#include <deskland/auth/openssl.hpp>
+#include <deskland/auth/tls_identity.hpp>
+#include <deskland/base/ber.hpp>
+#include <deskland/base/reader.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 #include <openssl/x509v3.h>
@@ -18,14 +18,14 @@
 #include <random>
 #include <string>
 
-using farland::auth::TlsIdentity;
+using deskland::auth::TlsIdentity;
 namespace fs = std::filesystem;
-namespace ossl = farland::auth::ossl;
-namespace ber = farland::ber;
+namespace ossl = deskland::auth::ossl;
+namespace ber = deskland::ber;
 
 namespace {
 
-constexpr std::string_view hostname = "farland-test.example";
+constexpr std::string_view hostname = "deskland-test.example";
 
 /// RSA key generation takes a moment, so tests that only inspect share one.
 const TlsIdentity& shared_identity()
@@ -45,7 +45,7 @@ public:
     TempDir()
     {
         std::random_device random;
-        path_ = fs::temp_directory_path() / ("farland-test-" + std::to_string(random()) + std::to_string(random()));
+        path_ = fs::temp_directory_path() / ("deskland-test-" + std::to_string(random()) + std::to_string(random()));
         fs::create_directory(path_);
     }
     TempDir(const TempDir&) = delete;
@@ -166,7 +166,7 @@ TEST_CASE("subject_public_key is the certificate's DER RSAPublicKey, not the Sub
     REQUIRE(cert);
 
     // RSAPublicKey ::= SEQUENCE { modulus INTEGER, publicExponent INTEGER } (RFC 8017 A.1.1)
-    farland::Reader r(spk);
+    deskland::Reader r(spk);
     auto key = ber::read_constructed(r, ber::tags::sequence, ber::Rules::der);
     REQUIRE(key.has_value());
     CHECK(r.empty());
@@ -232,7 +232,7 @@ TEST_CASE("load_or_create refuses a key that does not match the certificate")
 
     const auto mixed = TlsIdentity::load_or_create(dir.path() / "a.crt", dir.path() / "b.key", hostname);
     REQUIRE_FALSE(mixed.has_value());
-    CHECK(mixed.error().code == farland::Errc::invalid_value);
+    CHECK(mixed.error().code == deskland::Errc::invalid_value);
 }
 
 TEST_CASE("load_or_create refuses to replace half an identity")

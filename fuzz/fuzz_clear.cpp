@@ -13,10 +13,10 @@
 //    another part of the data, are encoded (mode bit 1: without the glyph
 //    cache) and every stream must decode to exactly the image.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/codec/clear.hpp>
-#include <farland/codec/image.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/codec/clear.hpp>
+#include <deskland/codec/image.hpp>
 
 #include "fuzz.hpp"
 
@@ -26,7 +26,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 namespace clear = codec::clear;
 
 void fuzz_decoder(Reader& r)
@@ -46,7 +46,7 @@ void fuzz_decoder(Reader& r)
             return;
         }
         const auto stream = r.bytes(std::min<std::size_t>(*length, r.remaining()));
-        FARLAND_ASSERT(stream.has_value());
+        DESKLAND_ASSERT(stream.has_value());
         static_cast<void>(decoder.decode(*stream, width, height, out, std::size_t{width} * 4));
     }
 }
@@ -103,9 +103,9 @@ void fuzz_encoder(Reader& r, bool glyphs)
         }
         const codec::ImageView image{.data = pixels, .width = width, .height = height, .stride = stride};
         const auto stream = encoder.encode(image, {.glyph_cache = glyphs});
-        FARLAND_ASSERT(decoder.decode(stream, width, height, out, stride).has_value());
+        DESKLAND_ASSERT(decoder.decode(stream, width, height, out, stride).has_value());
         for (std::size_t i = 0; i < pixels.size(); ++i) {
-            FARLAND_ASSERT(out[i] == (i % 4 == 3 ? std::byte{0xFF} : pixels[i]));
+            DESKLAND_ASSERT(out[i] == (i % 4 == 3 ? std::byte{0xFF} : pixels[i]));
         }
     }
 }

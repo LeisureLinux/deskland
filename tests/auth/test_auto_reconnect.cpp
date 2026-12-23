@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/auth/auto_reconnect.hpp>
+#include <deskland/auth/auto_reconnect.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <string>
 #include <string_view>
 
-namespace arc = farland::auth::arc;
+namespace arc = deskland::auth::arc;
 
 namespace {
 

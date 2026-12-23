@@ -3,8 +3,8 @@
 
 #pragma once
 
-#include <farland/codec/image.hpp>
-#include <farland/video/dmabuf_frame.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/video/dmabuf_frame.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -13,7 +13,7 @@
 /// BGRX dmabufs for the VA-API tests and benchmark, standing in for a
 /// compositor's buffers: allocated on their own device handle, filled from
 /// the CPU, and handed to the encoder as DmabufFrame.
-namespace farland::test {
+namespace deskland::test {
 
 class DmabufSource {
 public:
@@ -36,8 +36,8 @@ public:
                                                            std::uint32_t height);
 
 /// A GBM buffer object, XRGB8888, linear or with the layout the driver picks.
-/// nullptr without GBM (FARLAND_TEST_HAVE_GBM) or if allocation fails.
+/// nullptr without GBM (DESKLAND_TEST_HAVE_GBM) or if allocation fails.
 [[nodiscard]] std::unique_ptr<DmabufSource> make_gbm_source(const std::string& render_node, std::uint32_t width,
                                                             std::uint32_t height, bool linear);
 
-}  // namespace farland::test
+}  // namespace deskland::test

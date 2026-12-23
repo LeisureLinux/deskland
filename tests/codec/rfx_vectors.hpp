@@ -19,7 +19,7 @@
 #include <array>
 #include <cstdint>
 
-namespace farland::test::rfx_vectors {
+namespace deskland::test::rfx_vectors {
 
 // FRAME_BEGIN, REGION, TILESET (with one TS_RFX_TILE) and FRAME_END.
 inline constexpr std::array<std::uint8_t, 2923> rfx_sample_messages{
@@ -1874,4 +1874,4 @@ inline constexpr std::array<std::uint32_t, 4096> ycbcr_image{
     0xff129bf5,
 };
 
-}  // namespace farland::test::rfx_vectors
+}  // namespace deskland::test::rfx_vectors

@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/proto/framing.hpp>
+#include <deskland/proto/framing.hpp>
 
 #include "support/bytes.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
-using farland::Errc;
-using farland::proto::FrameKind;
-using farland::proto::peek_frame;
-using farland::test::hex;
+using deskland::Errc;
+using deskland::proto::FrameKind;
+using deskland::proto::peek_frame;
+using deskland::test::hex;
 
 TEST_CASE("TPKT frames report the TPKT length")
 {

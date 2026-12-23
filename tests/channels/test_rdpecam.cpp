@@ -5,7 +5,7 @@
 // reads and writes (channels/rdpecam/client/camera_device_main.c), round
 // trips, and strict decoding.
 
-#include <farland/channels/rdpecam.hpp>
+#include <deskland/channels/rdpecam.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -16,8 +16,8 @@
 #include <variant>
 #include <vector>
 
-namespace cam = farland::channels::rdpecam;
-using farland::Errc;
+namespace cam = deskland::channels::rdpecam;
+using deskland::Errc;
 using Bytes = std::vector<std::byte>;
 
 namespace {
@@ -34,7 +34,7 @@ Bytes bytes_of(std::initializer_list<int> values)
 
 /// The error of a result that must have failed.
 template <class T>
-Errc error_code(const farland::Result<T>& result)
+Errc error_code(const deskland::Result<T>& result)
 {
     REQUIRE(!result.has_value());
     return result.error().code;

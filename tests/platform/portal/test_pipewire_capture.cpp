@@ -3,14 +3,14 @@
 
 // End-to-end tests of PipeWireCapture against a private PipeWire daemon and a
 // producer stream that plays the compositor. Skipped where no `pipewire`
-// binary is installed (or FARLAND_PIPEWIRE does not point to one).
+// binary is installed (or DESKLAND_PIPEWIRE does not point to one).
 //
 // Dmabufs come from /dev/udmabuf (LINEAR, over a memfd); those tests skip
 // where it cannot be opened, as in the CI containers.
 
-#include <farland/platform/portal/pipewire_capture.hpp>
-#include <farland/platform/portal/pipewire_util.hpp>
-#include <farland/platform/portal/pixel_formats.hpp>
+#include <deskland/platform/portal/pipewire_capture.hpp>
+#include <deskland/platform/portal/pipewire_util.hpp>
+#include <deskland/platform/portal/pixel_formats.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 #include <pipewire/pipewire.h>
@@ -51,8 +51,8 @@ extern char** environ;
 #pragma clang diagnostic ignored "-Wmissing-designated-field-initializers"
 #endif
 
-using namespace farland::platform;
-using namespace farland::platform::portal;
+using namespace deskland::platform;
+using namespace deskland::platform::portal;
 namespace fs = std::filesystem;
 
 namespace {
@@ -128,7 +128,7 @@ private:
 
     static std::string find_binary()
     {
-        if (const char* env = std::getenv("FARLAND_PIPEWIRE"); env != nullptr && *env != '\0') {
+        if (const char* env = std::getenv("DESKLAND_PIPEWIRE"); env != nullptr && *env != '\0') {
             return env;
         }
         const char* path = std::getenv("PATH");
@@ -148,10 +148,10 @@ private:
     {
         const std::string binary = find_binary();
         if (binary.empty()) {
-            why = "no pipewire binary in PATH (set FARLAND_PIPEWIRE)";
+            why = "no pipewire binary in PATH (set DESKLAND_PIPEWIRE)";
             return nullptr;
         }
-        std::string templ = (fs::temp_directory_path() / "farland-pw-XXXXXX").string();
+        std::string templ = (fs::temp_directory_path() / "deskland-pw-XXXXXX").string();
         if (::mkdtemp(templ.data()) == nullptr) {
             why = "mkdtemp failed";
             return nullptr;
@@ -323,7 +323,7 @@ public:
         const auto page = static_cast<std::size_t>(::sysconf(_SC_PAGESIZE));
         auto buffer = std::unique_ptr<Udmabuf>(new Udmabuf);
         buffer->size_ = (size + page - 1) / page * page;
-        buffer->memfd_ = ::memfd_create("farland-test", MFD_ALLOW_SEALING | MFD_CLOEXEC);
+        buffer->memfd_ = ::memfd_create("deskland-test", MFD_ALLOW_SEALING | MFD_CLOEXEC);
         if (buffer->memfd_ < 0 || ::ftruncate(buffer->memfd_, static_cast<off_t>(buffer->size_)) != 0 ||
             ::fcntl(buffer->memfd_, F_ADD_SEALS, F_SEAL_SHRINK) != 0) {
             return nullptr;

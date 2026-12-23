@@ -22,14 +22,14 @@ option('png', type: 'feature', value: 'auto',
   description: 'PNG images on the clipboard, with deflate from zlib. Without it, images are exchanged as BMP only')
 
 option('headless-gnome', type: 'feature', value: 'auto',
-  description: 'Headless GNOME sessions for farlandd through Mutter\'s D-Bus API (needs the portal backend\'s sd-bus, PipeWire and libei)')
+  description: 'Headless GNOME sessions for desklandd through Mutter\'s D-Bus API (needs the portal backend\'s sd-bus, PipeWire and libei)')
 option('headless-plasma', type: 'feature', value: 'auto',
-  description: 'Headless Plasma sessions for farlandd through KWin')
+  description: 'Headless Plasma sessions for desklandd through KWin')
 option('headless-wlroots', type: 'feature', value: 'auto',
-  description: 'Headless sway, labwc and cage sessions for farlandd (wayland-client)')
+  description: 'Headless sway, labwc and cage sessions for desklandd (wayland-client)')
 option('kerberos', type: 'feature', value: 'auto',
   description: 'Kerberos as an NLA mechanism (MIT krb5 GSS-API). The acceptor lives in the monitor process: the keytab never reaches the sandboxed network process')
 option('pam', type: 'feature', value: 'auto',
-  description: 'farlandd starts sessions through PAM and logind (libpam, Linux). Without it farlandd only runs agents as its own user (--no-pam)')
+  description: 'desklandd starts sessions through PAM and logind (libpam, Linux). Without it desklandd only runs agents as its own user (--no-pam)')
 option('kwin', type: 'feature', value: 'auto',
   description: 'KWin platform backend (Linux only, needs the portal backend and wayland-client): headless Plasma sessions through zkde_screencast, EIS and ext-data-control')

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/rdpsnd.hpp>
-#include <farland/channels/rdpsnd_server.hpp>
+#include <deskland/channels/rdpsnd.hpp>
+#include <deskland/channels/rdpsnd_server.hpp>
 
 #include "support/bytes.hpp"
 
@@ -10,12 +10,12 @@
 
 #include <vector>
 
-using farland::Errc;
-using farland::test::hex;
-namespace rdpsnd = farland::channels::rdpsnd;
-namespace ev = farland::channels::rdpsnd_event;
-using farland::channels::RdpsndServer;
-using farland::channels::RdpsndServerConfig;
+using deskland::Errc;
+using deskland::test::hex;
+namespace rdpsnd = deskland::channels::rdpsnd;
+namespace ev = deskland::channels::rdpsnd_event;
+using deskland::channels::RdpsndServer;
+using deskland::channels::RdpsndServerConfig;
 using Bytes = std::vector<std::byte>;
 
 namespace {
@@ -111,7 +111,7 @@ TEST_CASE("Quality Mode, Training Confirm and Wave Confirm PDUs ([MS-RDPEA] 2.2.
     CHECK(std::get<rdpsnd::WaveConfirm>(rdpsnd::decode_client_pdu(hex("05 00 04 00 10 00 07 00")).value()) ==
           rdpsnd::WaveConfirm{0x10, 7});
     CHECK(rdpsnd::encode_client_pdu(rdpsnd::WaveConfirm{0x10, 7}) == hex("05 00 04 00 10 00 07 00"));
-    // UDP PDUs and unknown types are not client PDUs farland accepts.
+    // UDP PDUs and unknown types are not client PDUs deskland accepts.
     CHECK(rdpsnd::decode_client_pdu(hex("0a 00 00 00")).error().code == Errc::unsupported);
     CHECK(rdpsnd::decode_client_pdu(hex("05 00 04")).error().code == Errc::truncated);
 }

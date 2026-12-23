@@ -12,13 +12,13 @@
 //   [u16le length][client PDU]. Requests are answered, the client's formats
 //   requested; every output PDU must decode.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/channels/clipboard_formats.hpp>
-#include <farland/channels/cliprdr.hpp>
-#include <farland/channels/cliprdr_server.hpp>
-#include <farland/codec/dib.hpp>
-#include <farland/codec/png.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/channels/clipboard_formats.hpp>
+#include <deskland/channels/cliprdr.hpp>
+#include <deskland/channels/cliprdr_server.hpp>
+#include <deskland/codec/dib.hpp>
+#include <deskland/codec/png.hpp>
 
 #include "fuzz.hpp"
 
@@ -27,9 +27,9 @@
 #include <variant>
 #include <vector>
 
-using namespace farland;
-namespace cliprdr = farland::channels::cliprdr;
-namespace clipboard = farland::channels::clipboard;
+using namespace deskland;
+namespace cliprdr = deskland::channels::cliprdr;
+namespace clipboard = deskland::channels::clipboard;
 
 namespace {
 
@@ -44,8 +44,8 @@ void pdu_mode(std::span<const std::byte> input, bool long_names)
     }
     const auto bytes = cliprdr::encode(*decoded, long_names);
     const auto again = cliprdr::decode(bytes, long_names);
-    FARLAND_ASSERT(again.has_value());
-    FARLAND_ASSERT(cliprdr::encode(*again, long_names) == bytes);
+    DESKLAND_ASSERT(again.has_value());
+    DESKLAND_ASSERT(cliprdr::encode(*again, long_names) == bytes);
 }
 
 void file_list_mode(std::span<const std::byte> input)
@@ -54,20 +54,20 @@ void file_list_mode(std::span<const std::byte> input)
     if (!files) {
         return;
     }
-    FARLAND_ASSERT(files->size() <= cliprdr::max_file_list_items);
+    DESKLAND_ASSERT(files->size() <= cliprdr::max_file_list_items);
     const auto bytes = cliprdr::encode_file_list(*files);
     const auto again = cliprdr::decode_file_list(bytes);
-    FARLAND_ASSERT(again.has_value());
-    FARLAND_ASSERT(cliprdr::encode_file_list(*again) == bytes);
+    DESKLAND_ASSERT(again.has_value());
+    DESKLAND_ASSERT(cliprdr::encode_file_list(*again) == bytes);
 }
 
 void text_mode(std::span<const std::byte> input)
 {
     static_cast<void>(clipboard::cf_html_to_html(input));
     const auto wrapped = clipboard::html_to_cf_html(input);
-    FARLAND_ASSERT(clipboard::cf_html_to_html(wrapped).has_value());
+    DESKLAND_ASSERT(clipboard::cf_html_to_html(wrapped).has_value());
     const auto text = clipboard::unicode_text_to_utf8(input);
-    FARLAND_ASSERT(clipboard::unicode_text_to_utf8(clipboard::utf8_to_unicode_text(text)) == text);
+    DESKLAND_ASSERT(clipboard::unicode_text_to_utf8(clipboard::utf8_to_unicode_text(text)) == text);
     static_cast<void>(clipboard::ansi_text_to_utf8(input));
     static_cast<void>(clipboard::local_text_to_utf8(input));
 }
@@ -79,20 +79,20 @@ void dib_mode(std::span<const std::byte> input)
         return;
     }
     const auto v5 = codec::decode_dib(codec::encode_dib(*image, codec::DibHeader::v5));
-    FARLAND_ASSERT(v5.has_value() && *v5 == *image);
+    DESKLAND_ASSERT(v5.has_value() && *v5 == *image);
     const auto info = codec::decode_dib(codec::encode_dib(*image, codec::DibHeader::info));
-    FARLAND_ASSERT(info.has_value() && (!image->opaque() || *info == *image));
+    DESKLAND_ASSERT(info.has_value() && (!image->opaque() || *info == *image));
     const auto bmp = codec::dib_to_bmp(input);
-    FARLAND_ASSERT(bmp.has_value());
+    DESKLAND_ASSERT(bmp.has_value());
     const auto packed = codec::bmp_to_dib(*bmp);
-    FARLAND_ASSERT(packed.has_value());
+    DESKLAND_ASSERT(packed.has_value());
     const auto from_bmp = codec::decode_dib(*packed);
-    FARLAND_ASSERT(from_bmp.has_value() && *from_bmp == *image);
+    DESKLAND_ASSERT(from_bmp.has_value() && *from_bmp == *image);
     if (codec::png_supported() && std::uint64_t{image->width} * image->height <= max_fuzz_pixels) {
         const auto png = codec::encode_png(*image);
-        FARLAND_ASSERT(png.has_value());
+        DESKLAND_ASSERT(png.has_value());
         const auto back = codec::decode_png(*png);
-        FARLAND_ASSERT(back.has_value() && *back == *image);
+        DESKLAND_ASSERT(back.has_value() && *back == *image);
     }
 }
 
@@ -103,16 +103,16 @@ void png_mode(std::span<const std::byte> input)
         return;
     }
     const auto png = codec::encode_png(*image);
-    FARLAND_ASSERT(png.has_value());
+    DESKLAND_ASSERT(png.has_value());
     const auto back = codec::decode_png(*png);
-    FARLAND_ASSERT(back.has_value() && *back == *image);
+    DESKLAND_ASSERT(back.has_value() && *back == *image);
 }
 
 void check_output(cliprdr::ClipboardServer& server)
 {
     for (const auto& message : server.take_output()) {
-        FARLAND_ASSERT(message.size() >= cliprdr::header_size);
-        FARLAND_ASSERT(cliprdr::decode(message, server.has(cliprdr::general_flag::use_long_format_names)).has_value());
+        DESKLAND_ASSERT(message.size() >= cliprdr::header_size);
+        DESKLAND_ASSERT(cliprdr::decode(message, server.has(cliprdr::general_flag::use_long_format_names)).has_value());
     }
 }
 
@@ -133,8 +133,8 @@ void server_mode(Reader& r)
         const auto message = r.bytes(std::min<std::size_t>(*length, r.remaining())).value();
         const auto received = server.receive(message, now);
         if (!received) {
-            FARLAND_ASSERT(server.failed());
-            FARLAND_ASSERT(!server.receive(message, now).has_value());
+            DESKLAND_ASSERT(server.failed());
+            DESKLAND_ASSERT(!server.receive(message, now).has_value());
             break;
         }
         while (auto event = server.poll_event()) {

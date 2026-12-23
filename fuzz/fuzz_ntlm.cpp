@@ -7,10 +7,10 @@
 // exchange (the seeds in corpus/ntlm/ are valid ones for that exchange) and
 // as the CHALLENGE_MESSAGE for an initiator.
 
-#include <farland/auth/ntlm.hpp>
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/base/writer.hpp>
+#include <deskland/auth/ntlm.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/base/writer.hpp>
 
 #include "fuzz.hpp"
 
@@ -21,8 +21,8 @@
 
 namespace {
 
-using namespace farland;
-namespace ntlm = farland::auth::ntlm;
+using namespace deskland;
+namespace ntlm = deskland::auth::ntlm;
 
 template <class Decode>
 void round_trip(std::span<const std::byte> input, Decode decode)
@@ -32,7 +32,7 @@ void round_trip(std::span<const std::byte> input, Decode decode)
         return;
     }
     const auto again = decode(ntlm::encode(*decoded));
-    FARLAND_ASSERT(again.has_value() && *again == *decoded);
+    DESKLAND_ASSERT(again.has_value() && *again == *decoded);
 }
 
 void av_pairs_round_trip(std::span<const std::byte> input)
@@ -46,7 +46,7 @@ void av_pairs_round_trip(std::span<const std::byte> input)
     ntlm::encode_av_pairs(w, *pairs);
     Reader back(w.view());
     const auto again = ntlm::decode_av_pairs(back);
-    FARLAND_ASSERT(again.has_value() && *again == *pairs && back.empty());
+    DESKLAND_ASSERT(again.has_value() && *again == *pairs && back.empty());
 }
 
 // The fixed exchange. The seeds were made with exactly these values.
@@ -71,7 +71,7 @@ ntlm::InitiatorConfig initiator_config()
         .password = SecretString("Password"),
         .workstation = "COMPUTER",
         .channel_bindings = filled(0x42),
-        .target_name = "TERMSRV/farland.example",
+        .target_name = "TERMSRV/deskland.example",
         .client_challenge = client_challenge,
         .timestamp = timestamp,
         .random_session_key = filled(0x55),
@@ -88,26 +88,26 @@ void as_authenticate(std::span<const std::byte> input)
     });
     ntlm::Initiator initiator(initiator_config());
     const auto negotiate = initiator.step({});
-    FARLAND_ASSERT(negotiate.has_value());
+    DESKLAND_ASSERT(negotiate.has_value());
 
     ntlm::Acceptor acceptor(ntlm::AcceptorConfig{
         .verifier = verifier,
         .netbios_domain = "WORKGROUP",
-        .netbios_computer = "FARLAND",
+        .netbios_computer = "DESKLAND",
         .dns_domain = "workgroup.example",
-        .dns_computer = "farland.workgroup.example",
+        .dns_computer = "deskland.workgroup.example",
         .channel_bindings = filled(0x42),
         .channel_binding_policy = ntlm::ChannelBindingPolicy::require,
         .server_challenge = server_challenge,
         .timestamp = timestamp,
     });
     const auto challenge = acceptor.step(negotiate->token);
-    FARLAND_ASSERT(challenge.has_value());
+    DESKLAND_ASSERT(challenge.has_value());
     if (!acceptor.step(input).has_value()) {
         return;
     }
     // Established: exercise the session with the input as well.
-    FARLAND_ASSERT(acceptor.complete());
+    DESKLAND_ASSERT(acceptor.complete());
     static_cast<void>(acceptor.unwrap(input));
     static_cast<void>(acceptor.verify_mic(input, input));
     static_cast<void>(acceptor.wrap(input));
@@ -116,7 +116,7 @@ void as_authenticate(std::span<const std::byte> input)
 void as_challenge(std::span<const std::byte> input)
 {
     ntlm::Initiator initiator(initiator_config());
-    FARLAND_ASSERT(initiator.step({}).has_value());
+    DESKLAND_ASSERT(initiator.step({}).has_value());
     if (initiator.step(input).has_value()) {
         static_cast<void>(initiator.unwrap(input));
     }

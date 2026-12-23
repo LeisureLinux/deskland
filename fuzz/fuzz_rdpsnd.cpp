@@ -6,10 +6,10 @@
 // decodes must survive encoding and decoding again. The client messages
 // also drive an RdpsndServer, which sends a sample whenever it is ready.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/channels/rdpsnd.hpp>
-#include <farland/channels/rdpsnd_server.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/channels/rdpsnd.hpp>
+#include <deskland/channels/rdpsnd_server.hpp>
 
 #include "fuzz.hpp"
 
@@ -18,8 +18,8 @@
 #include <span>
 #include <vector>
 
-using namespace farland;
-namespace rdpsnd = farland::channels::rdpsnd;
+using namespace deskland;
+namespace rdpsnd = deskland::channels::rdpsnd;
 
 namespace {
 
@@ -30,7 +30,7 @@ void check_client_round_trip(std::span<const std::byte> message)
         return;
     }
     const auto again = rdpsnd::decode_client_pdu(rdpsnd::encode_client_pdu(*pdu));
-    FARLAND_ASSERT(again.has_value() && *again == *pdu);
+    DESKLAND_ASSERT(again.has_value() && *again == *pdu);
 }
 
 void check_server_round_trip(std::span<const std::byte> message)
@@ -46,13 +46,13 @@ void check_server_round_trip(std::span<const std::byte> message)
         const auto [first, rest] = rdpsnd::encode_wave(rdpsnd::Wave{
             .timestamp = info->timestamp, .format_no = info->format_no, .block_no = info->block_no, .data = sample});
         const auto decoded = rdpsnd::decode_server_pdu(first);
-        FARLAND_ASSERT(decoded.has_value() && std::get<rdpsnd::WaveInfo>(*decoded) == *info);
+        DESKLAND_ASSERT(decoded.has_value() && std::get<rdpsnd::WaveInfo>(*decoded) == *info);
         const auto body = rdpsnd::decode_wave_body(rest, *info);
-        FARLAND_ASSERT(body.has_value() && *body == sample);
+        DESKLAND_ASSERT(body.has_value() && *body == sample);
         return;
     }
     const auto again = rdpsnd::decode_server_pdu(rdpsnd::encode_server_pdu(*pdu));
-    FARLAND_ASSERT(again.has_value() && *again == *pdu);
+    DESKLAND_ASSERT(again.has_value() && *again == *pdu);
 }
 
 }  // namespace
@@ -81,7 +81,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         while (server.poll_event()) {
         }
         for (const auto& out : server.take_output()) {
-            FARLAND_ASSERT(rdpsnd::decode_server_pdu(out).has_value() || out.size() >= 4);
+            DESKLAND_ASSERT(rdpsnd::decode_server_pdu(out).has_value() || out.size() >= 4);
         }
     }
     return 0;

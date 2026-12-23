@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/drdynvc.hpp>
-#include <farland/channels/svc.hpp>
-#include <farland/codec/zgfx.hpp>
-#include <farland/server/dynamic_channels.hpp>
+#include <deskland/channels/drdynvc.hpp>
+#include <deskland/channels/svc.hpp>
+#include <deskland/codec/zgfx.hpp>
+#include <deskland/server/dynamic_channels.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -12,10 +12,10 @@
 #include <utility>
 #include <vector>
 
-namespace dyn = farland::channels::drdynvc;
-namespace svc = farland::channels::svc;
-namespace ev = farland::channels::dvc_event;
-using farland::server::DynamicChannels;
+namespace dyn = deskland::channels::drdynvc;
+namespace svc = deskland::channels::svc;
+namespace ev = deskland::channels::dvc_event;
+using deskland::server::DynamicChannels;
 using Bytes = std::vector<std::byte>;
 
 namespace {
@@ -97,7 +97,7 @@ TEST_CASE("Dynamic channels run over chunked drdynvc messages")
     CHECK(std::get<ev::ChannelData>(channels.poll_event().value()).data == reply);
 
     // Version 3: compressed client data, RDP 8.0 Lite per channel.
-    farland::codec::ZgfxCompressor lite(farland::codec::ZgfxVariant::rdp8_lite);
+    deskland::codec::ZgfxCompressor lite(deskland::codec::ZgfxVariant::rdp8_lite);
     const Bytes text(1000, std::byte{'a'});
     const auto compressed = lite.compress(text);
     CHECK(compressed.size() < text.size());

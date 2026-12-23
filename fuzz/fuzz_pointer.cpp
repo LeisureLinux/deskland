@@ -7,15 +7,15 @@
 // the low four bits. Whatever decodes must re-encode to the same value, and
 // its shape is drawn.
 
-#include <farland/base/assert.hpp>
-#include <farland/proto/pointer.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/proto/pointer.hpp>
 
 #include "fuzz.hpp"
 
 #include <span>
 
-using namespace farland;
-namespace ptr = farland::proto::pointer;
+using namespace deskland;
+namespace ptr = deskland::proto::pointer;
 
 namespace {
 
@@ -31,7 +31,7 @@ void draw(const ptr::Update& update)
     }
     if (shape != nullptr) {
         const auto pixels = ptr::shape_to_bgra(*shape);
-        FARLAND_ASSERT(!pixels || pixels->size() == std::size_t{shape->width} * shape->height * 4U);
+        DESKLAND_ASSERT(!pixels || pixels->size() == std::size_t{shape->width} * shape->height * 4U);
     }
 }
 
@@ -57,13 +57,13 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         ptr::encode_slow_path(w, *decoded);
         Reader again(w.view());
         const auto round_trip = ptr::decode_slow_path(again);
-        FARLAND_ASSERT(round_trip && *round_trip == *decoded);
+        DESKLAND_ASSERT(round_trip && *round_trip == *decoded);
     } else {
-        FARLAND_ASSERT(ptr::encode_fastpath(w, *decoded) == code);
-        FARLAND_ASSERT(w.size() == ptr::fastpath_size(*decoded));
+        DESKLAND_ASSERT(ptr::encode_fastpath(w, *decoded) == code);
+        DESKLAND_ASSERT(w.size() == ptr::fastpath_size(*decoded));
         Reader again(w.view());
         const auto round_trip = ptr::decode_fastpath(code, again);
-        FARLAND_ASSERT(round_trip && *round_trip == *decoded);
+        DESKLAND_ASSERT(round_trip && *round_trip == *decoded);
     }
     draw(*decoded);
     return 0;

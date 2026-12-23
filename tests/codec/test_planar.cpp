@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/error.hpp>
-#include <farland/base/hexdump.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/planar.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/planar.hpp>
 
 #include "support/bytes.hpp"
 
@@ -19,11 +19,11 @@
 #include <string_view>
 #include <vector>
 
-namespace planar = farland::codec::planar;
-using farland::Errc;
-using farland::to_hex;
-using farland::codec::ImageView;
-using farland::test::hex;
+namespace planar = deskland::codec::planar;
+using deskland::Errc;
+using deskland::to_hex;
+using deskland::codec::ImageView;
+using deskland::test::hex;
 using planar::Mode;
 using planar::Orientation;
 

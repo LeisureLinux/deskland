@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds Arch mutter or kwin packages carrying what farland's backends need:
+# Builds Arch mutter or kwin packages carrying what deskland's backends need:
 # a compositor that goes on drawing a virtual output while the session is not
 # active on its seat, so a client can hold the session while the screen at
 # the machine shows a login screen.
@@ -54,11 +54,11 @@ echo "Arch packages $name $version"
 
 # The fork's commits, against whatever release its branch sits on.
 base=$(sh "$source_dir/packaging/fork-patches.sh" "$fork" "$work/patches" "$version")
-echo "adding the farland patches, taken against $base"
+echo "adding the deskland patches, taken against $base"
 
 names=
 for patch in "$work/patches"/*.patch; do
-    file=farland-$(basename "$patch")
+    file=deskland-$(basename "$patch")
     cp "$patch" "$tree/$file"
     names="$names $file"
 done

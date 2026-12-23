@@ -26,13 +26,13 @@ source.
 | Where the panel and new windows go | the client's first monitor | the client's first screen |
 | Giving the session back on disconnect | it goes back whole | it goes back whole |
 | Taking it back at the machine | logging in ends the connection | logging in ends the connection |
-| Asking before a client takes it | yes (farlandd) | yes (farlandd) |
+| Asking before a client takes it | yes (desklandd) | yes (desklandd) |
 | Asking before the seat takes it back | yes (PAM module) | yes (PAM module) |
 | Compositor change needed | a Mutter patch (`packaging/mutter`) | a KWin patch (`packaging/kwin`), for reconnecting only |
 
 The last two rows of the consent pair are backend-agnostic, and the seat
 watching now is too: `SeatWatch`, `switch_seat_to_greeter()` and
-`activate_user_session()` live in `src/farland/platform/logind/`, which both
+`activate_user_session()` live in `src/deskland/platform/logind/`, which both
 backends use. `switch_seat_to_greeter()` tries GDM's
 `CreateTransientDisplay` and then the freedesktop display manager API that
 SDDM and LightDM implement (`Seat.SwitchToGreeter`), so it works whichever
@@ -40,7 +40,7 @@ display manager runs.
 
 ## How it works
 
-`PlasmaHeadlessDesktop` (`apps/farland-server/plasma_headless.cpp`) has two
+`PlasmaHeadlessDesktop` (`apps/deskland-server/plasma_headless.cpp`) has two
 ways of attaching, and takes the second whenever KWin offers it:
 
 - **Mirroring**, as before: it streams the outputs KWin already has
@@ -54,10 +54,10 @@ ways of attaching, and takes the second whenever KWin offers it:
   own screen is never streamed, so a client never sees it and a person
   walking past the machine never sees the client's.
 
-`src/farland/platform/kwin/screencast.cpp` binds the version KWin offers, up
+`src/deskland/platform/kwin/screencast.cpp` binds the version KWin offers, up
 to the 5 the vendored protocol describes (KWin 6.6 offers 6). KWin puts its
-own `Virtual-` in front of the name it is given, so the output farland asks
-for as `farland-0` arrives as `Virtual-farland-0`; that is the name the
+own `Virtual-` in front of the name it is given, so the output deskland asks
+for as `deskland-0` arrives as `Virtual-deskland-0`; that is the name the
 libei region carries as well, so the desktop looks the wl_output up and uses
 whatever KWin ended up calling it.
 
@@ -91,7 +91,7 @@ showing the session, and that is enough.
 This is the question the whole GNOME job turned on, and on Plasma the answer
 is yes, which is why there is no KWin patch for it.
 
-`tests/platform/kwin/plasma_headless_probe.cpp` (`farland-plasma-headless-probe`,
+`tests/platform/kwin/plasma_headless_probe.cpp` (`deskland-plasma-headless-probe`,
 the twin of the GNOME one) holds the desktop as a client would and prints
 the frames each screen gives per second. Something has to be animating, or
 an idle desktop gives 0 fps and proves nothing — a Konsole running
@@ -124,7 +124,7 @@ monitor, with no KMS commit and no DRM master.
 
 A client that lets go leaves the login screen on the seat, so the session is
 off its seat when the next client arrives. There, creating the virtual
-output fails: `KWin cannot cast the virtual output farland-0: Could not
+output fails: `KWin cannot cast the virtual output deskland-0: Could not
 find output`.
 
 `DrmBackend::applyOutputChanges()` tests the outputs on the seat before it
@@ -141,7 +141,7 @@ session that is not the active one, so an agent cannot do it
 (`Failed to issue method call: Access denied`).
 
 `packaging/kwin` is a fork of KWin, branch
-`farland/virtual-outputs-off-seat-6.6.6`, with one commit: while the session
+`deskland/virtual-outputs-off-seat-6.6.6`, with one commit: while the session
 is inactive, apply the configuration to the virtual outputs and leave the
 outputs on the seat exactly as they are. `packaging/make-kwin-deb.sh` builds
 distribution packages from the distribution's own source plus that commit,
@@ -197,31 +197,31 @@ Useful things:
   `X-KDE-Wayland-Interfaces` (KWin grants screen casting by executable):
 
   ```sh
-  cat > ~/.local/share/applications/farland-plasma-probe.desktop <<'EOF'
+  cat > ~/.local/share/applications/deskland-plasma-probe.desktop <<'EOF'
   [Desktop Entry]
   Type=Application
-  Name=farland plasma probe
-  Exec=/home/max/farland-main/build-gcc/tests/platform/kwin/farland-plasma-headless-probe
+  Name=deskland plasma probe
+  Exec=/home/max/deskland-main/build-gcc/tests/platform/kwin/deskland-plasma-headless-probe
   NoDisplay=true
   X-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1
   EOF
   export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1 \
          DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
-  env -u XDG_SESSION_ID farland-plasma-headless-probe --attach --hold 30 --baseline 20 1280x800
+  env -u XDG_SESSION_ID deskland-plasma-headless-probe --attach --hold 30 --baseline 20 1280x800
   ```
 
   `env -u XDG_SESSION_ID` matters: over ssh that names the *ssh* session, and
   the seat watch would watch the wrong one and never see the seat change. An
-  agent farlandd starts inherits the graphical session's id and needs none of
+  agent desklandd starts inherits the graphical session's id and needs none of
   this.
 - **Put the seat back** after a test: `chvt 3` as root, which is what logging
   in at the greeter does as far as the session is concerned.
 - **Drive a client without a person**: `xvfb-run -a xfreerdp3 /v:127.0.0.1
   /u:<user> /p:<password> /cert:ignore /size:1280x800` in the background,
   and `pkill -x xfreerdp3` to end it — killing `xvfb-run` leaves the client
-  running and farland never sees the disconnect.
-- **A login farland accepts**: the credential store
-  (`/var/lib/farland/users`) takes `user:domain:NT hash:local account`, and
+  running and deskland never sees the disconnect.
+- **A login deskland accepts**: the credential store
+  (`/var/lib/deskland/users`) takes `user:domain:NT hash:local account`, and
   an entry whose local account is the one logged in at the seat gets you an
   attached session without knowing anybody's password. The NT hash is MD4 of
   the UTF-16LE password; OpenSSL and Python have both dropped MD4, so
@@ -248,10 +248,10 @@ Useful things:
   without being compiled in, and a virtual call quietly goes to the wrong
   place. Sync with `--no-times`, and when a change "has no effect", check
   that it was linked before debugging the logic.
-- **The package puts `farlandd` in `/usr/sbin` and the agent in
-  `/usr/bin`**, and a locally built `farlandd` looks for the agent under
+- **The package puts `desklandd` in `/usr/sbin` and the agent in
+  `/usr/bin`**, and a locally built `desklandd` looks for the agent under
   `/usr/local/bin`. Copying a fresh build over the wrong one wastes an
-  afternoon: check `readlink -f /proc/$(pgrep -x farlandd)/exe`.
+  afternoon: check `readlink -f /proc/$(pgrep -x desklandd)/exe`.
 - **`common-account` ends with `account sufficient pam_localuser.so`**,
   which finishes the stack for a local user, so a PAM line after
   `@include common-account` never runs. It goes before the include.

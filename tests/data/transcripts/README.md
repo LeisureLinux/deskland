@@ -21,6 +21,6 @@ S> 03 00 00 13 ...      # a record sent by the server
 
 ## Capturing
 
-1. Capture with `SSLKEYLOGFILE` set. FreeRDP honours it; for mstsc, capture on the server side with farland's debug dump (M1) instead.
+1. Capture with `SSLKEYLOGFILE` set. FreeRDP honours it; for mstsc, capture on the server side with deskland's debug dump (M1) instead.
 2. Decrypt in Wireshark and export the TCP payload per direction.
 3. Convert it to this format and remove anything sensitive: passwords in TSCredentials, usernames, host names, certificates.

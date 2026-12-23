@@ -10,7 +10,7 @@
 #include <random>
 #include <string>
 
-using namespace farland::daemon;
+using namespace deskland::daemon;
 using namespace std::chrono_literals;
 
 TEST_CASE("on_local_session takes attach, replace and refuse")
@@ -72,14 +72,14 @@ takeover_on_timeout = "deny"
     CHECK(parse_config("[policy]\ntakeover_timeout = 300\n").value().policy.takeover_timeout == 300s);
 }
 
-TEST_CASE("An empty farland.toml gives the defaults")
+TEST_CASE("An empty deskland.toml gives the defaults")
 {
     const auto config = parse_config("").value();
     CHECK(config.server.bind == "0.0.0.0");
     CHECK(config.server.port == 3389);
     CHECK_FALSE(config.server.certificate.has_value());
     CHECK(config.auth.mode == AuthMode::store);
-    CHECK(config.auth.credential_store == "/var/lib/farland/users");
+    CHECK(config.auth.credential_store == "/var/lib/deskland/users");
     CHECK(config.session.desktop == DesktopKind::gnome);
     CHECK(config.session.command.empty());
     // A session the greeter can come back to is what a default install
@@ -98,7 +98,7 @@ TEST_CASE("An empty farland.toml gives the defaults")
     CHECK(config.policy.takeover_timeout == 30s);
     CHECK(config.policy.takeover_on_timeout == TakeoverDefault::allow);
     // The graphics, network, audio and clipboard defaults are
-    // farland-server's, so the daemon and the command line agree.
+    // deskland-server's, so the daemon and the command line agree.
     CHECK(config.graphics.gfx_codec == GfxCodec::progressive);
     CHECK(config.graphics.bitmap_codec == BitmapCodec::planar);
     CHECK(config.graphics.h264_encoder == H264Encoder::automatic);
@@ -118,9 +118,9 @@ TEST_CASE("An empty farland.toml gives the defaults")
     CHECK_FALSE(config.metrics.listen.has_value());
 }
 
-TEST_CASE("The shipped data/farland.toml parses and is the defaults")
+TEST_CASE("The shipped data/deskland.toml parses and is the defaults")
 {
-    const auto path = std::filesystem::path(FARLAND_SOURCE_DATA_DIR) / "farland.toml";
+    const auto path = std::filesystem::path(DESKLAND_SOURCE_DATA_DIR) / "deskland.toml";
     const auto config = load_config(path);
     REQUIRE(config.has_value());
     // Every key the file sets is commented out or set to its default, so a
@@ -197,13 +197,13 @@ TEST_CASE("Kerberos is configured beside the credential store")
 {
     const auto both = parse_config(R"(
 [auth]
-keytab = "/etc/farland/farland.keytab"
+keytab = "/etc/deskland/deskland.keytab"
 service_principal = "TERMSRV/host.example.com"
 )");
     REQUIRE(both.has_value());
     // mode stays "store", so NTLM is still accepted and SPNEGO picks.
     CHECK(both->auth.mode == AuthMode::store);
-    CHECK(both->auth.keytab == std::filesystem::path("/etc/farland/farland.keytab"));
+    CHECK(both->auth.keytab == std::filesystem::path("/etc/deskland/deskland.keytab"));
     CHECK(both->auth.service_principal == "TERMSRV/host.example.com");
     CHECK(describe(*both).find("auth.service_principal = \"TERMSRV/host.example.com\"\n") != std::string::npos);
     CHECK(describe(Config{}).find("auth.service_principal = unset\n") != std::string::npos);
@@ -217,7 +217,7 @@ service_principal = "TERMSRV/host.example.com"
     const auto only = parse_config(R"(
 [auth]
 mode = "kerberos"
-keytab = "/etc/farland/farland.keytab"
+keytab = "/etc/deskland/deskland.keytab"
 )");
     REQUIRE(only.has_value());
     CHECK(only->auth.mode == AuthMode::kerberos);
@@ -244,18 +244,18 @@ listen = "127.0.0.1:9128"
     CHECK_FALSE(parse_config("[metrics]\nlistem = \"127.0.0.1:9128\"\n").has_value());
 }
 
-TEST_CASE("A complete farland.toml parses")
+TEST_CASE("A complete deskland.toml parses")
 {
-    const auto config = parse_config(R"(# farlandd
+    const auto config = parse_config(R"(# desklandd
 [server]
 bind = "::"
 port = 3390
-certificate = "/etc/farland/tls.crt"
-private_key = "/etc/farland/tls.key"
+certificate = "/etc/deskland/tls.crt"
+private_key = "/etc/deskland/tls.key"
 
 [auth]
 mode = "store"
-credential_store = "/var/lib/farland/nla-users"
+credential_store = "/var/lib/deskland/nla-users"
 
 [session]
 desktop = "cage"
@@ -271,9 +271,9 @@ on_local_session = "attach"
                             .value();
     CHECK(config.server.bind == "::");
     CHECK(config.server.port == 3390);
-    CHECK(config.server.certificate == std::filesystem::path("/etc/farland/tls.crt"));
-    CHECK(config.server.private_key == std::filesystem::path("/etc/farland/tls.key"));
-    CHECK(config.auth.credential_store == "/var/lib/farland/nla-users");
+    CHECK(config.server.certificate == std::filesystem::path("/etc/deskland/tls.crt"));
+    CHECK(config.server.private_key == std::filesystem::path("/etc/deskland/tls.key"));
+    CHECK(config.auth.credential_store == "/var/lib/deskland/nla-users");
     CHECK(config.session.desktop == DesktopKind::cage);
     CHECK(config.session.command == std::vector<std::string>{"firefox", "--kiosk", "https://example.org"});
     CHECK(config.policy.disconnected_timeout == 2h);
@@ -317,7 +317,7 @@ TEST_CASE("Configuration errors name the setting and its line")
     check("[server]\nport = 70000\n", "[server] port must be between 1 and 65535", 2);
     check("[server]\nport = \"3389\"\n", "[server] port must be an integer", 2);
     check("[server]\nbind = \"localhost\"\n", "IPv4 or IPv6 address", 2);
-    check("[server]\ncertificate = \"/etc/farland/tls.crt\"\n", "certificate and private_key go together", 2);
+    check("[server]\ncertificate = \"/etc/deskland/tls.crt\"\n", "certificate and private_key go together", 2);
     check("[sever]\nport = 1\n", "unknown section [sever]", 1);
     check("server = 1\n", "server must be a section", 1);
     check("[policy]\n\nidle_timout = 5\n", "unknown key idle_timout in [policy]", 3);
@@ -365,18 +365,18 @@ TEST_CASE("Configuration errors name the setting and its line")
     check("\n[server\n", "", 2);  // TOML syntax errors come from toml++
 
     const auto error = parse_config("[server]\nport = 0\n").error();
-    CHECK(error.describe("farland.toml").starts_with("farland.toml:2:8: [server] port"));
+    CHECK(error.describe("deskland.toml").starts_with("deskland.toml:2:8: [server] port"));
     CHECK(ConfigError{"cannot read it"}.describe("x.toml") == "x.toml: cannot read it");
 }
 
 TEST_CASE("load_config reads the file; a missing file gives the defaults")
 {
     std::random_device rd;
-    const auto dir = std::filesystem::temp_directory_path() / ("farland-config-" + std::to_string(rd()));
+    const auto dir = std::filesystem::temp_directory_path() / ("deskland-config-" + std::to_string(rd()));
     std::filesystem::create_directories(dir);
     CHECK(load_config(dir / "missing.toml").value().server.port == 3389);
 
-    const auto path = dir / "farland.toml";
+    const auto path = dir / "deskland.toml";
     std::ofstream(path) << "[session]\ndesktop = \"sway\"\n";
     CHECK(load_config(path).value().session.desktop == DesktopKind::sway);
     std::ofstream(path) << "[session]\ndesktop = \"weston\"\n";

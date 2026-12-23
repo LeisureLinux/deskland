@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/auth/spnego.hpp>
+#include <deskland/auth/spnego.hpp>
 
 #include "support/bytes.hpp"
 
@@ -12,9 +12,9 @@
 #include <variant>
 #include <vector>
 
-namespace spnego = farland::auth::spnego;
-using farland::Errc;
-using farland::test::hex;
+namespace spnego = deskland::auth::spnego;
+using deskland::Errc;
+using deskland::test::hex;
 
 namespace {
 

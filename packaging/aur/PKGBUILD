@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # Maintainer: Maximilian Kenfenheuer <maximilian.kenfenheuer@ksol.it>
 #
-# The AUR recipe. It builds from git because farland has no tagged release
-# yet; a release turns this into `farland` with a source tarball and a fixed
+# The AUR recipe. It builds from git because deskland has no tagged release
+# yet; a release turns this into `deskland` with a source tarball and a fixed
 # pkgver, and the rest stays as it is.
 
-pkgname=farland-git
+pkgname=deskland-git
 pkgver=0.0.1.r0.g0000000
 pkgrel=1
 pkgdesc='RDP server for Linux and Wayland, with headless multi-session'
 arch=('x86_64' 'aarch64')
-url='https://github.com/mKenfenheuer/farland'
+url='https://github.com/mKenfenheuer/deskland'
 license=('Apache-2.0')
 depends=('openssl' 'systemd-libs' 'libei' 'pipewire' 'mesa' 'libglvnd' 'libva'
          'wayland' 'libxkbcommon' 'pam' 'krb5')
@@ -26,11 +26,11 @@ optdepends=('xdg-desktop-portal: sharing the running desktop (--share)'
 # bindings the portal and notification mocks talk over, the same set
 # ci/install-deps.sh installs.
 checkdepends=('dbus' 'python-dbus' 'python-gobject')
-provides=('farland')
-conflicts=('farland')
-backup=('etc/pam.d/farland')
-install=farland.install
-source=("$pkgname::git+https://github.com/mKenfenheuer/farland.git")
+provides=('deskland')
+conflicts=('deskland')
+backup=('etc/pam.d/deskland')
+install=deskland.install
+source=("$pkgname::git+https://github.com/mKenfenheuer/deskland.git")
 sha256sums=('SKIP')
 
 pkgver() {
@@ -56,11 +56,11 @@ package() {
     meson install -C build --destdir "$pkgdir"
 
     # meson installs the reference configuration with every key and its
-    # default at usr/share/farland/farland.toml. Nothing is written into
-    # /etc: farlandd's own file is the administrator's, and farland.install
+    # default at usr/share/deskland/deskland.toml. Nothing is written into
+    # /etc: desklandd's own file is the administrator's, and deskland.install
     # says how to start it.
     install -Dm644 "$pkgname/LICENSE" \
         "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 
-    install -dm700 "$pkgdir/var/lib/farland"
+    install -dm700 "$pkgdir/var/lib/deskland"
 }

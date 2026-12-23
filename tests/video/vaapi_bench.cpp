@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// farland-vaapi-bench: CPU time and latency of VA-API encoding, for the M5
+// deskland-vaapi-bench: CPU time and latency of VA-API encoding, for the M5
 // exit criterion (4K30 with less than 10% of one core, docs/ROADMAP.md).
 // Not part of `meson test`.
 //
@@ -11,14 +11,14 @@
 // included) and the time each frame takes. --cpu adds the path without
 // dmabufs: BGRX->I420 on the CPU, upload, encode.
 //
-//   farland-vaapi-bench [--device /dev/dri/renderD128] [--width 3840] [--height 2160]
+//   deskland-vaapi-bench [--device /dev/dri/renderD128] [--width 3840] [--height 2160]
 //                       [--fps 30] [--frames 300] [--rate cqp:23|cbr:KBPS|vbr:KBPS]
 //                       [--profile baseline|main|high] [--unpaced] [--cpu]
 
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/video/vaapi_encoder.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/video/vaapi_encoder.hpp>
 
 #include "vaapi_test_source.hpp"
 
@@ -33,8 +33,8 @@
 #include <thread>
 #include <vector>
 
-namespace video = farland::video;
-namespace codec = farland::codec;
+namespace video = deskland::video;
+namespace codec = deskland::codec;
 
 namespace {
 
@@ -175,13 +175,13 @@ int main(int argc, char** argv)
     // Eight different frames, rendered and uploaded before timing starts.
     constexpr std::uint32_t distinct = 8;
     std::vector<std::byte> pixels(std::size_t{options.width} * options.height * 4);
-    std::vector<std::unique_ptr<farland::test::DmabufSource>> sources;
+    std::vector<std::unique_ptr<deskland::test::DmabufSource>> sources;
     std::vector<std::vector<std::byte>> images;
     for (std::uint32_t i = 0; i < distinct; ++i) {
         render(pixels, options.width, options.height, i);
         const codec::ImageView image{
             .data = pixels, .width = options.width, .height = options.height, .stride = std::size_t{options.width} * 4};
-        auto source = farland::test::make_va_source(info->render_node, options.width, options.height);
+        auto source = deskland::test::make_va_source(info->render_node, options.width, options.height);
         if (source == nullptr || !source->write(image)) {
             std::cerr << "cannot create a BGRX dmabuf through VA-API\n";
             return 1;

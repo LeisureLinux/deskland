@@ -5,18 +5,18 @@
 // client does: drdynvc, the RDPGFX capability exchange, ZGFX decompression,
 // and planar decoding onto its surface.
 
-#include <farland/channels/drdynvc.hpp>
-#include <farland/channels/rdpgfx.hpp>
-#include <farland/channels/svc.hpp>
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/clear.hpp>
-#include <farland/codec/planar.hpp>
-#include <farland/codec/progressive.hpp>
-#include <farland/codec/zgfx.hpp>
-#include <farland/server/display_layout.hpp>
-#include <farland/server/graphics_pipeline.hpp>
-#include <farland/server/quality_controller.hpp>
-#include <farland/server/test_pattern.hpp>
+#include <deskland/channels/drdynvc.hpp>
+#include <deskland/channels/rdpgfx.hpp>
+#include <deskland/channels/svc.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/clear.hpp>
+#include <deskland/codec/planar.hpp>
+#include <deskland/codec/progressive.hpp>
+#include <deskland/codec/zgfx.hpp>
+#include <deskland/server/display_layout.hpp>
+#include <deskland/server/graphics_pipeline.hpp>
+#include <deskland/server/quality_controller.hpp>
+#include <deskland/server/test_pattern.hpp>
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -32,13 +32,13 @@
 #include <utility>
 #include <vector>
 
-namespace dyn = farland::channels::drdynvc;
-namespace gfx = farland::channels::rdpgfx;
-namespace svc = farland::channels::svc;
-namespace pe = farland::server::pipeline_event;
-using farland::server::DynamicChannels;
-using farland::server::GraphicsPipeline;
-using farland::server::TileCodec;
+namespace dyn = deskland::channels::drdynvc;
+namespace gfx = deskland::channels::rdpgfx;
+namespace svc = deskland::channels::svc;
+namespace pe = deskland::server::pipeline_event;
+using deskland::server::DynamicChannels;
+using deskland::server::GraphicsPipeline;
+using deskland::server::TileCodec;
 using Bytes = std::vector<std::byte>;
 
 namespace {
@@ -109,7 +109,7 @@ public:
         const auto rw = w.dest_rect.width();
         const auto rh = w.dest_rect.height();
         Bytes decoded(std::size_t{rw} * rh * 4);
-        REQUIRE(farland::codec::planar::decode(w.bitmap_data, rw, rh, farland::codec::planar::Orientation::top_down,
+        REQUIRE(deskland::codec::planar::decode(w.bitmap_data, rw, rh, deskland::codec::planar::Orientation::top_down,
                                                decoded)
                     .has_value());
         for (std::uint32_t y = 0; y < rh; ++y) {
@@ -148,7 +148,7 @@ private:
     std::deque<Bytes> storage_;
     Bytes message_;
     std::size_t expected_ = 0;
-    farland::codec::ZgfxDecompressor zgfx_;
+    deskland::codec::ZgfxDecompressor zgfx_;
 };
 
 void send(DynamicChannels& channels, const dyn::ClientPdu& pdu)
@@ -167,7 +167,7 @@ void dispatch(DynamicChannels& channels, GraphicsPipeline& pipeline)
 }
 
 /// Pixels equal, ignoring the X byte.
-bool same_picture(const Bytes& surface, const farland::codec::ImageView& frame)
+bool same_picture(const Bytes& surface, const deskland::codec::ImageView& frame)
 {
     for (std::uint32_t y = 0; y < height; ++y) {
         for (std::uint32_t x = 0; x < width; ++x) {
@@ -188,7 +188,7 @@ void start_channels(Client& client, DynamicChannels& channels)
     channels.start();
     static_cast<void>(client.take());
     send(channels, dyn::CapsResponse{dyn::version3});
-    REQUIRE(std::holds_alternative<farland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
+    REQUIRE(std::holds_alternative<deskland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
 }
 
 /// Accepts the GFX channel, advertises 10.7 and consumes the surface setup.
@@ -208,7 +208,7 @@ std::uint32_t establish(Client& client, DynamicChannels& channels, GraphicsPipel
 }
 
 /// Peak signal-to-noise ratio over B, G and R, in dB.
-double psnr(const farland::codec::ImageView& a, const farland::codec::ImageView& b)
+double psnr(const deskland::codec::ImageView& a, const deskland::codec::ImageView& b)
 {
     double sum = 0;
     for (std::uint32_t y = 0; y < height; ++y) {
@@ -233,7 +233,7 @@ TEST_CASE("GFX: capability exchange, surface layout, and frames of changed plana
     channels.start();
     static_cast<void>(client.take());
     send(channels, dyn::CapsResponse{dyn::version3});
-    REQUIRE(std::holds_alternative<farland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
+    REQUIRE(std::holds_alternative<deskland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
 
     gfx::GfxServerConfig config;
     config.avc420 = config.avc444 = config.avc444v2 = false;
@@ -264,7 +264,7 @@ TEST_CASE("GFX: capability exchange, surface layout, and frames of changed plana
     CHECK(std::get<gfx::MapSurfaceToOutput>(pdus[3]).surface_id == surface.surface_id);
 
     // The first frame covers all 3 x 2 tiles.
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     const auto frame = pattern.render(0);
     const auto frame_id = pipeline.send_frame(frame);
     REQUIRE(frame_id.has_value());
@@ -324,12 +324,12 @@ TEST_CASE("GFX: Progressive frames decode to the picture")
     config.avc420 = config.avc444 = config.avc444v2 = false;
     // Single-pass Progressive only; ClearCodec and refinement have a test of their own.
     GraphicsPipeline pipeline(channels, width, height, config, TileCodec::progressive, {},
-                              farland::server::PipelineOptions{.clearcodec = false, .refine = false});
+                              deskland::server::PipelineOptions{.clearcodec = false, .refine = false});
     const auto id = establish(client, channels, pipeline);
     CHECK(pipeline.codec() == TileCodec::progressive);
 
-    auto decoder = farland::codec::progressive::Decoder::create(width, height).value();
-    farland::server::TestPattern pattern(width, height);
+    auto decoder = deskland::codec::progressive::Decoder::create(width, height).value();
+    deskland::server::TestPattern pattern(width, height);
     for (const std::uint64_t n : {0U, 7U, 20U}) {
         const auto frame = pattern.render(n);
         const auto frame_id = pipeline.send_frame(frame);
@@ -356,9 +356,9 @@ TEST_CASE("GFX: a pipeline without the channels leaves everything it sends to th
     // The channels' thread opens the channel; the pipeline only knows its ID.
     const auto opened = channels.open(std::string(GraphicsPipeline::channel_name));
     const std::array one{std::pair<std::uint32_t, std::uint32_t>{width, height}};
-    GraphicsPipeline pipeline(opened, farland::server::DisplayLayout::single(width, height).place(one), config,
+    GraphicsPipeline pipeline(opened, deskland::server::DisplayLayout::single(width, height).place(one), config,
                               TileCodec::progressive, {},
-                              farland::server::PipelineOptions{.clearcodec = false, .refine = false});
+                              deskland::server::PipelineOptions{.clearcodec = false, .refine = false});
     CHECK(pipeline.channel_id() == opened);
     const auto carry = [&] {
         auto output = pipeline.take_output();
@@ -382,7 +382,7 @@ TEST_CASE("GFX: a pipeline without the channels leaves everything it sends to th
     carry();
     CHECK(client.take_gfx(id).size() == 4);  // the surface setup, once carried
 
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     REQUIRE(pipeline.send_frame(pattern.render(0)).has_value());
     CHECK(client.take_gfx(id).empty());
     carry();
@@ -411,19 +411,19 @@ TEST_CASE("GFX: thin clients get planar instead of Progressive")
 TEST_CASE("GFX: AVC420 frames carry an H.264 access unit and region rectangles")
 {
     // OpenH264 is loaded at runtime (or x264 compiled in); without either, skip.
-    const farland::server::H264Factory factory = [](const farland::video::EncoderConfig& config) {
-        farland::video::BackendOptions options;
-        if (const char* library = std::getenv("FARLAND_OPENH264_LIBRARY")) {
+    const deskland::server::H264Factory factory = [](const deskland::video::EncoderConfig& config) {
+        deskland::video::BackendOptions options;
+        if (const char* library = std::getenv("DESKLAND_OPENH264_LIBRARY")) {
             options.openh264_library = library;
         }
-        return farland::video::create_encoder(farland::video::compiled_backends(), config, options);
+        return deskland::video::create_encoder(deskland::video::compiled_backends(), config, options);
     };
     {
-        farland::video::EncoderConfig probe;
-        probe.width = farland::codec::avc::coded_size(width);
-        probe.height = farland::codec::avc::coded_size(height);
+        deskland::video::EncoderConfig probe;
+        probe.width = deskland::codec::avc::coded_size(width);
+        probe.height = deskland::codec::avc::coded_size(height);
         if (!factory(probe)) {
-            SKIP("no H.264 encoder available (set FARLAND_OPENH264_LIBRARY)");
+            SKIP("no H.264 encoder available (set DESKLAND_OPENH264_LIBRARY)");
         }
     }
     Client client;
@@ -435,14 +435,14 @@ TEST_CASE("GFX: AVC420 frames carry an H.264 access unit and region rectangles")
     const auto id = establish(client, channels, pipeline);
     CHECK(pipeline.codec() == TileCodec::avc420);
 
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     for (const std::uint64_t n : {0U, 5U}) {
         REQUIRE(pipeline.send_frame(pattern.render(n)).has_value());
         const auto pdus = client.take_gfx(id);
         REQUIRE(pdus.size() == 3);
         const auto& w = std::get<gfx::WireToSurface1>(pdus[1]);
         CHECK(w.codec_id == gfx::codec::avc420);
-        const auto stream = farland::codec::avc::decode_avc420(w.bitmap_data).value();
+        const auto stream = deskland::codec::avc::decode_avc420(w.bitmap_data).value();
         CHECK_FALSE(stream.bitstream.empty());
         REQUIRE_FALSE(stream.regions.empty());
         if (n == 0) {
@@ -472,31 +472,31 @@ struct DmabufStub {
 /// An H.264 encoder that encodes nothing: every picture becomes an access
 /// unit delimiter, the first an "IDR". Enough for the pipeline's decisions.
 /// With a DmabufStub it takes dmabufs too.
-class StubEncoder final : public farland::video::H264Encoder {
+class StubEncoder final : public deskland::video::H264Encoder {
 public:
-    explicit StubEncoder(const farland::video::EncoderConfig& config, DmabufStub* dmabuf = nullptr)
+    explicit StubEncoder(const deskland::video::EncoderConfig& config, DmabufStub* dmabuf = nullptr)
         : config_(config), dmabuf_(dmabuf)
     {
     }
 
-    [[nodiscard]] farland::video::Backend backend() const noexcept override
+    [[nodiscard]] deskland::video::Backend backend() const noexcept override
     {
-        return farland::video::Backend::openh264;
+        return deskland::video::Backend::openh264;
     }
-    [[nodiscard]] const farland::video::EncoderConfig& config() const noexcept override { return config_; }
-    [[nodiscard]] farland::Result<void> configure(const farland::video::EncoderConfig& config) override
+    [[nodiscard]] const deskland::video::EncoderConfig& config() const noexcept override { return config_; }
+    [[nodiscard]] deskland::Result<void> configure(const deskland::video::EncoderConfig& config) override
     {
         config_ = config;
         return {};
     }
-    [[nodiscard]] farland::Result<void> set_rate_control(const farland::video::RateControl& rate) override
+    [[nodiscard]] deskland::Result<void> set_rate_control(const deskland::video::RateControl& rate) override
     {
         config_.rate = rate;
         return {};
     }
     void request_idr() noexcept override { idr_ = true; }
-    [[nodiscard]] farland::Result<farland::video::EncodedFrame>
-    encode(const farland::codec::Yuv420View& picture, const farland::video::FrameOptions& options) override
+    [[nodiscard]] deskland::Result<deskland::video::EncodedFrame>
+    encode(const deskland::codec::Yuv420View& picture, const deskland::video::FrameOptions& options) override
     {
         REQUIRE((picture.width == config_.width && picture.height == config_.height));
         if (dmabuf_ != nullptr) {
@@ -505,13 +505,13 @@ public:
         return picture_out(options);
     }
     [[nodiscard]] bool accepts_dmabuf() const noexcept override { return dmabuf_ != nullptr && dmabuf_->accepts; }
-    [[nodiscard]] farland::Result<farland::video::EncodedFrame>
-    encode_dmabuf(const farland::video::DmabufFrame& frame, const farland::video::FrameOptions& options) override
+    [[nodiscard]] deskland::Result<deskland::video::EncodedFrame>
+    encode_dmabuf(const deskland::video::DmabufFrame& frame, const deskland::video::FrameOptions& options) override
     {
         REQUIRE(dmabuf_ != nullptr);
         REQUIRE((frame.width <= config_.width && frame.height <= config_.height && frame.plane_count == 1));
         if (dmabuf_->refuse) {
-            return farland::fail(farland::Errc::unsupported, "refused");
+            return deskland::fail(deskland::Errc::unsupported, "refused");
         }
         ++dmabuf_->dmabuf_pictures;
         return picture_out(options);
@@ -524,22 +524,22 @@ public:
     }
 
 private:
-    farland::video::EncodedFrame picture_out(const farland::video::FrameOptions& options)
+    deskland::video::EncodedFrame picture_out(const deskland::video::FrameOptions& options)
     {
-        farland::video::EncodedFrame frame;
+        deskland::video::EncodedFrame frame;
         frame.bitstream = {std::byte{0}, std::byte{0}, std::byte{0}, std::byte{1}, std::byte{0x09}, std::byte{0x10}};
         frame.idr = std::exchange(idr_, false) || options.force_idr;
         frame.qp = 24;
         return frame;
     }
 
-    farland::video::EncoderConfig config_;
+    deskland::video::EncoderConfig config_;
     DmabufStub* dmabuf_;
     bool idr_ = true;
 };
 
-const farland::server::H264Factory stub_factory = [](const farland::video::EncoderConfig& config) {
-    return farland::Result<std::unique_ptr<farland::video::H264Encoder>>(std::make_unique<StubEncoder>(config));
+const deskland::server::H264Factory stub_factory = [](const deskland::video::EncoderConfig& config) {
+    return deskland::Result<std::unique_ptr<deskland::video::H264Encoder>>(std::make_unique<StubEncoder>(config));
 };
 
 /// Accepts the GFX channel, advertises `caps` and consumes the surface
@@ -560,7 +560,7 @@ std::uint32_t establish_with(Client& client, DynamicChannels& channels, Graphics
 
 /// The codec the pipeline picks for `caps` when AVC444 is requested.
 TileCodec codec_for(const gfx::CapabilitySet& caps, std::uint16_t surface_width = width,
-                    const farland::server::H264Factory& factory = stub_factory)
+                    const deskland::server::H264Factory& factory = stub_factory)
 {
     Client client;
     DynamicChannels channels(client.sink());
@@ -589,25 +589,25 @@ TEST_CASE("GFX: AVC444 frames carry both views, v2 where the width allows it")
             establish_with(client, channels, pipeline, gfx::make_capability_set(gfx::cap_version::v10_7, 0));
         CHECK(pipeline.codec() == TileCodec::avc444);
 
-        farland::server::TestPattern pattern(c.width, height);
+        deskland::server::TestPattern pattern(c.width, height);
         const auto frame = pattern.render(0);
         REQUIRE(pipeline.send_frame(frame).has_value());
         auto pdus = client.take_gfx(id);
         REQUIRE(pdus.size() == 3);
         const auto& w = std::get<gfx::WireToSurface1>(pdus[1]);
         CHECK(w.codec_id == c.codec_id);
-        const auto stream = farland::codec::avc::decode_avc444(w.bitmap_data).value();
+        const auto stream = deskland::codec::avc::decode_avc444(w.bitmap_data).value();
         // The first frame: an IDR main view of the whole surface.
         REQUIRE(stream.first.regions.size() == 1);
         const auto& r = stream.first.regions[0].rect;
         CHECK((r.left == 0 && r.top == 0 && r.right == c.width && r.bottom == height));
         CHECK((w.dest_rect.left == 0 && w.dest_rect.right == c.width && w.dest_rect.bottom == height));
-        if (stream.layout == farland::codec::avc::Avc444Layout::luma_and_chroma) {
+        if (stream.layout == deskland::codec::avc::Avc444Layout::luma_and_chroma) {
             for (const auto& region : stream.second->regions) {
                 CHECK((region.rect.right <= c.width && region.rect.bottom <= height && region.rect.top % 16 == 0));
             }
         } else {
-            CHECK(stream.layout == farland::codec::avc::Avc444Layout::luma);
+            CHECK(stream.layout == deskland::codec::avc::Avc444Layout::luma);
         }
         // Unchanged: nothing more to send.
         CHECK_FALSE(pipeline.send_frame(frame).has_value());
@@ -631,9 +631,9 @@ TEST_CASE("GFX: AVC444 negotiation and fallbacks")
     // 8.0 thin clients take neither H.264 nor Progressive.
     CHECK(codec_for(make_capability_set(version::v8, flag::thin_client)) == TileCodec::planar);
     // No encoder: Progressive.
-    const farland::server::H264Factory none = [](const farland::video::EncoderConfig&) {
-        return farland::Result<std::unique_ptr<farland::video::H264Encoder>>(
-            farland::fail(farland::Errc::unsupported, "no encoder"));
+    const deskland::server::H264Factory none = [](const deskland::video::EncoderConfig&) {
+        return deskland::Result<std::unique_ptr<deskland::video::H264Encoder>>(
+            deskland::fail(deskland::Errc::unsupported, "no encoder"));
     };
     CHECK(codec_for(make_capability_set(version::v10_7, 0), width, none) == TileCodec::progressive);
 }
@@ -663,7 +663,7 @@ TEST_CASE("GFX: a scrolled picture moves on the client and only the uncovered ro
         return pixels;
     };
     const auto view = [](const Bytes& pixels) {
-        return farland::codec::ImageView{pixels, width, height, std::size_t{width} * 4};
+        return deskland::codec::ImageView{pixels, width, height, std::size_t{width} * 4};
     };
 
     const Bytes before = document(0);
@@ -697,7 +697,7 @@ TEST_CASE("GFX: a scrolled picture moves on the client and only the uncovered ro
 
 namespace {
 
-using farland::server::PixelRect;
+using deskland::server::PixelRect;
 
 /// An AVC420 pipeline whose stub encoder takes dmabufs, established over 10.7.
 struct DmabufPipeline {
@@ -713,8 +713,8 @@ struct DmabufPipeline {
         gfx::GfxServerConfig config;
         config.avc444 = config.avc444v2 = false;
         pipeline.emplace(channels, width, height, config, TileCodec::avc420,
-                         [this](const farland::video::EncoderConfig& encoder_config) {
-                             return farland::Result<std::unique_ptr<farland::video::H264Encoder>>(
+                         [this](const deskland::video::EncoderConfig& encoder_config) {
+                             return deskland::Result<std::unique_ptr<deskland::video::H264Encoder>>(
                                  std::make_unique<StubEncoder>(encoder_config, &stub));
                          });
         id = establish(client, channels, *pipeline);
@@ -729,7 +729,7 @@ struct DmabufPipeline {
         CHECK(w.codec_id == gfx::codec::avc420);
         std::vector<gfx::Rect16> rects;
         // Named: GCC before 15 lacks C++23's lifetime extension in range-for.
-        const auto stream = farland::codec::avc::decode_avc420(w.bitmap_data).value();
+        const auto stream = deskland::codec::avc::decode_avc420(w.bitmap_data).value();
         for (const auto& region : stream.regions) {
             rects.push_back({region.rect.left, region.rect.top, region.rect.right, region.rect.bottom});
         }
@@ -737,9 +737,9 @@ struct DmabufPipeline {
     }
 };
 
-farland::video::DmabufFrame dmabuf_frame()
+deskland::video::DmabufFrame dmabuf_frame()
 {
-    farland::video::DmabufFrame frame;
+    deskland::video::DmabufFrame frame;
     frame.width = width;
     frame.height = height;
     frame.plane_count = 1;
@@ -804,7 +804,7 @@ TEST_CASE("GFX: a dmabuf the encoder refuses goes out from CPU pixels, which the
     DmabufPipeline p;
     auto& pipeline = *p.pipeline;
     const auto frame = dmabuf_frame();
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     const auto image = pattern.render(0);
 
     // Refused: nothing goes out, and the caller sends the pixels instead.
@@ -812,7 +812,7 @@ TEST_CASE("GFX: a dmabuf the encoder refuses goes out from CPU pixels, which the
     const std::array all{PixelRect{0, 0, width, height}};
     const auto refused = pipeline.send_dmabuf_frame(frame, all);
     REQUIRE_FALSE(refused.has_value());
-    CHECK(refused.error().code == farland::Errc::unsupported);
+    CHECK(refused.error().code == deskland::Errc::unsupported);
     CHECK(p.client.take_gfx(p.id).empty());
     REQUIRE(pipeline.send_frame(image).has_value());
     CHECK(same_rects(p.regions(), {{0, 0, width, height}}));  // the IDR
@@ -836,8 +836,8 @@ TEST_CASE("GFX: only AVC420 surfaces with an encoder that takes dmabufs accept t
 {
     DmabufStub stub;
     stub.accepts = false;
-    const farland::server::H264Factory factory = [&stub](const farland::video::EncoderConfig& config) {
-        return farland::Result<std::unique_ptr<farland::video::H264Encoder>>(
+    const deskland::server::H264Factory factory = [&stub](const deskland::video::EncoderConfig& config) {
+        return deskland::Result<std::unique_ptr<deskland::video::H264Encoder>>(
             std::make_unique<StubEncoder>(config, &stub));
     };
     for (const TileCodec codec : {TileCodec::avc420, TileCodec::avc444, TileCodec::progressive}) {
@@ -869,7 +869,7 @@ TEST_CASE("GFX: a picture keeps its hue through the coarse-first ladder")
     // direct_tiles = 0 forces the ladder rather than the one-shot pass that
     // small damage takes; both are covered, this one is the slow-link path.
     GraphicsPipeline pipeline(channels, width, height, config, TileCodec::progressive, {},
-                              farland::server::PipelineOptions{.direct_tiles = 0});
+                              deskland::server::PipelineOptions{.direct_tiles = 0});
     const auto id = establish(client, channels, pipeline);
 
     // Shaded orange: a colour per pixel, so this is a picture to the
@@ -885,10 +885,10 @@ TEST_CASE("GFX: a picture keeps its hue through the coarse-first ladder")
             pixels[at + 3] = std::byte{0xFF};
         }
     }
-    const farland::codec::ImageView frame{pixels, width, height, std::size_t{width} * 4};
-    auto decoder = farland::codec::progressive::Decoder::create(width, height).value();
+    const deskland::codec::ImageView frame{pixels, width, height, std::size_t{width} * 4};
+    auto decoder = deskland::codec::progressive::Decoder::create(width, height).value();
 
-    const auto pixel = [](const farland::codec::ImageView& image, std::uint32_t x, std::uint32_t y) {
+    const auto pixel = [](const deskland::codec::ImageView& image, std::uint32_t x, std::uint32_t y) {
         const std::size_t at = (std::size_t{y} * image.stride) + (std::size_t{x} * 4);
         return std::array<int, 3>{std::to_integer<int>(image.data[at + 2]), std::to_integer<int>(image.data[at + 1]),
                                   std::to_integer<int>(image.data[at])};
@@ -948,7 +948,7 @@ TEST_CASE("GFX: text through ClearCodec, pictures through Progressive, refined w
     // this small surface takes the coarse-first ladder, which is what this
     // test is about; the direct pass has a test of its own.
     GraphicsPipeline pipeline(channels, width, height, config, TileCodec::progressive, {},
-                              farland::server::PipelineOptions{.direct_tiles = 0});
+                              deskland::server::PipelineOptions{.direct_tiles = 0});
     const auto id = establish(client, channels, pipeline);
 
     // The first column of tiles shows black strokes on white, like text; the
@@ -970,12 +970,12 @@ TEST_CASE("GFX: text through ClearCodec, pictures through Progressive, refined w
             pixels[at + 3] = std::byte{0xFF};
         }
     }
-    const farland::codec::ImageView frame{pixels, width, height, std::size_t{width} * 4};
+    const deskland::codec::ImageView frame{pixels, width, height, std::size_t{width} * 4};
 
     // The client: Progressive decodes onto its own surface, and ClearCodec
     // regions are painted over it.
-    auto progressive_decoder = farland::codec::progressive::Decoder::create(width, height).value();
-    farland::codec::clear::Decoder clear_decoder;
+    auto progressive_decoder = deskland::codec::progressive::Decoder::create(width, height).value();
+    deskland::codec::clear::Decoder clear_decoder;
     Bytes clear_pixels(pixels.size());
     std::vector<gfx::Rect16> clear_rects;
     std::size_t clear_regions = 0;
@@ -988,8 +988,8 @@ TEST_CASE("GFX: text through ClearCodec, pictures through Progressive, refined w
                 if (w1->codec_id == gfx::codec::planar) {
                     // The lossless pass over a tile that stands still.
                     Bytes decoded(std::size_t{r.width()} * r.height() * 4);
-                    REQUIRE(farland::codec::planar::decode(w1->bitmap_data, r.width(), r.height(),
-                                                           farland::codec::planar::Orientation::top_down, decoded)
+                    REQUIRE(deskland::codec::planar::decode(w1->bitmap_data, r.width(), r.height(),
+                                                           deskland::codec::planar::Orientation::top_down, decoded)
                                 .has_value());
                     for (std::uint32_t row = 0; row < r.height(); ++row) {
                         std::copy_n(decoded.begin() + static_cast<std::ptrdiff_t>(std::size_t{row} * r.width() * 4),
@@ -1022,7 +1022,7 @@ TEST_CASE("GFX: text through ClearCodec, pictures through Progressive, refined w
         return out;
     };
     const auto view = [](const Bytes& image) {
-        return farland::codec::ImageView{image, width, height, std::size_t{width} * 4};
+        return deskland::codec::ImageView{image, width, height, std::size_t{width} * 4};
     };
 
     const auto first = pipeline.send_frame(frame);
@@ -1080,7 +1080,7 @@ TEST_CASE("GFX: ClearCodec carries on across a new layout, as the client's one c
     };
     // The client, with one ClearCodec context for the channel: it follows
     // the sequence number exactly and is never reset, as Windows App's.
-    farland::codec::clear::Decoder decoder;
+    deskland::codec::clear::Decoder decoder;
     const auto clear_regions = [&](std::uint32_t w, std::uint32_t h) {
         Bytes surface(std::size_t{w} * h * 4);
         std::size_t regions = 0;
@@ -1105,7 +1105,7 @@ TEST_CASE("GFX: ClearCodec carries on across a new layout, as the client's one c
     constexpr std::uint32_t new_width = 200;
     constexpr std::uint32_t new_height = 120;
     const std::array one{std::pair<std::uint32_t, std::uint32_t>{new_width, new_height}};
-    pipeline.set_layout(farland::server::DisplayLayout::single(new_width, new_height).place(one));
+    pipeline.set_layout(deskland::server::DisplayLayout::single(new_width, new_height).place(one));
     const auto after = text(new_width, new_height);
     REQUIRE(pipeline.send_frame({after, new_width, new_height, std::size_t{new_width} * 4}).has_value());
     CHECK(clear_regions(new_width, new_height) > 0);
@@ -1119,7 +1119,7 @@ TEST_CASE("GFX: frames without a picture refine what a desktop standing still le
     gfx::GfxServerConfig config;
     config.avc420 = config.avc444 = config.avc444v2 = false;
     GraphicsPipeline pipeline(channels, width, height, config, TileCodec::progressive, {},
-                              farland::server::PipelineOptions{.direct_tiles = 0});
+                              deskland::server::PipelineOptions{.direct_tiles = 0});
     const auto id = establish(client, channels, pipeline);
 
     // A gradient with a colour per pixel, like a photo: every tile goes out
@@ -1134,9 +1134,9 @@ TEST_CASE("GFX: frames without a picture refine what a desktop standing still le
             pixels[at + 3] = std::byte{0xFF};
         }
     }
-    const farland::codec::ImageView frame{pixels, width, height, std::size_t{width} * 4};
+    const deskland::codec::ImageView frame{pixels, width, height, std::size_t{width} * 4};
 
-    auto decoder = farland::codec::progressive::Decoder::create(width, height).value();
+    auto decoder = deskland::codec::progressive::Decoder::create(width, height).value();
     Bytes overlay(std::size_t{width} * height * 4);  // what the lossless pass painted over it
     std::vector<gfx::Rect16> overlay_rects;
     const auto receive = [&](std::uint32_t frame_id) {
@@ -1149,8 +1149,8 @@ TEST_CASE("GFX: frames without a picture refine what a desktop standing still le
                 REQUIRE(w1->codec_id == gfx::codec::planar);
                 const auto r = w1->dest_rect;
                 Bytes decoded(std::size_t{r.width()} * r.height() * 4);
-                REQUIRE(farland::codec::planar::decode(w1->bitmap_data, r.width(), r.height(),
-                                                       farland::codec::planar::Orientation::top_down, decoded)
+                REQUIRE(deskland::codec::planar::decode(w1->bitmap_data, r.width(), r.height(),
+                                                       deskland::codec::planar::Orientation::top_down, decoded)
                             .has_value());
                 for (std::uint32_t row = 0; row < r.height(); ++row) {
                     std::copy_n(decoded.begin() + static_cast<std::ptrdiff_t>(std::size_t{row} * r.width() * 4),
@@ -1194,7 +1194,7 @@ TEST_CASE("GFX: frames without a picture refine what a desktop standing still le
 
     Bytes fine(decoder.image().data.begin(), decoder.image().data.end());
     const auto view = [](const Bytes& image) {
-        return farland::codec::ImageView{image, width, height, std::size_t{width} * 4};
+        return deskland::codec::ImageView{image, width, height, std::size_t{width} * 4};
     };
     CHECK(psnr(view(fine), frame) > psnr(view(coarse), frame));
     // And the lossless pass then made the whole still picture exact.
@@ -1219,21 +1219,21 @@ TEST_CASE("GFX: deferred AVC444 chroma goes out while the desktop stands still")
     // The congested tier: chroma waits until the picture stops changing.
     pipeline.set_quality({}, {}, true);
 
-    farland::server::TestPattern pattern(width, height);
+    deskland::server::TestPattern pattern(width, height);
     const auto frame = pattern.render(0);
     const auto first = pipeline.send_frame(frame);
     REQUIRE(first.has_value());
     const auto layout_of = [&](std::uint32_t frame_id) {
         static_cast<void>(frame_id);
-        std::optional<farland::codec::avc::Avc444Layout> layout;
+        std::optional<deskland::codec::avc::Avc444Layout> layout;
         for (const auto& pdu : client.take_gfx(id)) {
             if (const auto* w = std::get_if<gfx::WireToSurface1>(&pdu)) {
-                layout = farland::codec::avc::decode_avc444(w->bitmap_data).value().layout;
+                layout = deskland::codec::avc::decode_avc444(w->bitmap_data).value().layout;
             }
         }
         return layout;
     };
-    REQUIRE(layout_of(*first) == farland::codec::avc::Avc444Layout::luma);
+    REQUIRE(layout_of(*first) == deskland::codec::avc::Avc444Layout::luma);
     REQUIRE(pipeline.has_pending_refinement());  // the chroma of a 4:2:0 picture
 
     // The desktop stands still from here: the capture has nothing to give and
@@ -1242,7 +1242,7 @@ TEST_CASE("GFX: deferred AVC444 chroma goes out while the desktop stands still")
     pipeline.begin_frame();
     const auto second = pipeline.end_frame();
     REQUIRE(second.has_value());
-    CHECK(layout_of(*second) == farland::codec::avc::Avc444Layout::chroma);
+    CHECK(layout_of(*second) == deskland::codec::avc::Avc444Layout::chroma);
     CHECK_FALSE(pipeline.has_pending_refinement());
     pipeline.begin_frame();
     CHECK_FALSE(pipeline.end_frame().has_value());  // and then nothing
@@ -1256,7 +1256,7 @@ TEST_CASE("GFX: a surface per screen, black surfaces around letterboxed pictures
     // Monitors 400x200 (primary) and 200x200 to its right. Screen 0 is
     // 300x200: centred with borders. Screen 1 is 400x400: scaled to 200x200.
     const auto monitors =
-        farland::server::DisplayLayout::from_disp(
+        deskland::server::DisplayLayout::from_disp(
             {{{.flags = 1, .width = 400, .height = 200}, {.left = 400, .width = 200, .height = 200}}}, {})
             .value();
     const std::array sizes{std::pair<std::uint32_t, std::uint32_t>{300, 200},
@@ -1267,7 +1267,7 @@ TEST_CASE("GFX: a surface per screen, black surfaces around letterboxed pictures
     const bool client_scales = GENERATE(true, false);
     CAPTURE(client_scales);
     GraphicsPipeline pipeline(channels, layout, config, TileCodec::planar, {},
-                              farland::server::PipelineOptions{.scaled_output = client_scales});
+                              deskland::server::PipelineOptions{.scaled_output = client_scales});
     const auto id = std::get<dyn::CreateRequest>(client.take().at(0)).channel_id;
     send(channels, dyn::CreateResponse{id, 0});
     dispatch(channels, pipeline);
@@ -1312,9 +1312,9 @@ TEST_CASE("GFX: a surface per screen, black surfaces around letterboxed pictures
     CHECK(std::holds_alternative<gfx::EndFrame>(pdus[13]));
 
     // One frame carries both screens.
-    farland::server::TestPattern first(300, 200);
+    deskland::server::TestPattern first(300, 200);
     const auto [w1, h1] = pipeline.surface_size(1);
-    farland::server::TestPattern second(w1, h1);
+    deskland::server::TestPattern second(w1, h1);
     pipeline.begin_frame();
     pipeline.add_frame(0, first.render(0));
     pipeline.add_frame(1, second.render(0));
@@ -1339,7 +1339,7 @@ TEST_CASE("GFX: a surface per screen, black surfaces around letterboxed pictures
 
     // A new layout: the old surfaces go, and the new one covers everything.
     const std::array one{std::pair<std::uint32_t, std::uint32_t>{640, 480}};
-    pipeline.set_layout(farland::server::DisplayLayout::single(640, 480).place(one));
+    pipeline.set_layout(deskland::server::DisplayLayout::single(640, 480).place(one));
     pdus = client.take_gfx(id);
     REQUIRE(pdus.size() == 4 + 3);
     for (std::size_t i = 0; i < 4; ++i) {
@@ -1349,7 +1349,7 @@ TEST_CASE("GFX: a surface per screen, black surfaces around letterboxed pictures
     CHECK(std::get<gfx::CreateSurface>(pdus[5]).width == 640);
     CHECK(std::get<gfx::MapSurfaceToOutput>(pdus[6]).output_origin_x == 0);
     REQUIRE(pipeline.screen_count() == 1);
-    farland::server::TestPattern big(640, 480);
+    deskland::server::TestPattern big(640, 480);
     CHECK(pipeline.send_frame(big.render(0)).has_value());
 }
 
@@ -1381,7 +1381,7 @@ Bytes noisy_gradient(std::uint32_t seed)
     return pixels;
 }
 
-farland::codec::ImageView big_view(const Bytes& pixels)
+deskland::codec::ImageView big_view(const Bytes& pixels)
 {
     return {pixels, big_width, big_height, std::size_t{big_width} * 4};
 }
@@ -1413,7 +1413,7 @@ void repaint_tiles(Bytes& pixels, std::uint32_t tx0, std::uint32_t ty0, std::uin
 }
 
 /// PSNR over one rectangle of two big-surface pictures.
-double psnr_rect(const farland::codec::ImageView& a, const farland::codec::ImageView& b, std::uint32_t x0,
+double psnr_rect(const deskland::codec::ImageView& a, const deskland::codec::ImageView& b, std::uint32_t x0,
                  std::uint32_t y0, std::uint32_t w, std::uint32_t h)
 {
     double sum = 0;
@@ -1443,7 +1443,7 @@ TEST_CASE("GFX: a small change goes out sharp at once instead of coarse and refi
         DynamicChannels channels{client.sink()};
         std::optional<GraphicsPipeline> pipeline;
         std::uint32_t id = 0;
-        std::optional<farland::codec::progressive::Decoder> decoder;
+        std::optional<deskland::codec::progressive::Decoder> decoder;
 
         explicit Side(std::uint32_t direct_tiles)
         {
@@ -1452,11 +1452,11 @@ TEST_CASE("GFX: a small change goes out sharp at once instead of coarse and refi
             config.avc420 = config.avc444 = config.avc444v2 = false;
             // ClearCodec off too: the point is which Progressive pass a tile gets.
             pipeline.emplace(channels, big_width, big_height, config, TileCodec::progressive,
-                             farland::server::H264Factory{},
-                             farland::server::PipelineOptions{
+                             deskland::server::H264Factory{},
+                             deskland::server::PipelineOptions{
                                  .clearcodec = false, .direct_tiles = direct_tiles, .lossless_still = false});
             id = establish(client, channels, *pipeline);
-            decoder = farland::codec::progressive::Decoder::create(big_width, big_height).value();
+            decoder = deskland::codec::progressive::Decoder::create(big_width, big_height).value();
         }
 
         void send(const Bytes& pixels)
@@ -1532,7 +1532,7 @@ TEST_CASE("GFX: tiles that keep changing go through H.264 on the Progressive sur
     config.avc444 = config.avc444v2 = false;
     GraphicsPipeline pipeline(
         channels, big_width, big_height, config, TileCodec::progressive, stub_factory,
-        farland::server::PipelineOptions{
+        deskland::server::PipelineOptions{
             .clearcodec = false, .direct_tiles = 0, .min_video_tiles = 6, .video_idle_frames = 3});
     const auto id = establish_with(client, channels, pipeline, gfx::make_capability_set(gfx::cap_version::v10_7, 0));
     CHECK(pipeline.codec() == TileCodec::progressive);
@@ -1551,7 +1551,7 @@ TEST_CASE("GFX: tiles that keep changing go through H.264 on the Progressive sur
                     continue;
                 }
                 REQUIRE(w1->codec_id == gfx::codec::avc420);
-                const auto stream = farland::codec::avc::decode_avc420(w1->bitmap_data).value();
+                const auto stream = deskland::codec::avc::decode_avc420(w1->bitmap_data).value();
                 for (const auto& region : stream.regions) {
                     seen.avc.push_back({region.rect.left, region.rect.top, region.rect.right, region.rect.bottom});
                 }

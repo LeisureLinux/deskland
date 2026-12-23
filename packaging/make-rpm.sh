@@ -6,7 +6,7 @@
 #
 #   sh packaging/make-rpm.sh [OUTPUT_DIR]
 #
-# Needs rpm-build and the build dependencies in packaging/farland.spec
+# Needs rpm-build and the build dependencies in packaging/deskland.spec
 # (ci/install-deps.sh installs them on Fedora). It makes a tarball of the
 # working tree -- not of HEAD, so an uncommitted change is packaged too --
 # and hands it to rpmbuild in a private topdir.
@@ -14,10 +14,10 @@ set -eu
 
 out=${1:-.}
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-spec="$source_dir/packaging/farland.spec"
+spec="$source_dir/packaging/deskland.spec"
 
 version=$(sed -n 's/^Version: *//p' "$spec")
-name=farland
+name=deskland
 
 top=$(mktemp -d)
 trap 'rm -rf "$top"' EXIT INT TERM
@@ -37,8 +37,8 @@ tar -C "$top" -czf "$top/SOURCES/$name-$version.tar.gz" "$name-$version"
 cp "$spec" "$top/SPECS/"
 # A snapshot build (ci/snapshot-version.sh) goes into the release, which
 # keeps the version the sources carry: 0.0.1-1.r53.gcdaa096.fc44.
-if [ -n "${FARLAND_SNAPSHOT:-}" ]; then
-    sed -i "s/^\(Release: *[0-9][0-9]*\)/\1.$FARLAND_SNAPSHOT/" "$top/SPECS/$(basename "$spec")"
+if [ -n "${DESKLAND_SNAPSHOT:-}" ]; then
+    sed -i "s/^\(Release: *[0-9][0-9]*\)/\1.$DESKLAND_SNAPSHOT/" "$top/SPECS/$(basename "$spec")"
 fi
 
 rpmbuild --define "_topdir $top" -ba "$top/SPECS/$(basename "$spec")" >"$top/build.log" 2>&1 || {

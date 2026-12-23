@@ -6,16 +6,16 @@
 // keytab is not there. The handshake itself is a live test against a real
 // KDC (docs/ROADMAP.md M7 S5).
 
-#include <farland/auth/kerberos.hpp>
-#include <farland/auth/spnego.hpp>
+#include <deskland/auth/kerberos.hpp>
+#include <deskland/auth/spnego.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <filesystem>
 #include <string>
 
-namespace kerberos = farland::auth::kerberos;
-namespace spnego = farland::auth::spnego;
+namespace kerberos = deskland::auth::kerberos;
+namespace spnego = deskland::auth::spnego;
 
 TEST_CASE("Kerberos: the identity comes from the principal", "[auth][kerberos]")
 {
@@ -45,7 +45,7 @@ TEST_CASE("Kerberos: the identity comes from the principal", "[auth][kerberos]")
 
 TEST_CASE("Kerberos: a keytab that is not there is a startup error", "[auth][kerberos]")
 {
-    const auto missing = std::filesystem::temp_directory_path() / "farland-no-such.keytab";
+    const auto missing = std::filesystem::temp_directory_path() / "deskland-no-such.keytab";
     std::filesystem::remove(missing);
 
     const auto credential = kerberos::Credential::acquire({.keytab = missing.string(), .service_principal = {}});
@@ -53,9 +53,9 @@ TEST_CASE("Kerberos: a keytab that is not there is a startup error", "[auth][ker
     // Whether the build has Kerberos decides which error, but never a crash
     // and never a credential that would refuse every client later.
     if (kerberos::available()) {
-        CHECK(credential.error().code == farland::Errc::io);
+        CHECK(credential.error().code == deskland::Errc::io);
     } else {
-        CHECK(credential.error().code == farland::Errc::unsupported);
+        CHECK(credential.error().code == deskland::Errc::unsupported);
     }
 }
 
@@ -70,7 +70,7 @@ TEST_CASE("Kerberos: a principal that is not one is refused", "[auth][kerberos]"
     const auto credential = kerberos::Credential::acquire({.keytab = {}, .service_principal = "TERMSRV/"});
     if (!credential) {
         CHECK(
-            (credential.error().code == farland::Errc::invalid_value || credential.error().code == farland::Errc::io));
+            (credential.error().code == deskland::Errc::invalid_value || credential.error().code == deskland::Errc::io));
     }
 }
 

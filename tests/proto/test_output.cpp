@@ -3,9 +3,9 @@
 
 // Fast-path output framing and bitmap updates.
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/bitmap.hpp>
-#include <farland/proto/fastpath.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/bitmap.hpp>
+#include <deskland/proto/fastpath.hpp>
 
 #include "support/bytes.hpp"
 
@@ -13,13 +13,13 @@
 
 #include <vector>
 
-namespace proto = farland::proto;
-namespace fastpath = farland::proto::fastpath;
-using farland::Errc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
-using farland::test::hex;
+namespace proto = deskland::proto;
+namespace fastpath = deskland::proto::fastpath;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
+using deskland::test::hex;
 
 namespace {
 

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-// farland-portal-probe: starts a real xdg-desktop-portal RemoteDesktop session
+// deskland-portal-probe: starts a real xdg-desktop-portal RemoteDesktop session
 // and prints what the portal granted. For trying the portal client on a
 // desktop (GNOME, KDE); it is not a test.
 
-#include <farland/base/log.hpp>
-#include <farland/platform/portal/portal_input.hpp>
-#include <farland/platform/portal/portal_session.hpp>
+#include <deskland/base/log.hpp>
+#include <deskland/platform/portal/portal_input.hpp>
+#include <deskland/platform/portal/portal_session.hpp>
 
 #include <atomic>
 #include <cerrno>
@@ -19,7 +19,7 @@
 #include <string_view>
 #include <thread>
 
-namespace portal = farland::platform::portal;
+namespace portal = deskland::platform::portal;
 using namespace std::chrono_literals;
 
 namespace {
@@ -39,10 +39,10 @@ extern "C" void on_signal(int /*signal*/)
 
 void usage()
 {
-    std::cerr << "usage: farland-portal-probe [options]\n"
+    std::cerr << "usage: deskland-portal-probe [options]\n"
                  "  --virtual            also ask for a virtual monitor\n"
                  "  --no-persist         do not ask for a restore token\n"
-                 "  --token-file PATH    restore token file (default: $XDG_STATE_HOME/farland/portal-restore-token)\n"
+                 "  --token-file PATH    restore token file (default: $XDG_STATE_HOME/deskland/portal-restore-token)\n"
                  "  --no-token           neither read nor write a restore token\n"
                  "  --embedded-cursor    do not ask for cursor metadata\n"
                  "  --timeout SECONDS    how long to wait for the dialog (default 300)\n"
@@ -126,7 +126,7 @@ int main(int argc, char** argv)
         } else if (arg == "--wait") {
             wait = true;
         } else if (arg == "--verbose") {
-            farland::log::set_level(farland::log::Level::debug);
+            deskland::log::set_level(deskland::log::Level::debug);
         } else {
             usage();
             return 2;

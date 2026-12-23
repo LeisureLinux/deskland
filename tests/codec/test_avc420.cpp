@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/error.hpp>
-#include <farland/base/hexdump.hpp>
-#include <farland/codec/avc420.hpp>
-#include <farland/codec/h264_nal.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/codec/avc420.hpp>
+#include <deskland/codec/h264_nal.hpp>
 
 #include "support/bytes.hpp"
 
@@ -16,11 +16,11 @@
 #include <span>
 #include <vector>
 
-namespace avc = farland::codec::avc;
-namespace h264 = farland::codec::h264;
-using farland::Errc;
-using farland::to_hex;
-using farland::test::hex;
+namespace avc = deskland::codec::avc;
+namespace h264 = deskland::codec::h264;
+using deskland::Errc;
+using deskland::to_hex;
+using deskland::test::hex;
 
 namespace {
 

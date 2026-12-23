@@ -5,7 +5,7 @@
 // checks at compile time that openh264_abi.hpp matches the installed release.
 // To check another release, point pkg-config at its headers.
 
-#include <farland/video/openh264_abi.hpp>
+#include <deskland/video/openh264_abi.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -16,11 +16,11 @@
 #include <wels/codec_def.h>
 #include <wels/codec_ver.h>
 
-namespace abi = farland::video::openh264::abi;
+namespace abi = deskland::video::openh264::abi;
 
-#define FARLAND_SAME_FIELD(ours, theirs, field)                                                                        \
+#define DESKLAND_SAME_FIELD(ours, theirs, field)                                                                        \
     static_assert(offsetof(ours, field) == offsetof(theirs, field), #theirs "::" #field)
-#define FARLAND_SAME_SIZE(ours, theirs) static_assert(sizeof(ours) == sizeof(theirs), #theirs)
+#define DESKLAND_SAME_SIZE(ours, theirs) static_assert(sizeof(ours) == sizeof(theirs), #theirs)
 
 // Constants.
 static_assert(abi::screen_content_real_time == SCREEN_CONTENT_REAL_TIME);
@@ -50,103 +50,103 @@ static_assert(abi::max_slices_num_tmp == MAX_SLICES_NUM_TMP);
 static_assert(std::is_same_v<abi::WelsTraceCallback, WelsTraceCallback>);
 
 // Structures the same in every supported release.
-FARLAND_SAME_SIZE(abi::OpenH264Version, OpenH264Version);
-FARLAND_SAME_FIELD(abi::OpenH264Version, OpenH264Version, uMinor);
-FARLAND_SAME_FIELD(abi::OpenH264Version, OpenH264Version, uRevision);
+DESKLAND_SAME_SIZE(abi::OpenH264Version, OpenH264Version);
+DESKLAND_SAME_FIELD(abi::OpenH264Version, OpenH264Version, uMinor);
+DESKLAND_SAME_FIELD(abi::OpenH264Version, OpenH264Version, uRevision);
 
-FARLAND_SAME_SIZE(abi::SSliceArgument, SSliceArgument);
-FARLAND_SAME_FIELD(abi::SSliceArgument, SSliceArgument, uiSliceNum);
-FARLAND_SAME_FIELD(abi::SSliceArgument, SSliceArgument, uiSliceMbNum);
-FARLAND_SAME_FIELD(abi::SSliceArgument, SSliceArgument, uiSliceSizeConstraint);
+DESKLAND_SAME_SIZE(abi::SSliceArgument, SSliceArgument);
+DESKLAND_SAME_FIELD(abi::SSliceArgument, SSliceArgument, uiSliceNum);
+DESKLAND_SAME_FIELD(abi::SSliceArgument, SSliceArgument, uiSliceMbNum);
+DESKLAND_SAME_FIELD(abi::SSliceArgument, SSliceArgument, uiSliceSizeConstraint);
 
-FARLAND_SAME_SIZE(abi::SSpatialLayerConfig, SSpatialLayerConfig);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iVideoWidth);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iVideoHeight);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, fFrameRate);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iSpatialBitrate);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iMaxSpatialBitrate);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiProfileIdc);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiLevelIdc);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iDLayerQp);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, sSliceArgument);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, bVideoSignalTypePresent);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiVideoFormat);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, bFullRange);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, bColorDescriptionPresent);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiColorPrimaries);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiTransferCharacteristics);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiColorMatrix);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, bAspectRatioPresent);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, eAspectRatio);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, sAspectRatioExtWidth);
-FARLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, sAspectRatioExtHeight);
+DESKLAND_SAME_SIZE(abi::SSpatialLayerConfig, SSpatialLayerConfig);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iVideoWidth);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iVideoHeight);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, fFrameRate);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iSpatialBitrate);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iMaxSpatialBitrate);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiProfileIdc);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiLevelIdc);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, iDLayerQp);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, sSliceArgument);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, bVideoSignalTypePresent);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiVideoFormat);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, bFullRange);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, bColorDescriptionPresent);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiColorPrimaries);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiTransferCharacteristics);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, uiColorMatrix);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, bAspectRatioPresent);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, eAspectRatio);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, sAspectRatioExtWidth);
+DESKLAND_SAME_FIELD(abi::SSpatialLayerConfig, SSpatialLayerConfig, sAspectRatioExtHeight);
 
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iUsageType);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iPicWidth);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iPicHeight);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iTargetBitrate);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iRCMode);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, fMaxFrameRate);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iTemporalLayerNum);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iSpatialLayerNum);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, sSpatialLayers);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iComplexityMode);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, uiIntraPeriod);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iNumRefFrame);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, eSpsPpsIdStrategy);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bPrefixNalAddingCtrl);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableSSEI);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bSimulcastAVC);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iPaddingFlag);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iEntropyCodingModeFlag);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableFrameSkip);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iMaxBitrate);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iMaxQp);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iMinQp);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, uiMaxNalSize);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableLongTermReference);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLTRRefNum);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLtrMarkPeriod);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iMultipleThreadIdc);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bUseLoadBalancing);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLoopFilterDisableIdc);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLoopFilterAlphaC0Offset);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLoopFilterBetaOffset);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableDenoise);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableBackgroundDetection);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableAdaptiveQuant);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableFrameCroppingFlag);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableSceneChangeDetect);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bIsLosslessLink);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iUsageType);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iPicWidth);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iPicHeight);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iTargetBitrate);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iRCMode);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, fMaxFrameRate);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iTemporalLayerNum);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iSpatialLayerNum);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, sSpatialLayers);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iComplexityMode);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, uiIntraPeriod);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iNumRefFrame);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, eSpsPpsIdStrategy);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bPrefixNalAddingCtrl);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableSSEI);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bSimulcastAVC);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iPaddingFlag);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iEntropyCodingModeFlag);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableFrameSkip);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iMaxBitrate);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iMaxQp);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iMinQp);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, uiMaxNalSize);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableLongTermReference);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLTRRefNum);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLtrMarkPeriod);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iMultipleThreadIdc);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bUseLoadBalancing);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLoopFilterDisableIdc);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLoopFilterAlphaC0Offset);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iLoopFilterBetaOffset);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableDenoise);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableBackgroundDetection);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableAdaptiveQuant);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableFrameCroppingFlag);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bEnableSceneChangeDetect);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bIsLosslessLink);
 
-FARLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, iColorFormat);
-FARLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, iStride);
-FARLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, pData);
-FARLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, iPicWidth);
-FARLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, iPicHeight);
-FARLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, uiTimeStamp);
+DESKLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, iColorFormat);
+DESKLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, iStride);
+DESKLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, pData);
+DESKLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, iPicWidth);
+DESKLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, iPicHeight);
+DESKLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, uiTimeStamp);
 
-FARLAND_SAME_SIZE(abi::SBitrateInfo, SBitrateInfo);
-FARLAND_SAME_FIELD(abi::SBitrateInfo, SBitrateInfo, iBitrate);
+DESKLAND_SAME_SIZE(abi::SBitrateInfo, SBitrateInfo);
+DESKLAND_SAME_FIELD(abi::SBitrateInfo, SBitrateInfo, iBitrate);
 
-FARLAND_SAME_SIZE(abi::SEncoderStatistics, SEncoderStatistics);
-FARLAND_SAME_FIELD(abi::SEncoderStatistics, SEncoderStatistics, uiAverageFrameQP);
-FARLAND_SAME_FIELD(abi::SEncoderStatistics, SEncoderStatistics, iStatisticsTs);
-FARLAND_SAME_FIELD(abi::SEncoderStatistics, SEncoderStatistics, iLastStatisticsFrameCount);
+DESKLAND_SAME_SIZE(abi::SEncoderStatistics, SEncoderStatistics);
+DESKLAND_SAME_FIELD(abi::SEncoderStatistics, SEncoderStatistics, uiAverageFrameQP);
+DESKLAND_SAME_FIELD(abi::SEncoderStatistics, SEncoderStatistics, iStatisticsTs);
+DESKLAND_SAME_FIELD(abi::SEncoderStatistics, SEncoderStatistics, iLastStatisticsFrameCount);
 
 // Structures that changed between releases.
 #if OPENH264_MAJOR == 2 && OPENH264_MINOR >= 3
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bFixRCOverShoot);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iIdrBitrateRatio);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bFixRCOverShoot);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, iIdrBitrateRatio);
 #endif
 
 #if OPENH264_MAJOR == 2 && OPENH264_MINOR >= 6
 using Layer = abi::SLayerBSInfo26;
-FARLAND_SAME_FIELD(Layer, SLayerBSInfo, rPsnr);
-FARLAND_SAME_SIZE(abi::SEncParamExt, SEncParamExt);
-FARLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bPsnrV);
-FARLAND_SAME_SIZE(abi::SSourcePicture, SSourcePicture);
-FARLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, bPsnrV);
+DESKLAND_SAME_FIELD(Layer, SLayerBSInfo, rPsnr);
+DESKLAND_SAME_SIZE(abi::SEncParamExt, SEncParamExt);
+DESKLAND_SAME_FIELD(abi::SEncParamExt, SEncParamExt, bPsnrV);
+DESKLAND_SAME_SIZE(abi::SSourcePicture, SSourcePicture);
+DESKLAND_SAME_FIELD(abi::SSourcePicture, SSourcePicture, bPsnrV);
 #else
 using Layer = abi::SLayerBSInfo21;
 // The library reads and writes a prefix of the 2.6 layout.
@@ -154,21 +154,21 @@ static_assert(sizeof(SEncParamExt) <= sizeof(abi::SEncParamExt));
 static_assert(sizeof(SSourcePicture) <= sizeof(abi::SSourcePicture));
 #endif
 
-FARLAND_SAME_SIZE(Layer, SLayerBSInfo);
-FARLAND_SAME_FIELD(Layer, SLayerBSInfo, uiQualityId);
-FARLAND_SAME_FIELD(Layer, SLayerBSInfo, eFrameType);
-FARLAND_SAME_FIELD(Layer, SLayerBSInfo, uiLayerType);
-FARLAND_SAME_FIELD(Layer, SLayerBSInfo, iSubSeqId);
-FARLAND_SAME_FIELD(Layer, SLayerBSInfo, iNalCount);
-FARLAND_SAME_FIELD(Layer, SLayerBSInfo, pNalLengthInByte);
-FARLAND_SAME_FIELD(Layer, SLayerBSInfo, pBsBuf);
+DESKLAND_SAME_SIZE(Layer, SLayerBSInfo);
+DESKLAND_SAME_FIELD(Layer, SLayerBSInfo, uiQualityId);
+DESKLAND_SAME_FIELD(Layer, SLayerBSInfo, eFrameType);
+DESKLAND_SAME_FIELD(Layer, SLayerBSInfo, uiLayerType);
+DESKLAND_SAME_FIELD(Layer, SLayerBSInfo, iSubSeqId);
+DESKLAND_SAME_FIELD(Layer, SLayerBSInfo, iNalCount);
+DESKLAND_SAME_FIELD(Layer, SLayerBSInfo, pNalLengthInByte);
+DESKLAND_SAME_FIELD(Layer, SLayerBSInfo, pBsBuf);
 
 using Frame = abi::SFrameBSInfo<Layer>;
-FARLAND_SAME_SIZE(Frame, SFrameBSInfo);
-FARLAND_SAME_FIELD(Frame, SFrameBSInfo, sLayerInfo);
-FARLAND_SAME_FIELD(Frame, SFrameBSInfo, eFrameType);
-FARLAND_SAME_FIELD(Frame, SFrameBSInfo, iFrameSizeInBytes);
-FARLAND_SAME_FIELD(Frame, SFrameBSInfo, uiTimeStamp);
+DESKLAND_SAME_SIZE(Frame, SFrameBSInfo);
+DESKLAND_SAME_FIELD(Frame, SFrameBSInfo, sLayerInfo);
+DESKLAND_SAME_FIELD(Frame, SFrameBSInfo, eFrameType);
+DESKLAND_SAME_FIELD(Frame, SFrameBSInfo, iFrameSizeInBytes);
+DESKLAND_SAME_FIELD(Frame, SFrameBSInfo, uiTimeStamp);
 
 TEST_CASE("openh264_abi.hpp matches the installed OpenH264 headers")
 {

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/kwin/data_control_clipboard.hpp>
-#include <farland/platform/kwin/output_management.hpp>
-#include <farland/platform/kwin/screencast.hpp>
-#include <farland/platform/kwin/wayland_connection.hpp>
+#include <deskland/platform/kwin/data_control_clipboard.hpp>
+#include <deskland/platform/kwin/output_management.hpp>
+#include <deskland/platform/kwin/screencast.hpp>
+#include <deskland/platform/kwin/wayland_connection.hpp>
 
 #include "fake_kwin.hpp"
 
@@ -21,9 +21,9 @@
 #include <variant>
 #include <vector>
 
-using namespace farland::platform::kwin;
-using farland::test::FakeKWin;
-namespace clipboard_event = farland::platform::clipboard_event;
+using namespace deskland::platform::kwin;
+using deskland::test::FakeKWin;
+namespace clipboard_event = deskland::platform::clipboard_event;
 
 namespace {
 
@@ -114,15 +114,15 @@ TEST_CASE("KWin backend: screen casting", "[kwin]")
         CHECK((*screencast)->version() >= Screencast::description_version);
         CHECK((*screencast)->has_virtual_outputs());
         const auto stream =
-            (*screencast)->stream_virtual_output("farland-0", "farland screen 1", 1280, 800, 1.0,
+            (*screencast)->stream_virtual_output("deskland-0", "deskland screen 1", 1280, 800, 1.0,
                                                  Screencast::Cursor::metadata);
         REQUIRE(stream);
         REQUIRE(pump(*connection, [&] { return stream->state() != ScreencastStream::State::pending; }));
         CHECK(stream->state() == ScreencastStream::State::created);
         const auto asked = kwin.virtual_outputs();
         REQUIRE(asked.size() == 1);
-        CHECK(asked.front().name == "farland-0");
-        CHECK(asked.front().description == "farland screen 1");
+        CHECK(asked.front().name == "deskland-0");
+        CHECK(asked.front().description == "deskland screen 1");
         CHECK(asked.front().width == 1280);
         CHECK(asked.front().height == 800);
         CHECK(asked.front().scale == 1.0);
@@ -175,15 +175,15 @@ TEST_CASE("KWin backend: laying the session out around a screen", "[kwin]")
     // out, that the layout counts as reached once KWin followed, and that
     // restoring puts back what was there. What a layout of several screens
     // ends up looking like is checked against a real KWin with
-    // farland-plasma-headless-probe (docs/PLASMA-TAKEOVER.md).
-    FakeKWin kwin(FakeKWin::Options{.output_name = "Virtual-farland-0", .width = 1280, .height = 800});
+    // deskland-plasma-headless-probe (docs/PLASMA-TAKEOVER.md).
+    FakeKWin kwin(FakeKWin::Options{.output_name = "Virtual-deskland-0", .width = 1280, .height = 800});
     const auto connection = connect(kwin);
     auto management = OutputManagement::create(*connection);
     REQUIRE(management);
     auto& outputs = **management;
-    REQUIRE(pump(*connection, [&] { return outputs.enabled("Virtual-farland-0"); }));
+    REQUIRE(pump(*connection, [&] { return outputs.enabled("Virtual-deskland-0"); }));
 
-    const std::vector<std::string> ours{"Virtual-farland-0"};
+    const std::vector<std::string> ours{"Virtual-deskland-0"};
     outputs.request_layout(ours);
     REQUIRE(pump(*connection, [&] {
         outputs.check_timeouts();
@@ -240,8 +240,8 @@ TEST_CASE("KWin backend: the clipboard through ext-data-control", "[kwin]")
     CHECK(clipboard.mime_types() == std::vector<std::string>{});
     CHECK_FALSE(clipboard.poll_event());
 
-    const auto next_event = [&]() -> std::optional<farland::platform::ClipboardEvent> {
-        std::optional<farland::platform::ClipboardEvent> event;
+    const auto next_event = [&]() -> std::optional<deskland::platform::ClipboardEvent> {
+        std::optional<deskland::platform::ClipboardEvent> event;
         pump(*connection, [&] {
             clipboard.dispatch();
             event = clipboard.poll_event();

@@ -25,13 +25,13 @@
 // Not part of `meson test`. Build and run in a release build:
 //   meson compile -C build bench-codecs && ./build/benchmarks/bench-codecs
 
-#include <farland/codec/clear.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/planar.hpp>
-#include <farland/codec/progressive.hpp>
-#include <farland/codec/rfx_common.hpp>
-#include <farland/codec/yuv.hpp>
-#include <farland/video/h264_encoder.hpp>
+#include <deskland/codec/clear.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/planar.hpp>
+#include <deskland/codec/progressive.hpp>
+#include <deskland/codec/rfx_common.hpp>
+#include <deskland/codec/yuv.hpp>
+#include <deskland/video/h264_encoder.hpp>
 
 #include <algorithm>
 #include <array>
@@ -48,11 +48,11 @@
 
 namespace {
 
-namespace progressive = farland::codec::progressive;
-namespace clear = farland::codec::clear;
-namespace planar = farland::codec::planar;
-namespace video = farland::video;
-using farland::codec::ImageView;
+namespace progressive = deskland::codec::progressive;
+namespace clear = deskland::codec::clear;
+namespace planar = deskland::codec::planar;
+namespace video = deskland::video;
+using deskland::codec::ImageView;
 
 constexpr std::uint32_t width = 1920;
 constexpr std::uint32_t height = 1080;
@@ -269,7 +269,7 @@ std::size_t total(const std::vector<std::vector<std::byte>>& streams)
 }
 
 /// Progressive in one pass, the profile a client without refinement gets.
-Result bench_progressive_single(const Image& img, const farland::codec::rfx::Quant& quant, std::string_view label)
+Result bench_progressive_single(const Image& img, const deskland::codec::rfx::Quant& quant, std::string_view label)
 {
     const std::array full{progressive::Rect{.x = 0, .y = 0, .width = width, .height = height}};
     progressive::Encoder encoder(width, height, {.quant = quant, .reduce_extrapolate = true});
@@ -292,7 +292,7 @@ Result bench_progressive_single(const Image& img, const farland::codec::rfx::Qua
 /// Progressive as the pipeline drives it: a coarse first pass, then upgrades
 /// of at most `upgrade_budget` bytes per frame until every tile is at full
 /// quality. Latency is the time until that point at `fps`.
-Result bench_progressive_refined(const Image& img, const farland::codec::rfx::Quant& quant)
+Result bench_progressive_refined(const Image& img, const deskland::codec::rfx::Quant& quant)
 {
     const std::array full{progressive::Rect{.x = 0, .y = 0, .width = width, .height = height}};
     progressive::Encoder encoder(width, height, {.quant = quant, .reduce_extrapolate = true, .refine = true});
@@ -446,12 +446,12 @@ std::vector<Result> bench_h264(const std::vector<Image>& frames, std::uint32_t c
         std::printf("    (no H.264 encoder: %s)\n", encoder.error().message().c_str());
         return {};
     }
-    farland::codec::Yuv420Frame yuv(config.width, config.height);
+    deskland::codec::Yuv420Frame yuv(config.width, config.height);
     std::size_t bytes = 0;
     double encode_ms = 0;
     double worst_ms = 0;
     for (const Image& f : frames) {
-        farland::codec::bgrx_to_yuv420(f.view(), yuv);
+        deskland::codec::bgrx_to_yuv420(f.view(), yuv);
         const double t0 = now_ms();
         const auto out = (*encoder)->encode(yuv.view());
         const double dt = now_ms() - t0;
@@ -583,7 +583,7 @@ void text_at_two_megabit()
 
 int main()
 {
-    std::printf("farland codec benchmark (M5 exit), %u x %u at %u fps\n", width, height, fps);
+    std::printf("deskland codec benchmark (M5 exit), %u x %u at %u fps\n", width, height, fps);
 
     std::vector<Image> video_frames;
     video_frames.reserve(30);

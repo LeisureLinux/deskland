@@ -6,11 +6,11 @@
 // server's TouchInput validates it and the InputTranslator turns it into
 // InputSink calls, as the session does.
 
-#include <farland/channels/drdynvc.hpp>
-#include <farland/channels/rdpei.hpp>
-#include <farland/channels/svc.hpp>
-#include <farland/platform/input_translator.hpp>
-#include <farland/server/touch_input.hpp>
+#include <deskland/channels/drdynvc.hpp>
+#include <deskland/channels/rdpei.hpp>
+#include <deskland/channels/svc.hpp>
+#include <deskland/platform/input_translator.hpp>
+#include <deskland/server/touch_input.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -20,13 +20,13 @@
 #include <variant>
 #include <vector>
 
-namespace dyn = farland::channels::drdynvc;
-namespace rdpei = farland::channels::rdpei;
-namespace svc = farland::channels::svc;
-namespace te = farland::server::touch_event;
-using farland::server::DynamicChannels;
-using farland::server::TouchEvent;
-using farland::server::TouchInput;
+namespace dyn = deskland::channels::drdynvc;
+namespace rdpei = deskland::channels::rdpei;
+namespace svc = deskland::channels::svc;
+namespace te = deskland::server::touch_event;
+using deskland::server::DynamicChannels;
+using deskland::server::TouchEvent;
+using deskland::server::TouchInput;
 using Bytes = std::vector<std::byte>;
 using Calls = std::vector<std::string>;
 
@@ -76,7 +76,7 @@ private:
     svc::Reassembler reassembler_{std::size_t{1} << 20U};
 };
 
-class RecordingSink final : public farland::platform::InputSink {
+class RecordingSink final : public deskland::platform::InputSink {
 public:
     explicit RecordingSink(bool touch) : touch_(touch) {}
 
@@ -150,7 +150,7 @@ struct Harness {
         channels.start();
         static_cast<void>(client.take());
         send(channels, dyn::CapsResponse{dyn::version3});
-        REQUIRE(std::holds_alternative<farland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
+        REQUIRE(std::holds_alternative<deskland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
         input.emplace(channels);
         const auto requests = client.take();
         REQUIRE(requests.size() == 1);
@@ -212,7 +212,7 @@ struct Harness {
     Client client;
     DynamicChannels channels{client.sink()};
     RecordingSink sink;
-    farland::platform::InputTranslator translator{sink};
+    deskland::platform::InputTranslator translator{sink};
     std::optional<TouchInput> input;
     std::uint32_t id = 0;
 };

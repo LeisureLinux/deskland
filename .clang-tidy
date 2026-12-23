@@ -29,5 +29,5 @@ Checks: >
   -readability-function-cognitive-complexity,
   -readability-uppercase-literal-suffix
 WarningsAsErrors: "*"
-HeaderFilterRegex: "src/farland/.*"
+HeaderFilterRegex: "src/deskland/.*"
 FormatStyle: file

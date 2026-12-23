@@ -14,10 +14,10 @@
 #include <thread>
 #include <vector>
 
-using farland::app::Desktop;
-using farland::app::DesktopInput;
-using farland::app::InputThread;
-namespace proto = farland::proto;
+using deskland::app::Desktop;
+using deskland::app::DesktopInput;
+using deskland::app::InputThread;
+namespace proto = deskland::proto;
 
 namespace {
 
@@ -25,7 +25,7 @@ constexpr std::uint16_t scancode_a = 0x1E;
 constexpr std::uint32_t key_a = 30;  ///< KEY_A
 
 /// Records what reaches the compositor, and on which thread.
-class RecordingSink final : public farland::platform::InputSink {
+class RecordingSink final : public deskland::platform::InputSink {
 public:
     void key(std::uint32_t code, bool pressed) override { add(std::format("key {} {}", code, pressed ? 1 : 0)); }
     void pointer_motion_absolute(double x, double y) override { add(std::format("abs {} {}", x, y)); }
@@ -65,7 +65,7 @@ private:
 class FakeInput final : public DesktopInput {
 public:
     explicit FakeInput(RecordingSink& sink) : sink_(sink) {}
-    [[nodiscard]] farland::platform::InputSink& sink() override { return sink_; }
+    [[nodiscard]] deskland::platform::InputSink& sink() override { return sink_; }
     [[nodiscard]] std::vector<int> fds() const override { return {}; }
     void dispatch() override {}
     [[nodiscard]] bool closed() const override { return false; }
@@ -85,9 +85,9 @@ public:
             keep_input(std::make_unique<FakeInput>(sink));
         }
     }
-    [[nodiscard]] farland::platform::FrameSource& frames() override { std::abort(); }
-    [[nodiscard]] farland::platform::CursorSource* cursor() override { return nullptr; }
-    [[nodiscard]] farland::platform::InputSink& input() override { return sink; }
+    [[nodiscard]] deskland::platform::FrameSource& frames() override { std::abort(); }
+    [[nodiscard]] deskland::platform::CursorSource* cursor() override { return nullptr; }
+    [[nodiscard]] deskland::platform::InputSink& input() override { return sink; }
     [[nodiscard]] std::vector<int> dispatch_fds() const override { return {}; }
     void dispatch() override {}
     [[nodiscard]] bool closed() const override { return false; }

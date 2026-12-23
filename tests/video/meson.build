@@ -7,7 +7,7 @@ unit_test_sources += files(
   'test_h264_bitstream.cpp',
   'test_h264_encoder.cpp',
 )
-unit_test_deps += farland_video_dep
+unit_test_deps += deskland_video_dep
 
 # Where OpenH264's headers are installed, check openh264_abi.hpp against them.
 openh264_headers = dependency('openh264', required: false)
@@ -17,17 +17,17 @@ if openh264_headers.found()
 endif
 
 # VA-API: the tests make dmabufs through libva itself and, with GBM, through
-# GBM. The benchmark is run by hand (farland-vaapi-bench --help).
+# GBM. The benchmark is run by hand (deskland-vaapi-bench --help).
 if have_vaapi
   vaapi_test_args = []
-  vaapi_test_deps = [farland_video_dep, libva_dep, libva_drm_dep]
+  vaapi_test_deps = [deskland_video_dep, libva_dep, libva_drm_dep]
   test_gbm_dep = dependency('gbm', required: false, include_type: 'system')
   if test_gbm_dep.found()
     vaapi_test_args += '-DFARLAND_TEST_HAVE_GBM=1'
     vaapi_test_deps += test_gbm_dep
   endif
   vaapi_test_source_lib = static_library(
-    'farland-vaapi-test-source',
+    'deskland-vaapi-test-source',
     'vaapi_test_source.cpp',
     cpp_args: vaapi_test_args,
     dependencies: vaapi_test_deps,
@@ -37,9 +37,9 @@ if have_vaapi
   unit_test_deps += vaapi_test_source_dep
 
   executable(
-    'farland-vaapi-bench',
+    'deskland-vaapi-bench',
     'vaapi_bench.cpp',
-    dependencies: [vaapi_test_source_dep, farland_codec_dep],
+    dependencies: [vaapi_test_source_dep, deskland_codec_dep],
   )
 endif
 
@@ -48,7 +48,7 @@ endif
 # run by hand (see the top of nvenc_bench.cpp).
 if have_nvenc
   nvenc_test_args = []
-  nvenc_test_deps = [farland_video_dep]
+  nvenc_test_deps = [deskland_video_dep]
   nvenc_gbm_dep = dependency('gbm', required: false, include_type: 'system')
   nvenc_egl_dep = dependency('egl', required: false, include_type: 'system')
   if nvenc_gbm_dep.found() and nvenc_egl_dep.found()
@@ -56,7 +56,7 @@ if have_nvenc
     nvenc_test_deps += [nvenc_gbm_dep, nvenc_egl_dep]
   endif
   nvenc_test_source_lib = static_library(
-    'farland-nvenc-test-source',
+    'deskland-nvenc-test-source',
     'nvenc_test_source.cpp',
     cpp_args: nvenc_test_args,
     dependencies: nvenc_test_deps,
@@ -80,8 +80,8 @@ if have_nvenc
   endif
 
   executable(
-    'farland-nvenc-bench',
+    'deskland-nvenc-bench',
     'nvenc_bench.cpp',
-    dependencies: [nvenc_test_source_dep, farland_codec_dep],
+    dependencies: [nvenc_test_source_dep, deskland_codec_dep],
   )
 endif

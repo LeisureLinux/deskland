@@ -4,9 +4,9 @@
 // The H.264 header code behind the hardware encoders: bit I/O, parameter
 // sets, VUI replacement, slice QPs and access unit assembly.
 
-#include <farland/base/error.hpp>
-#include <farland/codec/h264_nal.hpp>
-#include <farland/video/h264_bitstream.hpp>
+#include <deskland/base/error.hpp>
+#include <deskland/codec/h264_nal.hpp>
+#include <deskland/video/h264_bitstream.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -17,10 +17,10 @@
 #include <span>
 #include <vector>
 
-namespace video = farland::video;
-namespace bits = farland::video::bitstream;
-namespace h264 = farland::codec::h264;
-using farland::Errc;
+namespace video = deskland::video;
+namespace bits = deskland::video::bitstream;
+namespace h264 = deskland::codec::h264;
+using deskland::Errc;
 
 namespace {
 

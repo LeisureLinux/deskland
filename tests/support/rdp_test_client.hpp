@@ -3,10 +3,10 @@
 
 #pragma once
 
-#include <farland/auth/tls.hpp>
-#include <farland/proto/client_info.hpp>
-#include <farland/proto/fastpath.hpp>
-#include <farland/proto/save_session_info.hpp>
+#include <deskland/auth/tls.hpp>
+#include <deskland/proto/client_info.hpp>
+#include <deskland/proto/fastpath.hpp>
+#include <deskland/proto/save_session_info.hpp>
 
 #include <cstdint>
 #include <optional>
@@ -14,11 +14,11 @@
 #include <utility>
 #include <vector>
 
-/// A scripted RDP client for end-to-end tests of multi-session (farlandd,
-/// farland-agent): TCP or a socket pair, X.224 and TLS with NLA, or the
+/// A scripted RDP client for end-to-end tests of multi-session (desklandd,
+/// deskland-agent): TCP or a socket pair, X.224 and TLS with NLA, or the
 /// plaintext stream after them; activation with bitmap updates, planar
 /// decoding into a canvas, input, and what the server says at the end.
-namespace farland::test {
+namespace deskland::test {
 
 using Bytes = std::vector<std::byte>;
 
@@ -100,4 +100,4 @@ private:
     bool ended_ = false;
 };
 
-}  // namespace farland::test
+}  // namespace deskland::test

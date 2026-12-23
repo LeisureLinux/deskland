@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
+# SPDX-License-Identifier: Apache-2.0
+#
+# Arch packages do not enable or start services, and do not write into /etc
+# behind the administrator's back, so this only says what to do. The Debian
+# and RPM packages of the same software do both, because that is what those
+# distributions expect of a service package.
+
+post_install() {
+    cat <<'EOF'
+deskland is installed. To run the multi-session daemon:
+
+  install -Dm644 /usr/share/deskland/deskland.toml /etc/deskland/deskland.toml
+  $EDITOR /etc/deskland/deskland.toml            # pick the desktop, at least
+  systemctl enable --now desklandd.service      # port 3389
+  desklandctl passwd                            # enrol yourself
+
+deskland-server serves one desktop without the daemon; see the README.
+EOF
+}
+
+post_upgrade() {
+    # desklandd and the agents speak the broker protocol to each other, so
+    # both ends should be this version. Sessions and their clients survive
+    # the restart (docs/ROADMAP.md M7).
+    if systemctl is-active --quiet desklandd.service; then
+        echo 'Restart desklandd to run the new version: systemctl try-restart desklandd.service'
+    fi
+}
+
+post_remove() {
+    echo 'desklandd left /etc/deskland and /var/lib/deskland (its certificate, users and sessions) behind.'
+}

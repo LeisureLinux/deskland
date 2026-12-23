@@ -37,14 +37,14 @@ jobs:
       - name: Test
         run: meson test -C build --print-errorlogs
       - name: Run the release binary
-        run: ./build/apps/farland-server --fingerprint
+        run: ./build/apps/deskland-server --fingerprint
       - name: Build the Debian package
         run: |
           sudo apt-get install -y --no-install-recommends dpkg-dev file
-          FARLAND_SNAPSHOT=$(sh ci/snapshot-version.sh) sh packaging/make-deb.sh build "$RUNNER_TEMP/pkg"
+          DESKLAND_SNAPSHOT=$(sh ci/snapshot-version.sh) sh packaging/make-deb.sh build "$RUNNER_TEMP/pkg"
       - uses: actions/upload-artifact@v7
         with:
-          name: farland-deb
+          name: deskland-deb
           path: ${{ runner.temp }}/pkg/*.deb
           retention-days: 14
 
@@ -64,9 +64,9 @@ jobs:
       - name: Install the build dependencies from the spec
         run: |
           dnf install -y rpm-build dnf-command\(builddep\)
-          dnf builddep -y packaging/farland.spec
+          dnf builddep -y packaging/deskland.spec
       - name: Build the RPM
-        run: FARLAND_SNAPSHOT=$(sh ci/snapshot-version.sh) sh packaging/make-rpm.sh "$RUNNER_TEMP/pkg"
+        run: DESKLAND_SNAPSHOT=$(sh ci/snapshot-version.sh) sh packaging/make-rpm.sh "$RUNNER_TEMP/pkg"
       - name: Show what the package holds
         run: |
           package=$(find "$RUNNER_TEMP/pkg" -name '*.rpm' | head -1)
@@ -74,7 +74,7 @@ jobs:
           rpm -qpl "$package"
       - uses: actions/upload-artifact@v7
         with:
-          name: farland-rpm
+          name: deskland-rpm
           path: ${{ runner.temp }}/pkg/*.rpm
           retention-days: 14
 
@@ -107,7 +107,7 @@ jobs:
         run: |
           work=$RUNNER_TEMP/srcinfo
           mkdir -p "$work"
-          cp packaging/aur/PKGBUILD packaging/aur/farland.install "$work/"
+          cp packaging/aur/PKGBUILD packaging/aur/deskland.install "$work/"
           chown -R builder "$work"
           su builder -c "cd '$work' && makepkg --printsrcinfo" > "$work/.SRCINFO"
           nopkgver() { sed '/^[[:space:]]*pkgver = /d' "$1"; }
@@ -122,7 +122,7 @@ jobs:
           # pointing at the public repository, which is what the AUR needs.
           work=$RUNNER_TEMP/aur
           mkdir -p "$work"
-          cp packaging/aur/PKGBUILD packaging/aur/farland.install "$work/"
+          cp packaging/aur/PKGBUILD packaging/aur/deskland.install "$work/"
           # A branch of its own, because a clone of a repository sitting
           # at a detached HEAD need not carry that commit.
           git branch -f ci-build HEAD
@@ -136,7 +136,7 @@ jobs:
           pacman -Qlp "$package"
       - uses: actions/upload-artifact@v7
         with:
-          name: farland-aur
+          name: deskland-aur
           path: ${{ runner.temp }}/aur/*.pkg.tar.*
           retention-days: 14
 
@@ -148,7 +148,7 @@ jobs:
     needs: [build, rpm, aur]
     if: >-
       github.event_name == 'push' &&
-      github.repository == 'mKenfenheuer/farland' &&
+      github.repository == 'mKenfenheuer/deskland' &&
       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
     runs-on: ubuntu-latest
     permissions:
@@ -194,12 +194,12 @@ jobs:
             # shellcheck disable=SC2086 # one argument per package
             gh release upload "$tag" $packages --clobber
             # Every package name carries its build's version, so the last
-            # build's stay unless they go: farland's own, which are the
-            # assets named farland*, and not the compositor packages that
+            # build's stay unless they go: deskland's own, which are the
+            # assets named deskland*, and not the compositor packages that
             # workflow puts beside them. After the upload, so the release
             # is never without a package.
             new=$(for p in $packages; do basename "$p"; done)
-            gh release view "$tag" --json assets --jq '.assets[].name' | grep '^farland' |
+            gh release view "$tag" --json assets --jq '.assets[].name' | grep '^deskland' |
               while read -r asset; do
                 if ! echo "$new" | grep -qxF "$asset"; then
                   gh release delete-asset "$tag" "$asset" --yes

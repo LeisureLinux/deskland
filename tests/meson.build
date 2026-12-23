@@ -2,17 +2,17 @@
 # SPDX-License-Identifier: Apache-2.0
 
 test_support_lib = static_library(
-  'farland-test-support',
+  'deskland-test-support',
   'support/bytes.cpp',
   'support/client_pdus.cpp',
   'support/transcript.cpp',
-  dependencies: farland_proto_dep,
+  dependencies: deskland_proto_dep,
 )
 
 test_support_dep = declare_dependency(
   link_with: test_support_lib,
   include_directories: include_directories('.'),
-  dependencies: farland_proto_dep,
+  dependencies: deskland_proto_dep,
 )
 
 # Each library's test directory appends its sources and dependencies here.
@@ -42,19 +42,19 @@ subdir('apps')
 # arguments come before a target's own, so this cancels it.
 unit_test_args = [
   '-DFARLAND_TEST_DATA_DIR="@0@"'.format(meson.current_source_dir() / 'data'),
-  # data/farland.toml, the file the package installs as /etc/farland/farland.toml.
+  # data/deskland.toml, the file the package installs as /etc/deskland/deskland.toml.
   '-DFARLAND_SOURCE_DATA_DIR="@0@"'.format(meson.project_source_root() / 'data'),
 ]
 unit_test_args += cxx.get_supported_arguments('-fstrict-overflow')
 
 unit_tests = executable(
-  'farland-unit-tests',
+  'deskland-unit-tests',
   unit_test_sources,
   dependencies: unit_test_deps,
   cpp_args: unit_test_args,
 )
 
-# The privilege-separation test starts farland-server as the network process.
+# The privilege-separation test starts deskland-server as the network process.
 test(
   'unit',
   unit_tests,
@@ -63,9 +63,9 @@ test(
   # builds on small CI machines).
   timeout: 300,
   env: {
-    'FARLAND_SERVER': farland_server_exe.full_path(),
-    'FARLAND_DAEMON': farlandd_exe.full_path(),
-    'FARLAND_AGENT': farland_agent_exe.full_path(),
+    'DESKLAND_SERVER': deskland_server_exe.full_path(),
+    'DESKLAND_DAEMON': desklandd_exe.full_path(),
+    'DESKLAND_AGENT': deskland_agent_exe.full_path(),
   },
-  depends: [farland_server_exe, farlandd_exe, farland_agent_exe],
+  depends: [deskland_server_exe, desklandd_exe, deskland_agent_exe],
 )

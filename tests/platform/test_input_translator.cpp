@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/input_translator.hpp>
+#include <deskland/platform/input_translator.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -11,8 +11,8 @@
 #include <utility>
 #include <vector>
 
-namespace platform = farland::platform;
-namespace proto = farland::proto;
+namespace platform = deskland::platform;
+namespace proto = deskland::proto;
 namespace kbd = proto::kbd_flags;
 namespace ptr = proto::ptr_flags;
 namespace ptrx = proto::ptrx_flags;

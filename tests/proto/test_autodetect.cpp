@@ -4,17 +4,17 @@
 // Auto-detect and heartbeat messages, [MS-RDPBCGR] 2.2.14 and 2.2.16. The
 // spec has no example bytes; these follow the field tables.
 
-#include <farland/proto/autodetect.hpp>
+#include <deskland/proto/autodetect.hpp>
 
 #include "support/bytes.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
-namespace ad = farland::proto::autodetect;
-using farland::Errc;
-using farland::Reader;
-using farland::Writer;
-using namespace farland::test::literals;
+namespace ad = deskland::proto::autodetect;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::Writer;
+using namespace deskland::test::literals;
 
 namespace {
 

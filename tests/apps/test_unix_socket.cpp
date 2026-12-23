@@ -15,11 +15,11 @@
 #include <unistd.h>
 #include <utility>
 
-using farland::Errc;
-using farland::UniqueFd;
-using farland::app::peer_credentials;
-using farland::app::receive_message;
-using farland::app::send_message;
+using deskland::Errc;
+using deskland::UniqueFd;
+using deskland::app::peer_credentials;
+using deskland::app::receive_message;
+using deskland::app::send_message;
 
 namespace {
 

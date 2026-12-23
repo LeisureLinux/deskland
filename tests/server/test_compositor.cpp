@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/server/compositor.hpp>
+#include <deskland/server/compositor.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -9,10 +9,10 @@
 #include <optional>
 #include <vector>
 
-using farland::codec::ImageView;
-using farland::server::Compositor;
-using farland::server::DisplayLayout;
-using farland::server::ScaledPicture;
+using deskland::codec::ImageView;
+using deskland::server::Compositor;
+using deskland::server::DisplayLayout;
+using deskland::server::ScaledPicture;
 using Bytes = std::vector<std::byte>;
 
 namespace {

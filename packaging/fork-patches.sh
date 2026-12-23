@@ -7,7 +7,7 @@
 #
 #   sh packaging/fork-patches.sh FORK_DIR OUT_DIR [BASE_HINT]
 #
-# The fork is a clone of the compositor with farland's commits on top of an
+# The fork is a clone of the compositor with deskland's commits on top of an
 # upstream release tag. The patches are everything between that tag and the
 # branch's HEAD.
 #

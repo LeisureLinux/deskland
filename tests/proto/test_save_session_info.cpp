@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/proto/save_session_info.hpp>
+#include <deskland/proto/save_session_info.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
 #include <vector>
 
-using namespace farland;
-using namespace farland::proto;
+using namespace deskland;
+using namespace deskland::proto;
 
 namespace {
 
@@ -37,7 +37,7 @@ Result<LogonInfoExtended> decode_all(std::span<const std::byte> bytes)
     Reader r(bytes);
     auto info = decode_save_session_info(r);
     if (info) {
-        FARLAND_TRY_VOID(r.expect_end("Save Session Info"));
+        DESKLAND_TRY_VOID(r.expect_end("Save Session Info"));
     }
     return info;
 }

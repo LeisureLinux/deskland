@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/audin.hpp>
-#include <farland/channels/drdynvc.hpp>
-#include <farland/channels/rdpsnd.hpp>
-#include <farland/channels/svc.hpp>
-#include <farland/server/audio_input.hpp>
-#include <farland/server/audio_playback.hpp>
-#include <farland/server/dynamic_channels.hpp>
+#include <deskland/channels/audin.hpp>
+#include <deskland/channels/drdynvc.hpp>
+#include <deskland/channels/rdpsnd.hpp>
+#include <deskland/channels/svc.hpp>
+#include <deskland/server/audio_input.hpp>
+#include <deskland/server/audio_playback.hpp>
+#include <deskland/server/dynamic_channels.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -18,15 +18,15 @@
 #include <numbers>
 #include <vector>
 
-namespace rdpsnd = farland::channels::rdpsnd;
-namespace audin = farland::channels::audin;
-namespace dyn = farland::channels::drdynvc;
-namespace svc = farland::channels::svc;
-namespace pe = farland::server::playback_event;
-namespace ie = farland::server::input_event;
-using farland::server::AudioInput;
-using farland::server::AudioPlayback;
-using farland::server::AudioPlaybackOptions;
+namespace rdpsnd = deskland::channels::rdpsnd;
+namespace audin = deskland::channels::audin;
+namespace dyn = deskland::channels::drdynvc;
+namespace svc = deskland::channels::svc;
+namespace pe = deskland::server::playback_event;
+namespace ie = deskland::server::input_event;
+using deskland::server::AudioInput;
+using deskland::server::AudioPlayback;
+using deskland::server::AudioPlaybackOptions;
 using Clock = std::chrono::steady_clock;
 using Bytes = std::vector<std::byte>;
 using std::chrono::milliseconds;
@@ -34,7 +34,7 @@ using std::chrono::milliseconds;
 namespace {
 
 /// Stands in for Opus: one byte per packet, and it remembers the bitrate.
-class FakeEncoder final : public farland::audio::Encoder {
+class FakeEncoder final : public deskland::audio::Encoder {
 public:
     FakeEncoder(std::size_t samples, std::uint32_t* bitrate) : samples_(samples), bitrate_(bitrate) {}
     [[nodiscard]] std::size_t packet_samples() const noexcept override { return samples_; }
@@ -59,8 +59,8 @@ struct Client {
         AudioPlaybackOptions options;
         if (opus) {
             options.make_opus =
-                [this](farland::audio::PcmFormat format, milliseconds duration,
-                       std::uint32_t rate) -> farland::Result<std::unique_ptr<farland::audio::Encoder>> {
+                [this](deskland::audio::PcmFormat format, milliseconds duration,
+                       std::uint32_t rate) -> deskland::Result<std::unique_ptr<deskland::audio::Encoder>> {
                 bitrate = rate;
                 return std::make_unique<FakeEncoder>(format.samples(duration), &bitrate);
             };
@@ -100,7 +100,7 @@ void negotiate(AudioPlayback& playback, Client& client, Clock::time_point now, s
     REQUIRE(playback.receive(rdpsnd::encode_client_pdu(rdpsnd::TrainingConfirm{training.timestamp, 0}), now));
 }
 
-std::vector<std::int16_t> tone(const farland::audio::PcmFormat& format, milliseconds duration)
+std::vector<std::int16_t> tone(const deskland::audio::PcmFormat& format, milliseconds duration)
 {
     std::vector<std::int16_t> samples(format.samples(duration));
     for (std::size_t i = 0; i < samples.size(); ++i) {
@@ -131,7 +131,7 @@ TEST_CASE("Audio output picks the format by quality mode ([MS-RDPEA] 3.1.1.4)")
         auto playback = client.playback(true);
         negotiate(playback, client, now, rdpsnd::quality::dynamic, {48000, 44100}, true);
         const auto ready = std::get<pe::Ready>(playback.poll_event().value());
-        CHECK(ready.capture == farland::audio::PcmFormat{48000, 2});
+        CHECK(ready.capture == deskland::audio::PcmFormat{48000, 2});
         CHECK(ready.codec.starts_with("Opus"));
         CHECK(client.bitrate == 96000);
         playback.set_bandwidth(1000);
@@ -150,7 +150,7 @@ TEST_CASE("Audio output picks the format by quality mode ([MS-RDPEA] 3.1.1.4)")
         Client client;
         auto playback = client.playback(true);
         negotiate(playback, client, now, rdpsnd::quality::dynamic, {44100}, false);
-        CHECK(std::get<pe::Ready>(playback.poll_event().value()).capture == farland::audio::PcmFormat{44100, 2});
+        CHECK(std::get<pe::Ready>(playback.poll_event().value()).capture == deskland::audio::PcmFormat{44100, 2});
     }
 }
 
@@ -222,7 +222,7 @@ namespace {
 /// the session thread is busy for `stall` ticks (encoding a frame, say) and
 /// then pushes what the capture held meanwhile at once. Returns the totals.
 template <typename Delay>
-farland::server::PlaybackStats play_to(Delay delay, int seconds, int stall_every = 0, int stall = 0)
+deskland::server::PlaybackStats play_to(Delay delay, int seconds, int stall_every = 0, int stall = 0)
 {
     auto now = Clock::now();
     Client client;
@@ -237,7 +237,7 @@ farland::server::PlaybackStats play_to(Delay delay, int seconds, int stall_every
     std::multimap<Clock::time_point, Sent> confirms;  // by when the client confirms
     int sent = 0;
     int held = 0;
-    farland::server::PlaybackStats total;
+    deskland::server::PlaybackStats total;
     for (int tick = 0; tick < seconds * 50; ++tick) {
         now += milliseconds(20);
         while (!confirms.empty() && confirms.begin()->first <= now) {
@@ -337,7 +337,7 @@ struct DvcClient {
     svc::Reassembler reassembler{std::size_t{1} << 20U};
     std::deque<Bytes> messages;
 
-    farland::server::DynamicChannels::SendChunk sink()
+    deskland::server::DynamicChannels::SendChunk sink()
     {
         return [this](std::span<const std::byte> chunk) { chunks.emplace_back(chunk.begin(), chunk.end()); };
     }
@@ -354,7 +354,7 @@ struct DvcClient {
     }
 };
 
-void send(farland::server::DynamicChannels& channels, const dyn::ClientPdu& pdu)
+void send(deskland::server::DynamicChannels& channels, const dyn::ClientPdu& pdu)
 {
     for (const auto& chunk : svc::encode_chunks(dyn::encode_client_pdu(pdu))) {
         REQUIRE(channels.receive(chunk).has_value());
@@ -362,7 +362,7 @@ void send(farland::server::DynamicChannels& channels, const dyn::ClientPdu& pdu)
 }
 
 /// Feeds the channels' events to `input`.
-void pump(farland::server::DynamicChannels& channels, AudioInput& input)
+void pump(deskland::server::DynamicChannels& channels, AudioInput& input)
 {
     while (auto event = channels.poll_event()) {
         input.handle(*event);
@@ -374,7 +374,7 @@ void pump(farland::server::DynamicChannels& channels, AudioInput& input)
 TEST_CASE("Audio input opens AUDIO_INPUT and delivers samples ([MS-RDPEAI] 3.1.3)")
 {
     DvcClient client;
-    farland::server::DynamicChannels channels(client.sink());
+    deskland::server::DynamicChannels channels(client.sink());
     channels.start();
     static_cast<void>(client.take());
     send(channels, dyn::CapsResponse{dyn::version3});
@@ -394,10 +394,10 @@ TEST_CASE("Audio input opens AUDIO_INPUT and delivers samples ([MS-RDPEAI] 3.1.3
         pump(channels, input);
     };
     client_pdu(audin::Version{2});
-    client_pdu(audin::Formats{{farland::channels::rdpsnd::pcm_format(48000, 1)}});
+    client_pdu(audin::Formats{{deskland::channels::rdpsnd::pcm_format(48000, 1)}});
     client_pdu(audin::FormatChange{0});
     client_pdu(audin::OpenReply{0});
-    CHECK(std::get<ie::Opened>(input.poll_event().value()).format == farland::audio::PcmFormat{48000, 1});
+    CHECK(std::get<ie::Opened>(input.poll_event().value()).format == deskland::audio::PcmFormat{48000, 1});
     const Bytes data{std::byte{0x01}, std::byte{0x80}, std::byte{0xFF}, std::byte{0x7F}};
     client_pdu(audin::Data{data});
     CHECK(std::get<ie::Samples>(input.poll_event().value()).samples == std::vector<std::int16_t>{-32767, 32767});

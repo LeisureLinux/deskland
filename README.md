@@ -1,15 +1,15 @@
-# farland
+# deskland
 
 **A Remote Desktop Protocol server for Linux and Wayland.** Connect to a
 Linux machine with the Remote Desktop client you already have — Microsoft's
 mstsc or Windows App, FreeRDP, or any other RDP client — and get a Wayland
 desktop: your own, or a headless one that exists only for the connection.
 
-farland is written in C++ on its own sans-IO protocol core, and is meant to
+deskland is written in C++ on its own sans-IO protocol core, and is meant to
 succeed FreeRDP's server as the RDP stack on Linux.
 
 ```
-mstsc / Windows App / FreeRDP  ──RDP──▶  farlandd  ──▶  a desktop per user
+mstsc / Windows App / FreeRDP  ──RDP──▶  desklandd  ──▶  a desktop per user
                                                         (GNOME, Plasma, sway,
                                                          labwc, cage)
 ```
@@ -21,11 +21,11 @@ mstsc / Windows App / FreeRDP  ──RDP──▶  farlandd  ──▶  a deskto
 A whole GNOME desktop, with nothing to install but Docker or Podman:
 
 ```sh
-docker run -d --name farland-gnome --privileged --tmpfs /run --tmpfs /run/lock --shm-size 2g \
-    -p 3389:3389 -e FARLAND_USER=alice -e FARLAND_PASSWORD=secret \
-    -v farland-home:/home -v farland-state:/var/lib/farland \
-    -v farland-systemd:/var/lib/systemd -v farland-accounts:/var/lib/AccountsService \
-    ghcr.io/mkenfenheuer/farland-gnome
+docker run -d --name deskland-gnome --privileged --tmpfs /run --tmpfs /run/lock --shm-size 2g \
+    -p 3389:3389 -e DESKLAND_USER=alice -e DESKLAND_PASSWORD=secret \
+    -v deskland-home:/home -v deskland-state:/var/lib/deskland \
+    -v deskland-systemd:/var/lib/systemd -v deskland-accounts:/var/lib/AccountsService \
+    ghcr.io/mkenfenheuer/deskland-gnome
 ```
 
 Then connect to `localhost` as `alice` with the password `secret`: in mstsc
@@ -34,7 +34,7 @@ or Windows App, or with
 The first connection takes 10–20 seconds while GDM starts the session.
 
 - **Podman:** the same command with `podman` (a rootful machine on macOS).
-- **Plasma:** `ghcr.io/mkenfenheuer/farland-plasma` instead. It needs a GPU
+- **Plasma:** `ghcr.io/mkenfenheuer/deskland-plasma` instead. It needs a GPU
   render node, which any Linux host with a GPU has; on a Mac, Podman's
   libkrun machine has one and Docker Desktop does not.
 - **More:** a compose file that runs both, adding software, and a test
@@ -45,24 +45,24 @@ The first connection takes 10–20 seconds while GDM starts the session.
 
 On Debian or Ubuntu (amd64), install the package from the latest build of
 main, here with the [GitHub CLI](https://cli.github.com), or from the
-[continuous release](https://github.com/mKenfenheuer/farland/releases/tag/continuous):
+[continuous release](https://github.com/mKenfenheuer/deskland/releases/tag/continuous):
 
 ```sh
-gh release download continuous -R mKenfenheuer/farland -p 'farland_*_amd64.deb'
-sudo apt install ./farland_*_amd64.deb
+gh release download continuous -R mKenfenheuer/deskland -p 'deskland_*_amd64.deb'
+sudo apt install ./deskland_*_amd64.deb
 ```
 
-The package starts `farlandd` on port 3389. Tell it which desktop to give
+The package starts `desklandd` on port 3389. Tell it which desktop to give
 each user, then enrol yourself:
 
 ```sh
 # GNOME
-sudo sed -i 's/^# gdm_display = "seat"/gdm_display = "headless"/' /etc/farland/farland.toml
+sudo sed -i 's/^# gdm_display = "seat"/gdm_display = "headless"/' /etc/deskland/deskland.toml
 # Plasma
-sudo sed -i 's/^desktop = "gnome"/desktop = "plasma"/' /etc/farland/farland.toml
+sudo sed -i 's/^desktop = "gnome"/desktop = "plasma"/' /etc/deskland/deskland.toml
 
-sudo systemctl restart farlandd
-farlandctl passwd        # as each user who may log in; asks for the account's password
+sudo systemctl restart desklandd
+desklandctl passwd        # as each user who may log in; asks for the account's password
 ```
 
 Then connect from another machine with your account name and password, to
@@ -76,11 +76,11 @@ reconnects. Other distributions are under [Install](#install), and
 - **Connect the way you already do.** NLA (CredSSP with NTLMv2 or Kerberos),
   so clients ask for the password before the desktop appears, and a
   workstation with a Kerberos ticket signs in without one.
-- **A desktop per user, behind one port.** `farlandd` gives each user their
+- **A desktop per user, behind one port.** `desklandd` gives each user their
   own headless session on port 3389: GNOME through GDM, or Plasma, sway,
-  labwc and cage through farland's own logind sessions. Disconnect and the
+  labwc and cage through deskland's own logind sessions. Disconnect and the
   session keeps running; reconnect and you are back in it.
-- **Or share the desktop that is running.** `farland-server --share` serves
+- **Or share the desktop that is running.** `deskland-server --share` serves
   the Wayland session in front of you, through xdg-desktop-portal, on any
   compositor whose portal supports RemoteDesktop.
 - **A picture that holds up.** The RDP Graphics Pipeline with RemoteFX
@@ -95,7 +95,7 @@ reconnects. Other distributions are under [Install](#install), and
   continuously, and the frame rate, quantisation and bitrate follow.
 - **Built to be run on a server.** Each client is served by a separate,
   sandboxed network process — `nobody`, Landlock, seccomp, no file system —
-  that never sees a password hash or a keytab. Upgrading `farlandd` does not
+  that never sees a password hash or a keytab. Upgrading `desklandd` does not
   disconnect anybody.
 
 ## Status
@@ -113,8 +113,8 @@ checkout. Every push builds the Debian, RPM and Arch packages in CI and keeps
 them as downloadable artifacts, if you would rather not build them yourself.
 
 ```sh
-git clone https://github.com/mKenfenheuer/farland.git
-cd farland
+git clone https://github.com/mKenfenheuer/deskland.git
+cd deskland
 ```
 
 ### Debian and Ubuntu
@@ -122,22 +122,22 @@ cd farland
 ```sh
 sudo sh ci/install-deps.sh                  # the build dependencies
 sudo apt-get install -y dpkg-dev
-sh packaging/make-deb.sh build-deb .        # farland_<version>_<arch>.deb
-sudo apt-get install ./farland_*.deb
+sh packaging/make-deb.sh build-deb .        # deskland_<version>_<arch>.deb
+sudo apt-get install ./deskland_*.deb
 ```
 
 ### Fedora and openSUSE
 
 ```sh
 sudo dnf install -y rpm-build "dnf-command(builddep)"
-sudo dnf builddep -y packaging/farland.spec
-sh packaging/make-rpm.sh .                  # farland-<version>-<release>.rpm
-sudo dnf install ./farland-*.rpm
+sudo dnf builddep -y packaging/deskland.spec
+sh packaging/make-rpm.sh .                  # deskland-<version>-<release>.rpm
+sudo dnf install ./deskland-*.rpm
 ```
 
 ### Arch Linux
 
-The AUR recipe is `farland-git`, in [packaging/aur/](packaging/aur/):
+The AUR recipe is `deskland-git`, in [packaging/aur/](packaging/aur/):
 
 ```sh
 cd packaging/aur && makepkg --syncdeps --install
@@ -145,7 +145,7 @@ cd packaging/aur && makepkg --syncdeps --install
 
 ### From source
 
-Nothing has to be packaged to run farland. It needs GCC ≥ 13 or Clang ≥ 19
+Nothing has to be packaged to run deskland. It needs GCC ≥ 13 or Clang ≥ 19
 (on Ubuntu 24.04, `clang-19`), Meson ≥ 1.3 with Ninja, and OpenSSL ≥ 3.0
 development files. Catch2 is fetched automatically if the system does not
 provide it.
@@ -163,10 +163,10 @@ system looks for them; the install notes in
 
 ### What the packages do
 
-The Debian and RPM packages install `farlandd`, `farland-agent`,
-`farland-server` and `farlandctl`, the systemd service, and the PAM, D-Bus
-and polkit files. They enable and start `farlandd.service` on port 3389, copy
-the reference configuration to `/etc/farland/farland.toml` the first time,
+The Debian and RPM packages install `desklandd`, `deskland-agent`,
+`deskland-server` and `desklandctl`, the systemd service, and the PAM, D-Bus
+and polkit files. They enable and start `desklandd.service` on port 3389, copy
+the reference configuration to `/etc/deskland/deskland.toml` the first time,
 and never touch that file again on an upgrade. An upgrade restarts the daemon
 without disconnecting anyone.
 
@@ -178,11 +178,11 @@ The Arch package follows Arch's convention instead: it writes nothing into
 After installing the deb or the RPM:
 
 ```sh
-sudoedit /etc/farland/farland.toml   # pick [session] desktop, at least
-farlandctl passwd                    # as each user who may log in
+sudoedit /etc/deskland/deskland.toml   # pick [session] desktop, at least
+desklandctl passwd                    # as each user who may log in
 ```
 
-`farlandctl passwd` asks for your own account password, checks it with PAM
+`desklandctl passwd` asks for your own account password, checks it with PAM
 and stores the hash NLA needs, so you can then log in over RDP with your
 normal account name and password. Then, from another machine:
 
@@ -195,12 +195,12 @@ Starting a GNOME session through GDM takes 10–20 seconds on the first
 connect, which is longer than FreeRDP waits by default — hence
 `/timeout:60000`.
 
-`farlandctl sessions` lists what is running, and `farlandctl terminate` ends
+`desklandctl sessions` lists what is running, and `desklandctl terminate` ends
 a session.
 
 ### Choosing a desktop
 
-`[session] desktop` in `/etc/farland/farland.toml` picks what each user gets:
+`[session] desktop` in `/etc/deskland/deskland.toml` picks what each user gets:
 `gnome` (through GDM), `plasma`, `sway`, `labwc`, `cage`, or `test` for the
 synthetic desktop. Which ones a build can start is listed under "Headless
 desktops" in the `meson setup` summary.
@@ -222,7 +222,7 @@ What needs them:
 
 - **`[session] gdm_display = "seat"`** (the default), which gives each GNOME
   session a virtual terminal so that logging in at the greeter comes back to
-  it. Without a Mutter that keeps drawing off the seat, farland has to bring
+  it. Without a Mutter that keeps drawing off the seat, deskland has to bring
   the session *to* the seat to get a picture at all: the desktop is on the
   machine's screen for as long as the client holds it, and a second user's
   session taking the seat ends the first client's connection. One client at a
@@ -236,11 +236,11 @@ headless session has no seat, so none of the above arises: sessions run
 side by side and nothing of them reaches the machine's screen. What it costs
 is the greeter — logging in at the machine starts a second, empty session
 rather than coming back to the one that is open. That is the trade until the
-patches land, and it is one line in `/etc/farland/farland.toml`.
+patches land, and it is one line in `/etc/deskland/deskland.toml`.
 
 The patched packages are built by the `Compositor packages` workflow for
 Debian, Fedora and Arch, and published in the `continuous` prerelease beside
-farland's own. Install them over the distribution's: each carries a version
+deskland's own. Install them over the distribution's: each carries a version
 above it, so `apt policy`, `rpm -q` or `pacman -Qi` says which compositor a
 machine runs, and the distribution's own upgrade takes it back.
 
@@ -272,19 +272,19 @@ sudo systemctl restart gdm     # or sddm, for a session to pick them up
 
 ## Documentation
 
-- **[docs/MULTI-SESSION.md](docs/MULTI-SESSION.md)** — `farlandd`: the
+- **[docs/MULTI-SESSION.md](docs/MULTI-SESSION.md)** — `desklandd`: the
   desktops, configuration, policies, Kerberos, users, metrics and upgrades.
 - **[docs/CONTAINERS.md](docs/CONTAINERS.md)** — the container images: the
   test pattern, and GNOME and Plasma desktops; persistence, the GPU, and
   Docker versus Podman.
-- **[docs/SERVER.md](docs/SERVER.md)** — `farland-server`: sharing a desktop,
+- **[docs/SERVER.md](docs/SERVER.md)** — `deskland-server`: sharing a desktop,
   the headless backends, and every graphics, audio, clipboard and input
   option.
 - **[docs/PLAN.md](docs/PLAN.md)** — scope, architecture, testing, security,
   risks.
 - **[docs/ROADMAP.md](docs/ROADMAP.md)** — milestones M0–M8 (1.0) and what
   comes after.
-- **[docs/SPECS.md](docs/SPECS.md)** — the specifications farland implements.
+- **[docs/SPECS.md](docs/SPECS.md)** — the specifications deskland implements.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — sanitizer and fuzzing builds, the
   compositor tests, and the coding rules.
 

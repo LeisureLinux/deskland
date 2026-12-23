@@ -6,10 +6,10 @@
 // encode to the same bytes, and a monitor layout that decodes goes through
 // the server's validation, which must stay inside the limits it enforces.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/channels/disp.hpp>
-#include <farland/server/display_layout.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/channels/disp.hpp>
+#include <deskland/server/display_layout.hpp>
 
 #include "fuzz.hpp"
 
@@ -17,8 +17,8 @@
 #include <span>
 #include <vector>
 
-using namespace farland;
-namespace disp = farland::channels::disp;
+using namespace deskland;
+namespace disp = deskland::channels::disp;
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size)
 {
@@ -33,19 +33,19 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         return 0;
     }
     const auto encoded = disp::encode(*pdu);
-    FARLAND_ASSERT(std::ranges::equal(encoded, message));
+    DESKLAND_ASSERT(std::ranges::equal(encoded, message));
     if (const auto* layout = std::get_if<disp::MonitorLayoutPdu>(&*pdu)) {
-        FARLAND_ASSERT(!layout->monitors.empty() && layout->monitors.size() <= limit);
+        DESKLAND_ASSERT(!layout->monitors.empty() && layout->monitors.size() <= limit);
         server::DisplayLimits limits;
         limits.max_monitors = limit;
         if (const auto checked = server::DisplayLayout::from_disp(*layout, limits)) {
-            FARLAND_ASSERT(checked->monitors().size() <= limit);
-            FARLAND_ASSERT(checked->width() <= limits.max_extent && checked->height() <= limits.max_extent);
-            FARLAND_ASSERT(checked->area() <= limits.max_area());
+            DESKLAND_ASSERT(checked->monitors().size() <= limit);
+            DESKLAND_ASSERT(checked->width() <= limits.max_extent && checked->height() <= limits.max_extent);
+            DESKLAND_ASSERT(checked->area() <= limits.max_area());
             for (const auto& monitor : checked->monitors()) {
-                FARLAND_ASSERT(monitor.rect.width >= limits.min_size && monitor.rect.width <= limits.max_size);
-                FARLAND_ASSERT(monitor.rect.x + monitor.rect.width <= checked->width());
-                FARLAND_ASSERT(monitor.rect.y + monitor.rect.height <= checked->height());
+                DESKLAND_ASSERT(monitor.rect.width >= limits.min_size && monitor.rect.width <= limits.max_size);
+                DESKLAND_ASSERT(monitor.rect.x + monitor.rect.width <= checked->width());
+                DESKLAND_ASSERT(monitor.rect.y + monitor.rect.height <= checked->height());
             }
         }
     }

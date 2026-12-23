@@ -4,7 +4,7 @@
 #include "playback_thread.hpp"
 #include "wake_pipe.hpp"
 
-#include <farland/channels/rdpsnd.hpp>
+#include <deskland/channels/rdpsnd.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -17,15 +17,15 @@
 #include <thread>
 #include <vector>
 
-namespace rdpsnd = farland::channels::rdpsnd;
-using farland::app::PlaybackThread;
-using farland::app::WakePipe;
+namespace rdpsnd = deskland::channels::rdpsnd;
+using deskland::app::PlaybackThread;
+using deskland::app::WakePipe;
 using Bytes = std::vector<std::byte>;
 
 namespace {
 
 /// The desktop's sound: the test puts samples in, the audio thread reads them.
-class FakeCapture final : public farland::platform::AudioSource {
+class FakeCapture final : public deskland::platform::AudioSource {
 public:
     [[nodiscard]] int wake_fd() const override { return wake_.fd(); }
     void read(std::vector<std::int16_t>& out) override
@@ -66,7 +66,7 @@ private:
 
 /// What the audio thread owns and destroys when the capture ends: the test
 /// keeps the capture itself, so that closing it cannot race with its end.
-class CaptureHandle final : public farland::platform::AudioSource {
+class CaptureHandle final : public deskland::platform::AudioSource {
 public:
     explicit CaptureHandle(std::shared_ptr<FakeCapture> capture) : capture_(std::move(capture)) {}
     [[nodiscard]] int wake_fd() const override { return capture_->wake_fd(); }
@@ -120,10 +120,10 @@ TEST_CASE("The playback thread captures, encodes and hands out audio on its own"
     auto sound = std::make_shared<FakeCapture>();
     std::atomic<std::thread::id> opened_on{};
     PlaybackThread thread("test", "the rdpsnd channel", {},
-                          [&](farland::audio::PcmFormat format) -> farland::Result<std::unique_ptr<farland::platform::AudioSource>> {
+                          [&](deskland::audio::PcmFormat format) -> deskland::Result<std::unique_ptr<deskland::platform::AudioSource>> {
                               CHECK(format.rate == 48000);
                               opened_on = std::this_thread::get_id();
-                              return std::unique_ptr<farland::platform::AudioSource>(
+                              return std::unique_ptr<deskland::platform::AudioSource>(
                                   std::make_unique<CaptureHandle>(sound));
                           });
     std::optional<std::string> stopped;
@@ -155,8 +155,8 @@ TEST_CASE("The playback thread captures, encodes and hands out audio on its own"
 TEST_CASE("The playback thread stops audio when the desktop's sound cannot be captured")
 {
     PlaybackThread thread("test", "the rdpsnd channel", {},
-                          [](farland::audio::PcmFormat) -> farland::Result<std::unique_ptr<farland::platform::AudioSource>> {
-                              return farland::fail(farland::Errc::unsupported, "no PipeWire");
+                          [](deskland::audio::PcmFormat) -> deskland::Result<std::unique_ptr<deskland::platform::AudioSource>> {
+                              return deskland::fail(deskland::Errc::unsupported, "no PipeWire");
                           });
     std::optional<std::string> stopped;
     negotiate(thread, stopped);

@@ -4,15 +4,15 @@
 // Slow-path and fast-path input. Events that decode must re-encode to the
 // same number of events in both forms.
 
-#include <farland/base/assert.hpp>
-#include <farland/proto/input.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/proto/input.hpp>
 
 #include "fuzz.hpp"
 
 #include <algorithm>
 #include <span>
 
-using namespace farland;
+using namespace deskland;
 
 namespace {
 
@@ -34,7 +34,7 @@ void check(const std::vector<proto::InputEvent>& events)
         proto::encode_fastpath_input(w, events);
         Reader r(w.view());
         const auto again = proto::decode_fastpath_input(r);
-        FARLAND_ASSERT(again.has_value() && again->size() == events.size());
+        DESKLAND_ASSERT(again.has_value() && again->size() == events.size());
     }
     Writer slow;
     proto::encode_slow_path_input(slow, events);
@@ -42,7 +42,7 @@ void check(const std::vector<proto::InputEvent>& events)
     const auto again = proto::decode_slow_path_input(r);
     const auto without_qoe = std::ranges::count_if(
         events, [](const proto::InputEvent& e) { return !std::holds_alternative<proto::QoeTimestampEvent>(e); });
-    FARLAND_ASSERT(again.has_value() && std::cmp_equal(again->size(), without_qoe));
+    DESKLAND_ASSERT(again.has_value() && std::cmp_equal(again->size(), without_qoe));
 }
 
 }  // namespace

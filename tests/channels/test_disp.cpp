@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/channels/disp.hpp>
+#include <deskland/channels/disp.hpp>
 
 #include "support/bytes.hpp"
 
@@ -10,9 +10,9 @@
 #include <cstdint>
 #include <vector>
 
-using farland::Errc;
-using farland::test::hex;
-namespace disp = farland::channels::disp;
+using deskland::Errc;
+using deskland::test::hex;
+namespace disp = deskland::channels::disp;
 
 namespace {
 

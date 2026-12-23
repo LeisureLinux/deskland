@@ -5,9 +5,9 @@
 // rdpecam client does: drdynvc, the version handshake on the enumeration
 // channel, a device channel per camera, and one sample per request.
 
-#include <farland/channels/drdynvc.hpp>
-#include <farland/channels/svc.hpp>
-#include <farland/server/camera.hpp>
+#include <deskland/channels/drdynvc.hpp>
+#include <deskland/channels/svc.hpp>
+#include <deskland/server/camera.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -20,13 +20,13 @@
 #include <variant>
 #include <vector>
 
-namespace dyn = farland::channels::drdynvc;
-namespace svc = farland::channels::svc;
-namespace cam = farland::channels::rdpecam;
-namespace ev = farland::server::camera_event;
-using farland::server::CameraOptions;
-using farland::server::CameraServer;
-using farland::server::DynamicChannels;
+namespace dyn = deskland::channels::drdynvc;
+namespace svc = deskland::channels::svc;
+namespace cam = deskland::channels::rdpecam;
+namespace ev = deskland::server::camera_event;
+using deskland::server::CameraOptions;
+using deskland::server::CameraServer;
+using deskland::server::DynamicChannels;
 using Bytes = std::vector<std::byte>;
 
 namespace {
@@ -167,7 +167,7 @@ struct Fixture {
         channels.start();
         static_cast<void>(client.take());
         send(channels, dyn::CapsResponse{dyn::version3});
-        REQUIRE(std::holds_alternative<farland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
+        REQUIRE(std::holds_alternative<deskland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
         camera.emplace(channels, options);
         // The server asks for the enumeration channel.
         const auto request = std::get<dyn::CreateRequest>(client.take().at(0));
@@ -314,7 +314,7 @@ TEST_CASE("Camera: a camera with nothing but compressed formats is not used", "[
                 media_type(cam::MediaFormat::nv12, 640, 480, 30, cam::media_flag::decoding_required)});
     CHECK(f.opened.empty());
     REQUIRE(f.closed.size() == 1);
-    CHECK(f.closed[0].contains("no format farland can read"));
+    CHECK(f.closed[0].contains("no format deskland can read"));
     // Nothing was started.
     CHECK(f.client.take_camera(f.device).empty());
 }
@@ -375,7 +375,7 @@ TEST_CASE("Camera: a client without the channel closes the camera cleanly", "[se
     channels.start();
     static_cast<void>(client.take());
     send(channels, dyn::CapsResponse{dyn::version3});
-    REQUIRE(std::holds_alternative<farland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
+    REQUIRE(std::holds_alternative<deskland::channels::dvc_event::CapabilitiesReady>(channels.poll_event().value()));
     CameraServer camera(channels);
     const auto request = std::get<dyn::CreateRequest>(client.take().at(0));
     send(channels, dyn::CreateResponse{request.channel_id, -1});

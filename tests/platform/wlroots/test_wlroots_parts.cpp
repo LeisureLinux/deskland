@@ -4,11 +4,11 @@
 // The parts of the wlroots backend that work without a compositor: the
 // keymap, input mapping, damage, cursor pixels and the launch setup.
 
-#include <farland/platform/wlroots/compositor.hpp>
-#include <farland/platform/wlroots/output_capture.hpp>
-#include <farland/platform/wlroots/outputs.hpp>
-#include <farland/platform/wlroots/virtual_input.hpp>
-#include <farland/platform/wlroots/xkb_keymap.hpp>
+#include <deskland/platform/wlroots/compositor.hpp>
+#include <deskland/platform/wlroots/output_capture.hpp>
+#include <deskland/platform/wlroots/outputs.hpp>
+#include <deskland/platform/wlroots/virtual_input.hpp>
+#include <deskland/platform/wlroots/xkb_keymap.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -20,8 +20,8 @@
 #include <vector>
 #include <xkbcommon/xkbcommon-keysyms.h>
 
-namespace wlroots = farland::platform::wlroots;
-using farland::platform::Rect;
+namespace wlroots = deskland::platform::wlroots;
+using deskland::platform::Rect;
 
 namespace {
 
@@ -94,7 +94,7 @@ TEST_CASE("XkbKeymap takes the layout, with a variant", "[wlroots][keymap]")
     REQUIRE(udiaeresis);
     CHECK(udiaeresis->key == KEY_LEFTBRACE);
     CHECK(udiaeresis->modifiers == 0);
-    CHECK_FALSE(wlroots::XkbKeymap::create("no-such-layout-farland"));
+    CHECK_FALSE(wlroots::XkbKeymap::create("no-such-layout-deskland"));
 }
 
 TEST_CASE("XkbKeymap puts missing keysyms on spare keys", "[wlroots][keymap]")
@@ -218,7 +218,7 @@ TEST_CASE("Cursor pixels lose their premultiplied alpha", "[wlroots][capture]")
     CHECK(pixels[10] == std::byte{0x56});
 }
 
-TEST_CASE("Compositors start headless with farland's environment", "[wlroots][compositor]")
+TEST_CASE("Compositors start headless with deskland's environment", "[wlroots][compositor]")
 {
     wlroots::CompositorLaunch launch;
     launch.kind = wlroots::CompositorKind::cage;

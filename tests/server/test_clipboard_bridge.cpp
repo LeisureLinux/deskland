@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/text.hpp>
-#include <farland/channels/clipboard_formats.hpp>
-#include <farland/channels/cliprdr.hpp>
-#include <farland/channels/svc.hpp>
-#include <farland/codec/dib.hpp>
-#include <farland/codec/png.hpp>
-#include <farland/server/clipboard_bridge.hpp>
+#include <deskland/base/text.hpp>
+#include <deskland/channels/clipboard_formats.hpp>
+#include <deskland/channels/cliprdr.hpp>
+#include <deskland/channels/svc.hpp>
+#include <deskland/codec/dib.hpp>
+#include <deskland/codec/png.hpp>
+#include <deskland/server/clipboard_bridge.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -17,8 +17,8 @@
 #include <map>
 #include <random>
 
-using namespace farland;
-using namespace farland::channels::cliprdr;
+using namespace deskland;
+using namespace deskland::channels::cliprdr;
 using server::ClipboardBridge;
 namespace fs = std::filesystem;
 namespace pev = platform::clipboard_event;
@@ -113,7 +113,7 @@ struct TempDir {
     TempDir()
     {
         std::random_device random;
-        path = fs::temp_directory_path() / ("farland-bridge-" + std::to_string(random()));
+        path = fs::temp_directory_path() / ("deskland-bridge-" + std::to_string(random()));
         fs::create_directories(path);
         fs::permissions(path, fs::perms::owner_all);
     }

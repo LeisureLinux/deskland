@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/ber.hpp>
-#include <farland/base/hexdump.hpp>
+#include <deskland/base/ber.hpp>
+#include <deskland/base/hexdump.hpp>
 
 #include "support/bytes.hpp"
 
@@ -13,13 +13,13 @@
 #include <string>
 #include <string_view>
 
-namespace ber = farland::ber;
+namespace ber = deskland::ber;
 using ber::Rules;
-using farland::Errc;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
-using farland::test::hex;
+using deskland::Errc;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
+using deskland::test::hex;
 
 namespace {
 

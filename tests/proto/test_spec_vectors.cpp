@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Decodes the annotated examples of [MS-RDPBCGR] section 4 (tests/data/spec)
-// and checks that farland's encoders reproduce them byte for byte where the
+// and checks that deskland's encoders reproduce them byte for byte where the
 // PDU carries no encryption-specific content.
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/mcs.hpp>
-#include <farland/proto/x224.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/mcs.hpp>
+#include <deskland/proto/x224.hpp>
 
 #include "support/transcript.hpp"
 
@@ -16,17 +16,17 @@
 #include <string>
 #include <vector>
 
-namespace proto = farland::proto;
-namespace mcs = farland::proto::mcs;
-using farland::Reader;
-using farland::to_hex;
-using farland::Writer;
+namespace proto = deskland::proto;
+namespace mcs = deskland::proto::mcs;
+using deskland::Reader;
+using deskland::to_hex;
+using deskland::Writer;
 
 namespace {
 
 std::vector<std::byte> spec(const std::string& name)
 {
-    const auto records = farland::test::load_transcript(std::string(FARLAND_TEST_DATA_DIR) + "/spec/" + name);
+    const auto records = deskland::test::load_transcript(std::string(DESKLAND_TEST_DATA_DIR) + "/spec/" + name);
     REQUIRE(records.size() == 1);
     return records[0].bytes;
 }

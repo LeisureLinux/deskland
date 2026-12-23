@@ -8,10 +8,10 @@
 // the contact actions the server reports must follow the contact state
 // machine of [MS-RDPEI] 3.1.1.1 within its limits.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/channels/rdpei.hpp>
-#include <farland/channels/rdpei_server.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/channels/rdpei.hpp>
+#include <deskland/channels/rdpei_server.hpp>
 
 #include "fuzz.hpp"
 
@@ -21,8 +21,8 @@
 #include <variant>
 #include <vector>
 
-using namespace farland;
-namespace rdpei = farland::channels::rdpei;
+using namespace deskland;
+namespace rdpei = deskland::channels::rdpei;
 
 namespace {
 
@@ -39,22 +39,22 @@ struct Mirror {
         using A = rdpei::ContactAction;
         switch (c.action) {
         case A::down:
-            FARLAND_ASSERT(phase != Phase::engaged);
+            DESKLAND_ASSERT(phase != Phase::engaged);
             phase = Phase::engaged;
             break;
         case A::move:
-            FARLAND_ASSERT(phase == Phase::engaged);
+            DESKLAND_ASSERT(phase == Phase::engaged);
             break;
         case A::up:
-            FARLAND_ASSERT(phase == Phase::engaged);
+            DESKLAND_ASSERT(phase == Phase::engaged);
             phase = Phase::out;  // or hovering; a hover or leave tells
             break;
         case A::cancel:
-            FARLAND_ASSERT(phase == Phase::engaged);
+            DESKLAND_ASSERT(phase == Phase::engaged);
             phase = Phase::out;
             break;
         case A::hover:
-            FARLAND_ASSERT(phase != Phase::engaged);
+            DESKLAND_ASSERT(phase != Phase::engaged);
             phase = Phase::hovering;
             break;
         case A::leave:
@@ -62,7 +62,7 @@ struct Mirror {
             break;
         }
         if (c.pressure) {
-            FARLAND_ASSERT(*c.pressure <= 1024);
+            DESKLAND_ASSERT(*c.pressure <= 1024);
         }
     }
 };
@@ -78,7 +78,7 @@ void check_round_trip(std::span<const std::byte> message)
         const auto pdu = rdpei::decode_client_pdu(rest.first(*size));
         if (pdu) {
             const auto again = rdpei::decode_client_pdu(rdpei::encode_client_pdu(*pdu));
-            FARLAND_ASSERT(again.has_value() && *again == *pdu);
+            DESKLAND_ASSERT(again.has_value() && *again == *pdu);
         }
         rest = rest.subspan(*size);
     }
@@ -87,20 +87,20 @@ void check_round_trip(std::span<const std::byte> message)
 void drain(rdpei::RdpeiServer& server, Mirror& mirror, const rdpei::RdpeiServerConfig& config)
 {
     for (const auto& message : server.take_output()) {
-        FARLAND_ASSERT(rdpei::decode_server_pdu(message).has_value());
+        DESKLAND_ASSERT(rdpei::decode_server_pdu(message).has_value());
     }
     while (auto event = server.poll_event()) {
         if (const auto* frame = std::get_if<rdpei::event::Frame>(&*event)) {
-            FARLAND_ASSERT(!frame->contacts.empty());
+            DESKLAND_ASSERT(!frame->contacts.empty());
             for (const auto& contact : frame->contacts) {
                 mirror.apply(contact);
             }
         } else if (const auto* ready = std::get_if<rdpei::event::Ready>(&*event)) {
-            FARLAND_ASSERT(ready->max_touch_contacts >= 1 && ready->max_touch_contacts <= config.max_touch_contacts);
+            DESKLAND_ASSERT(ready->max_touch_contacts >= 1 && ready->max_touch_contacts <= config.max_touch_contacts);
         }
     }
-    FARLAND_ASSERT(server.active_contacts(rdpei::ContactKind::touch) <= config.max_touch_contacts);
-    FARLAND_ASSERT(server.active_contacts(rdpei::ContactKind::pen) <= 4);
+    DESKLAND_ASSERT(server.active_contacts(rdpei::ContactKind::touch) <= config.max_touch_contacts);
+    DESKLAND_ASSERT(server.active_contacts(rdpei::ContactKind::pen) <= 4);
 }
 
 }  // namespace
@@ -144,8 +144,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     }
     server.release_all();
     drain(server, mirror, config);
-    FARLAND_ASSERT(server.active_contacts(rdpei::ContactKind::touch) == 0);
-    FARLAND_ASSERT(server.active_contacts(rdpei::ContactKind::pen) == 0);
-    FARLAND_ASSERT(std::ranges::all_of(mirror.touch, [](Phase p) { return p == Phase::out; }));
+    DESKLAND_ASSERT(server.active_contacts(rdpei::ContactKind::touch) == 0);
+    DESKLAND_ASSERT(server.active_contacts(rdpei::ContactKind::pen) == 0);
+    DESKLAND_ASSERT(std::ranges::all_of(mirror.touch, [](Phase p) { return p == Phase::out; }));
     return 0;
 }

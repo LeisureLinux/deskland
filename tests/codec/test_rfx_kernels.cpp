@@ -4,8 +4,8 @@
 // Every RemoteFX kernel, under every instruction set this CPU runs, against
 // the straightforward scalar code in rfx_reference.hpp, bit for bit.
 
-#include <farland/codec/image.hpp>
-#include <farland/codec/rfx_common.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/rfx_common.hpp>
 
 #include "codec/rfx_reference.hpp"
 
@@ -18,9 +18,9 @@
 #include <span>
 #include <vector>
 
-namespace rfx = farland::codec::rfx;
-namespace ref = farland::test::rfx_reference;
-using farland::codec::ImageView;
+namespace rfx = deskland::codec::rfx;
+namespace ref = deskland::test::rfx_reference;
+using deskland::codec::ImageView;
 
 namespace {
 

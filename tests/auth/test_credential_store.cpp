@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/auth/credential_store.hpp>
+#include <deskland/auth/credential_store.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -9,9 +9,9 @@
 #include <fstream>
 #include <random>
 
-using farland::Errc;
-using farland::auth::CredentialStore;
-using farland::auth::NtHash;
+using deskland::Errc;
+using deskland::auth::CredentialStore;
+using deskland::auth::NtHash;
 
 namespace {
 
@@ -27,7 +27,7 @@ NtHash hash_of(std::uint8_t seed)
 std::filesystem::path temp_dir()
 {
     std::random_device rd;
-    auto dir = std::filesystem::temp_directory_path() / ("farland-creds-" + std::to_string(rd()));
+    auto dir = std::filesystem::temp_directory_path() / ("deskland-creds-" + std::to_string(rd()));
     std::filesystem::create_directories(dir);
     return dir;
 }
@@ -50,7 +50,7 @@ TEST_CASE("Credential lines parse and serialize")
     const auto again = CredentialStore::parse(store.serialize()).value();
     REQUIRE(again.entries().size() == 2);
     CHECK(again.entries()[1].hash == store.entries()[1].hash);
-    CHECK(store.serialize().starts_with("# farland NLA users"));
+    CHECK(store.serialize().starts_with("# deskland NLA users"));
 }
 
 TEST_CASE("Lookups ignore case and prefer an exact domain over the wildcard")

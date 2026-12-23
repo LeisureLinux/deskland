@@ -24,4 +24,4 @@ unit_test_sources += files(
   'test_scroll_detector.cpp',
   'test_touch_input.cpp',
 )
-unit_test_deps += [farland_server_dep, farland_platform_dep]
+unit_test_deps += [deskland_server_dep, deskland_platform_dep]

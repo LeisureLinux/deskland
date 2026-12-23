@@ -6,10 +6,10 @@
 // stream that decodes must re-encode, in every mode and orientation, to a
 // stream that decodes to the same colours.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/planar.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/planar.hpp>
 
 #include "fuzz.hpp"
 
@@ -19,7 +19,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 using codec::planar::Mode;
 using codec::planar::Orientation;
 
@@ -32,10 +32,10 @@ void check_round_trip(std::span<const std::byte> pixels, std::uint32_t width, st
     for (const Mode mode : {Mode::raw, Mode::rle, Mode::automatic}) {
         for (const Orientation orientation : {Orientation::top_down, Orientation::bottom_up}) {
             const auto stream = codec::planar::encode(view, {.mode = mode, .orientation = orientation});
-            FARLAND_ASSERT(codec::planar::decode(stream, width, height, orientation, back).has_value());
+            DESKLAND_ASSERT(codec::planar::decode(stream, width, height, orientation, back).has_value());
             for (std::size_t i = 0; i < pixels.size(); ++i) {
                 // Alpha is dropped by the encoder and comes back as 0xFF.
-                FARLAND_ASSERT(back[i] == (i % 4 == 3 ? std::byte{0xFF} : pixels[i]));
+                DESKLAND_ASSERT(back[i] == (i % 4 == 3 ? std::byte{0xFF} : pixels[i]));
             }
         }
     }

@@ -10,7 +10,7 @@
 // enhanced) or, where type 4 has no scancode, type 7 (Japanese). They were
 // produced by compiling those two files and printing the chain.
 
-#include <farland/platform/keymap.hpp>
+#include <deskland/platform/keymap.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -22,8 +22,8 @@
 #include <linux/input-event-codes.h>
 #endif
 
-namespace platform = farland::platform;
-namespace evdev = farland::platform::evdev;
+namespace platform = deskland::platform;
+namespace evdev = deskland::platform::evdev;
 
 namespace {
 
@@ -271,10 +271,10 @@ constexpr auto freerdp_pairs = std::to_array<Pair>({
     // clang-format on
 });
 
-/// Where farland differs from FreeRDP on purpose.
+/// Where deskland differs from FreeRDP on purpose.
 struct Deviation {
     std::uint16_t scancode;
-    std::optional<std::uint32_t> farland;
+    std::optional<std::uint32_t> deskland;
 };
 
 const auto deviations = std::to_array<Deviation>({
@@ -320,7 +320,7 @@ TEST_CASE("the scancode table agrees with FreeRDP's evdev table")
             }
         }
         if (deviation != nullptr) {
-            CHECK(lookup(pair.scancode) == deviation->farland);
+            CHECK(lookup(pair.scancode) == deviation->deskland);
         } else {
             CHECK(lookup(pair.scancode) == pair.evdev);
         }
@@ -330,7 +330,7 @@ TEST_CASE("the scancode table agrees with FreeRDP's evdev table")
         CAPTURE(d.scancode);
         bool listed = false;
         for (const Pair& pair : freerdp_pairs) {
-            listed = listed || (pair.scancode == d.scancode && pair.evdev != d.farland);
+            listed = listed || (pair.scancode == d.scancode && pair.evdev != d.deskland);
         }
         CHECK(listed);
     }

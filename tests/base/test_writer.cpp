@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/hexdump.hpp>
-#include <farland/base/writer.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/base/writer.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <utility>
 
-using farland::to_hex;
-using farland::Writer;
+using deskland::to_hex;
+using deskland::Writer;
 
 TEST_CASE("Writer encodes integers in both byte orders")
 {

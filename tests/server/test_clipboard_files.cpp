@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/server/clipboard_files.hpp>
+#include <deskland/server/clipboard_files.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -11,9 +11,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-using farland::Errc;
-using namespace farland::server::clipboard_files;
-namespace cliprdr = farland::channels::cliprdr;
+using deskland::Errc;
+using namespace deskland::server::clipboard_files;
+namespace cliprdr = deskland::channels::cliprdr;
 namespace fs = std::filesystem;
 
 namespace {
@@ -23,7 +23,7 @@ struct TempDir {
     TempDir()
     {
         std::random_device random;
-        path = fs::temp_directory_path() / ("farland-clipboard-" + std::to_string(random()));
+        path = fs::temp_directory_path() / ("deskland-clipboard-" + std::to_string(random()));
         fs::create_directories(path);
         fs::permissions(path, fs::perms::owner_all);
     }
@@ -87,15 +87,15 @@ TEST_CASE("Clipboard files: URI lists")
           std::vector<fs::path>{"/home/u/a b.txt", "/tmp/x"});
     CHECK(parse_uri_list("copy\nfile:///a\nfile:///b") == std::vector<fs::path>{"/a", "/b"});
     CHECK(parse_uri_list("cut\nfile:///a") == std::vector<fs::path>{"/a"});
-    CHECK(file_uri("/run/user/1000/farland/a b#%\xC3\xA9.txt") ==
-          "file:///run/user/1000/farland/a%20b%23%25%C3%A9.txt");
+    CHECK(file_uri("/run/user/1000/deskland/a b#%\xC3\xA9.txt") ==
+          "file:///run/user/1000/deskland/a%20b%23%25%C3%A9.txt");
     CHECK(parse_uri_list(file_uri("/x/y z%") + "\r\n") == std::vector<fs::path>{"/x/y z%"});
 }
 
 TEST_CASE("Clipboard files: a staging directory")
 {
     const TempDir temp;
-    const auto root = temp.path / "farland";
+    const auto root = temp.path / "deskland";
     fs::path path;
     {
         auto staging = StagingDirectory::create(root);

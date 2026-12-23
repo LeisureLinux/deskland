@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/portal/portal_clipboard.hpp>
-#include <farland/platform/portal/portal_session.hpp>
+#include <deskland/platform/portal/portal_clipboard.hpp>
+#include <deskland/platform/portal/portal_session.hpp>
 
 #include "portal_fixture.hpp"
 
@@ -14,13 +14,13 @@
 #include <string>
 #include <vector>
 
-using farland::platform::ClipboardEvent;
-using farland::platform::portal::PortalClipboard;
-using farland::platform::portal::PortalErrc;
-using farland::platform::portal::PortalResult;
-using farland::platform::portal::PortalSession;
-using farland::test::start_mock_portal;
-namespace pev = farland::platform::clipboard_event;
+using deskland::platform::ClipboardEvent;
+using deskland::platform::portal::PortalClipboard;
+using deskland::platform::portal::PortalErrc;
+using deskland::platform::portal::PortalResult;
+using deskland::platform::portal::PortalSession;
+using deskland::test::start_mock_portal;
+namespace pev = deskland::platform::clipboard_event;
 using namespace std::chrono_literals;
 
 namespace {

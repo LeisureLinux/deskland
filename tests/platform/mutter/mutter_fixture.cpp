@@ -3,7 +3,7 @@
 
 #include "mutter_fixture.hpp"
 
-#include <farland/platform/portal/sd_bus.hpp>
+#include <deskland/platform/portal/sd_bus.hpp>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -21,7 +21,7 @@
 
 extern char** environ;  // NOLINT(readability-redundant-declaration)
 
-namespace farland::test {
+namespace deskland::test {
 
 namespace {
 
@@ -31,8 +31,8 @@ using platform::portal::detail::BusPtr;
 using platform::portal::detail::MessagePtr;
 
 constexpr const char* mock_service = "org.gnome.Mutter.RemoteDesktop";
-constexpr const char* mock_path = "/org/farland/Mock";
-constexpr const char* mock_interface = "org.farland.Mock";
+constexpr const char* mock_path = "/org/deskland/Mock";
+constexpr const char* mock_interface = "org.deskland.Mock";
 
 /// Spawns `argv` with its stdout on a pipe; returns the pid and the read end.
 std::pair<pid_t, int> spawn(const std::vector<std::string>& argv, int& error)
@@ -128,7 +128,7 @@ bool call_void(const std::string& address, const char* member)
 
 std::string mock_mutter_script()
 {
-    return (std::filesystem::path(FARLAND_TEST_DATA_DIR).parent_path() / "platform" / "mutter" / "mock_mutter.py")
+    return (std::filesystem::path(DESKLAND_TEST_DATA_DIR).parent_path() / "platform" / "mutter" / "mock_mutter.py")
         .string();
 }
 
@@ -303,4 +303,4 @@ platform::mutter::MutterOptions MockMutter::options() const
     return options;
 }
 
-}  // namespace farland::test
+}  // namespace deskland::test

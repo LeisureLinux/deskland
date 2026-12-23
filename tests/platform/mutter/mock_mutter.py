@@ -4,12 +4,12 @@
 
 """A fake Mutter for the Mutter backend's tests.
 
-Implements what farland uses of org.gnome.Mutter.RemoteDesktop (with its
+Implements what deskland uses of org.gnome.Mutter.RemoteDesktop (with its
 Session objects) and org.gnome.Mutter.ScreenCast (with Session and Stream
 objects), as Mutter 50 has them, and checks argument types and the caller
 strictly: like Mutter, only the connection that created a session may use it.
 
-org.farland.Mock at /org/farland/Mock plays the rest of the desktop:
+org.deskland.Mock at /org/deskland/Mock plays the rest of the desktop:
 - Calls: the calls seen, one line each, the method name followed by its
   options or arguments as sorted key=value pairs;
 - CloseSessions: Mutter closes every session; Vanish: Mutter leaves the bus;
@@ -44,7 +44,7 @@ SC = "org.gnome.Mutter.ScreenCast"
 SC_SESSION = "org.gnome.Mutter.ScreenCast.Session"
 STREAM = "org.gnome.Mutter.ScreenCast.Stream"
 PROPERTIES = "org.freedesktop.DBus.Properties"
-MOCK = "org.farland.Mock"
+MOCK = "org.deskland.Mock"
 
 FAILED = "org.freedesktop.DBus.Error.Failed"
 ACCESS_DENIED = "org.freedesktop.DBus.Error.AccessDenied"
@@ -501,7 +501,7 @@ class DisplayConfig(dbus.service.Object):
 
 class Mock(dbus.service.Object):
     def __init__(self, bus, config):
-        super().__init__(bus, "/org/farland/Mock")
+        super().__init__(bus, "/org/deskland/Mock")
         self.config = config
         self.sessions = {}
         self.names = []

@@ -7,9 +7,9 @@
 //   meson compile -C build bench-progressive && ./build/benchmarks/bench-progressive
 // in a release build (--buildtype=release) for meaningful numbers.
 
-#include <farland/codec/image.hpp>
-#include <farland/codec/progressive.hpp>
-#include <farland/codec/rfx_common.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/progressive.hpp>
+#include <deskland/codec/rfx_common.hpp>
 
 #include <algorithm>
 #include <array>
@@ -27,9 +27,9 @@
 
 namespace {
 
-namespace progressive = farland::codec::progressive;
-namespace rfx = farland::codec::rfx;
-using farland::codec::ImageView;
+namespace progressive = deskland::codec::progressive;
+namespace rfx = deskland::codec::rfx;
+using deskland::codec::ImageView;
 
 constexpr std::uint32_t width = 1920;
 constexpr std::uint32_t height = 1080;

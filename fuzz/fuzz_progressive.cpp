@@ -17,10 +17,10 @@
 //    upgrade() until every tile is at full quality, every call within its
 //    byte budget), mode bit 2 the reduce-extrapolate DWT for a single pass.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/codec/image.hpp>
-#include <farland/codec/progressive.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/codec/image.hpp>
+#include <deskland/codec/progressive.hpp>
 
 #include "fuzz.hpp"
 
@@ -32,7 +32,7 @@
 
 namespace {
 
-using namespace farland;
+using namespace deskland;
 namespace progressive = codec::progressive;
 
 void fuzz_decoder(Reader& r, bool sequence)
@@ -44,7 +44,7 @@ void fuzz_decoder(Reader& r, bool sequence)
         return;
     }
     auto decoder = progressive::Decoder::create(1U + (*w % 160U), 1U + (*h % 160U));
-    FARLAND_ASSERT(decoder.has_value());
+    DESKLAND_ASSERT(decoder.has_value());
     if (!sequence) {
         static_cast<void>(decoder->decode(r.rest(), *frame));
         static_cast<void>(decoder->decode(r.rest(), *frame + 1U));
@@ -92,27 +92,27 @@ void fuzz_encoder(Reader& r, bool refine, bool extrapolate)
                                   .reduce_extrapolate = refine || extrapolate,
                                   .refine = refine});
     auto decoder = progressive::Decoder::create(width, height);
-    FARLAND_ASSERT(decoder.has_value());
+    DESKLAND_ASSERT(decoder.has_value());
     const std::array damage{progressive::Rect{.x = 0, .y = 0, .width = width, .height = height}};
     for (const auto& stream : encoder.encode(image, damage)) {
-        FARLAND_ASSERT(stream.size() <= max_bytes);
-        FARLAND_ASSERT(decoder->decode(stream, 1).has_value());
+        DESKLAND_ASSERT(stream.size() <= max_bytes);
+        DESKLAND_ASSERT(decoder->decode(stream, 1).has_value());
     }
     // Upgrades, with a per-call budget between 1 KB and 32 KB.
     const std::size_t upgrade_budget = 1024 + ((std::size_t{*quant} & 0x1FU) * 1024);
     for (std::uint32_t frame = 2; encoder.pending_tiles() > 0; ++frame) {
-        FARLAND_ASSERT(frame < 2000);
+        DESKLAND_ASSERT(frame < 2000);
         const auto streams = encoder.upgrade(upgrade_budget);
         if (streams.empty()) {
             break;
         }
         std::size_t total = 0;
         for (const auto& stream : streams) {
-            FARLAND_ASSERT(stream.size() <= max_bytes);
+            DESKLAND_ASSERT(stream.size() <= max_bytes);
             total += stream.size();
-            FARLAND_ASSERT(decoder->decode(stream, frame).has_value());
+            DESKLAND_ASSERT(decoder->decode(stream, frame).has_value());
         }
-        FARLAND_ASSERT(total <= upgrade_budget);
+        DESKLAND_ASSERT(total <= upgrade_budget);
     }
 }
 

@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/platform/portal/portal_input.hpp>
+#include <deskland/platform/portal/portal_input.hpp>
 
 #include "portal_fixture.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
-using farland::platform::portal::default_layout;
-using farland::platform::portal::map_to_stream;
-using farland::platform::portal::PortalNotifyInput;
-using farland::platform::portal::PortalSession;
-using farland::platform::portal::PortalStream;
-using farland::platform::portal::StreamRegion;
-using farland::test::start_mock_portal;
+using deskland::platform::portal::default_layout;
+using deskland::platform::portal::map_to_stream;
+using deskland::platform::portal::PortalNotifyInput;
+using deskland::platform::portal::PortalSession;
+using deskland::platform::portal::PortalStream;
+using deskland::platform::portal::StreamRegion;
+using deskland::test::start_mock_portal;
 
 namespace {
 
@@ -46,9 +46,9 @@ TEST_CASE("Portal streams map to desktop regions")
                                             stream(44, std::nullopt, std::pair(1280, 720))};
     const auto layout = default_layout(streams);
     REQUIRE(layout.size() == 3);
-    CHECK(layout[0].desktop == farland::platform::Rect{0, 0, 1920, 1080});
-    CHECK(layout[1].desktop == farland::platform::Rect{1920, 0, 1280, 1024});
-    CHECK(layout[2].desktop == farland::platform::Rect{3200, 0, 1280, 720});
+    CHECK(layout[0].desktop == deskland::platform::Rect{0, 0, 1920, 1080});
+    CHECK(layout[1].desktop == deskland::platform::Rect{1920, 0, 1280, 1024});
+    CHECK(layout[2].desktop == deskland::platform::Rect{3200, 0, 1280, 720});
 
     check_point(layout, 100, 200, 42, 100, 200);
     check_point(layout, 2000, 100, 43, 80, 100);
@@ -64,8 +64,8 @@ TEST_CASE("Portal layout shifts negative positions and scales logical sizes")
     const std::vector<PortalStream> streams{stream(1, std::pair(-1280, 100), std::pair(1280, 1024)),
                                             stream(2, std::pair(0, 0), std::pair(1920, 1080))};
     const auto layout = default_layout(streams);
-    CHECK(layout[0].desktop == farland::platform::Rect{0, 100, 1280, 1024});
-    CHECK(layout[1].desktop == farland::platform::Rect{1280, 0, 1920, 1080});
+    CHECK(layout[0].desktop == deskland::platform::Rect{0, 100, 1280, 1024});
+    CHECK(layout[1].desktop == deskland::platform::Rect{1280, 0, 1920, 1080});
 
     // A HiDPI monitor: 3840x2160 desktop pixels, 1920x1080 logical.
     const std::vector<StreamRegion> scaled{

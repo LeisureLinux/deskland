@@ -17,4 +17,4 @@ unit_test_sources += files(
   'test_rdpsnd.cpp',
   'test_svc.cpp',
 )
-unit_test_deps += farland_channels_dep
+unit_test_deps += deskland_channels_dep

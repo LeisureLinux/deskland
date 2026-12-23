@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/auth/legacy_crypto.hpp>
-#include <farland/auth/ntlm.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/base/text.hpp>
-#include <farland/base/writer.hpp>
+#include <deskland/auth/legacy_crypto.hpp>
+#include <deskland/auth/ntlm.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/base/text.hpp>
+#include <deskland/base/writer.hpp>
 
 #include "support/bytes.hpp"
 
@@ -19,12 +19,12 @@
 #include <utility>
 #include <vector>
 
-namespace ntlm = farland::auth::ntlm;
-namespace legacy = farland::auth::legacy;
-using farland::Errc;
-using farland::SecretString;
-using farland::test::ascii;
-using farland::test::hex;
+namespace ntlm = deskland::auth::ntlm;
+namespace legacy = deskland::auth::legacy;
+using deskland::Errc;
+using deskland::SecretString;
+using deskland::test::ascii;
+using deskland::test::hex;
 using ntlm::ChannelBindingPolicy;
 
 namespace {
@@ -46,7 +46,7 @@ std::vector<std::byte> bytes_of(std::span<const std::byte> data)
 
 std::vector<std::byte> utf16(std::string_view text)
 {
-    return farland::utf8_to_utf16le(text);
+    return deskland::utf8_to_utf16le(text);
 }
 
 std::vector<std::byte> concat(std::span<const std::byte> a, std::span<const std::byte> b)
@@ -65,7 +65,7 @@ std::array<std::byte, 16> filled(std::uint8_t value)
 
 std::uint32_t sequence_of(std::span<const std::byte> signature)
 {
-    farland::Reader r(signature.subspan(12, 4));
+    deskland::Reader r(signature.subspan(12, 4));
     return r.u32le().value();
 }
 
@@ -114,7 +114,7 @@ constexpr std::string_view spec_plaintext = "50 00 6c 00 61 00 69 00 6e 00 74 00
 constexpr std::string_view spec_sealed = "54 e5 01 65 bf 19 36 dc 99 60 20 c1 81 1b 0f 06 fb 5f";
 constexpr std::string_view spec_signature = "01 00 00 00 7f b3 8e c5 c5 5d 49 76 00 00 00 00";
 
-std::optional<farland::auth::NtHash> lookup(std::string_view user, std::string_view /*domain*/)
+std::optional<deskland::auth::NtHash> lookup(std::string_view user, std::string_view /*domain*/)
 {
     if (user == "User") {
         return ntlm::nt_hash("Password");
@@ -137,12 +137,12 @@ ntlm::InitiatorConfig client_config(std::string password = "Password")
     };
 }
 
-ntlm::AcceptorConfig server_config(farland::auth::NtlmVerifier& verifier)
+ntlm::AcceptorConfig server_config(deskland::auth::NtlmVerifier& verifier)
 {
     return ntlm::AcceptorConfig{
         .verifier = verifier,
         .netbios_domain = "WORKGROUP",
-        .netbios_computer = "FARLAND",
+        .netbios_computer = "DESKLAND",
         .dns_domain = "",
         .dns_computer = "",
         .channel_bindings = std::nullopt,
@@ -276,7 +276,7 @@ TEST_CASE("channel_bindings_hash follows RFC 5929 tls-server-end-point")
 {
     // MD5(5 zero-length/zero-type u32 fields + length, "tls-server-end-point:" + SHA-256(cert)),
     // computed independently with Python's hashlib.
-    CHECK(bytes_of(ntlm::channel_bindings_hash(ascii("farland test certificate"))) ==
+    CHECK(bytes_of(ntlm::channel_bindings_hash(ascii("deskland test certificate"))) ==
           hex("52508a73de1bcb6b7f5b462b341d334a"));
 }
 
@@ -421,17 +421,17 @@ TEST_CASE("[MS-NLMP] 4.2.4.4: the initiator seals the example message")
 TEST_CASE("Initiator and acceptor authenticate and exchange sealed messages")
 {
     ntlm::LocalNtlmVerifier verifier(lookup);
-    const auto bindings = ntlm::channel_bindings_hash(ascii("farland test certificate"));
+    const auto bindings = ntlm::channel_bindings_hash(ascii("deskland test certificate"));
     auto config = client_config();
     config.channel_bindings = bindings;
-    config.target_name = "TERMSRV/farland.example";
+    config.target_name = "TERMSRV/deskland.example";
     ntlm::Initiator client(std::move(config));
     ntlm::Acceptor server({
         .verifier = verifier,
-        .netbios_domain = "FARLAND",
+        .netbios_domain = "DESKLAND",
         .netbios_computer = "HOST",
-        .dns_domain = "farland.example",
-        .dns_computer = "host.farland.example",
+        .dns_domain = "deskland.example",
+        .dns_computer = "host.deskland.example",
         .channel_bindings = bindings,
         .channel_binding_policy = ChannelBindingPolicy::require,
         .server_challenge = std::nullopt,
@@ -445,7 +445,7 @@ TEST_CASE("Initiator and acceptor authenticate and exchange sealed messages")
     REQUIRE(challenge.has_value());
     const auto dns_computer = ntlm::find_av_pair(challenge->target_info, ntlm::AvId::dns_computer_name);
     REQUIRE(dns_computer.has_value());
-    CHECK(bytes_of(*dns_computer) == utf16("host.farland.example"));
+    CHECK(bytes_of(*dns_computer) == utf16("host.deskland.example"));
     CHECK(ntlm::find_av_pair(challenge->target_info, ntlm::AvId::timestamp).has_value());
 
     // The server sent MsvAvTimestamp, so the client sends Z(24) as its LM response.
@@ -459,7 +459,7 @@ TEST_CASE("Initiator and acceptor authenticate and exchange sealed messages")
     CHECK(server.identity().user == "User");
     CHECK(server.identity().domain == "Domain");
     CHECK(client.identity().user == "User");
-    CHECK(server.target_name() == std::optional<std::string>("TERMSRV/farland.example"));
+    CHECK(server.target_name() == std::optional<std::string>("TERMSRV/deskland.example"));
     CHECK(server.channel_bound());
     CHECK(server.negotiated_flags() == client.negotiated_flags());
     CHECK((server.negotiated_flags() & ntlm::flags::negotiate_128) != 0);
@@ -859,7 +859,7 @@ TEST_CASE("Names are capped at 256 UTF-16 code units and may not contain NUL")
 TEST_CASE("AV pair lists need MsvAvEOL, unique ids, sane lengths and a bounded count")
 {
     const auto decode = [](std::span<const std::byte> bytes) {
-        farland::Reader r(bytes);
+        deskland::Reader r(bytes);
         return ntlm::decode_av_pairs(r);
     };
     CHECK(decode(hex("00 00 00 00")).value().empty());
@@ -868,7 +868,7 @@ TEST_CASE("AV pair lists need MsvAvEOL, unique ids, sane lengths and a bounded c
     CHECK(decode(hex("06 00 02 00 02 00 00 00 00 00")).error().what == "AV pair has the wrong length");
     CHECK(decode(hex("00 00 01 00 00")).error().what == "MsvAvEOL has a value");
 
-    farland::Writer w;
+    deskland::Writer w;
     for (std::uint16_t id = 0x100; id < 0x100 + ntlm::max_av_pairs + 1; ++id) {
         w.u16le(id);
         w.u16le(0);
@@ -877,7 +877,7 @@ TEST_CASE("AV pair lists need MsvAvEOL, unique ids, sane lengths and a bounded c
     CHECK(decode(w.view()).error().code == Errc::limit_exceeded);
 
     const std::vector<ntlm::AvPair> pairs{{7, std::vector<std::byte>(8)}, {0x1234, hex("01 02 03")}};
-    farland::Writer out;
+    deskland::Writer out;
     ntlm::encode_av_pairs(out, pairs);
     CHECK(decode(out.view()).value() == pairs);
 }

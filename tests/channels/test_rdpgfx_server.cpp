@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Maximilian Kenfenheuer
 // SPDX-License-Identifier: Apache-2.0
 
-#include <farland/base/hexdump.hpp>
-#include <farland/channels/rdpgfx_server.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/channels/rdpgfx_server.hpp>
 
 #include "support/bytes.hpp"
 
@@ -12,9 +12,9 @@
 #include <initializer_list>
 #include <utility>
 
-namespace gfx = farland::channels::rdpgfx;
-using farland::to_hex;
-using farland::test::hex;
+namespace gfx = deskland::channels::rdpgfx;
+using deskland::to_hex;
+using deskland::test::hex;
 using namespace gfx::cap_version;
 using namespace gfx::caps_flag;
 
@@ -262,7 +262,7 @@ TEST_CASE("Caps negotiation matrix")
     }
 }
 
-TEST_CASE("A client offering nothing farland supports fails the channel")
+TEST_CASE("A client offering nothing deskland supports fails the channel")
 {
     gfx::GfxServer server;
     server.receive(advertise({{v11_1, 0}, {0x00010000, 0}}));

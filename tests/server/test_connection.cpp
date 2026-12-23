@@ -2,21 +2,21 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Drives server::Connection through the whole connection sequence with a
-// scripted client built from farland's own client-side encoders.
+// scripted client built from deskland's own client-side encoders.
 
-#include <farland/base/hexdump.hpp>
-#include <farland/proto/autodetect.hpp>
-#include <farland/proto/bitmap.hpp>
-#include <farland/proto/client_info.hpp>
-#include <farland/proto/fastpath.hpp>
-#include <farland/proto/framing.hpp>
-#include <farland/proto/gcc.hpp>
-#include <farland/proto/license.hpp>
-#include <farland/proto/mcs.hpp>
-#include <farland/proto/security.hpp>
-#include <farland/proto/share.hpp>
-#include <farland/proto/x224.hpp>
-#include <farland/server/connection.hpp>
+#include <deskland/base/hexdump.hpp>
+#include <deskland/proto/autodetect.hpp>
+#include <deskland/proto/bitmap.hpp>
+#include <deskland/proto/client_info.hpp>
+#include <deskland/proto/fastpath.hpp>
+#include <deskland/proto/framing.hpp>
+#include <deskland/proto/gcc.hpp>
+#include <deskland/proto/license.hpp>
+#include <deskland/proto/mcs.hpp>
+#include <deskland/proto/security.hpp>
+#include <deskland/proto/share.hpp>
+#include <deskland/proto/x224.hpp>
+#include <deskland/server/connection.hpp>
 
 #include "support/bytes.hpp"
 
@@ -27,15 +27,15 @@
 #include <optional>
 #include <vector>
 
-namespace proto = farland::proto;
-namespace mcs = farland::proto::mcs;
-namespace gcc = farland::proto::gcc;
-namespace caps = farland::proto::caps;
-namespace ev = farland::server::event;
-using farland::Reader;
-using farland::Writer;
-using farland::server::Connection;
-using farland::server::State;
+namespace proto = deskland::proto;
+namespace mcs = deskland::proto::mcs;
+namespace gcc = deskland::proto::gcc;
+namespace caps = deskland::proto::caps;
+namespace ev = deskland::server::event;
+using deskland::Reader;
+using deskland::Writer;
+using deskland::server::Connection;
+using deskland::server::State;
 
 namespace {
 
@@ -106,7 +106,7 @@ Bytes client_info()
     info.flags = proto::info_flags::unicode | proto::info_flags::autologon;
     info.user_name = "alice";
     info.domain = "LAB";
-    info.password = farland::SecretString("pw");
+    info.password = deskland::SecretString("pw");
     Writer w;
     proto::write_basic_security_header(w, proto::sec_flags::info_pkt);
     proto::encode_client_info(w, info);
@@ -204,9 +204,9 @@ std::vector<proto::DataPdu> data_pdus(const Output& out, std::vector<Bytes>& sto
     return pdus;
 }
 
-std::vector<farland::server::Event> events(Connection& c)
+std::vector<deskland::server::Event> events(Connection& c)
 {
-    std::vector<farland::server::Event> out;
+    std::vector<deskland::server::Event> out;
     while (auto e = c.poll_event()) {
         out.push_back(std::move(*e));
     }
@@ -214,7 +214,7 @@ std::vector<farland::server::Event> events(Connection& c)
 }
 
 /// What PreAuth hands over for a TLS-only client (PreAuth has its own tests).
-farland::server::Negotiation tls_negotiation()
+deskland::server::Negotiation tls_negotiation()
 {
     return {"tester", proto::protocol::ssl | proto::protocol::hybrid | proto::protocol::hybrid_ex, proto::protocol::ssl,
             std::nullopt};
@@ -598,7 +598,7 @@ TEST_CASE("Static channel data goes out on the channel's own MCS ID")
 
 TEST_CASE("GFX needs the early flag, the drdynvc channel and 32 bpp")
 {
-    farland::server::Session s;
+    deskland::server::Session s;
     s.static_channels = {{"rdpdr", 1004}, {"drdynvc", 1005}};
     s.client_data.core.early_capability_flags = gcc::cs_early_flags::support_dynvc_gfx_protocol;
     s.bits_per_pixel = 32;
@@ -722,8 +722,8 @@ TEST_CASE("Pointer updates before activation are dropped")
 
 namespace {
 
-namespace ad = farland::proto::autodetect;
-using farland::server::AutoDetectMode;
+namespace ad = deskland::proto::autodetect;
+using deskland::server::AutoDetectMode;
 using namespace std::chrono_literals;
 
 constexpr std::uint16_t message_channel = 1006;
@@ -906,7 +906,7 @@ TEST_CASE("Auto-detect needs the client's flag, a joined message channel and the
     }
     SECTION("the server has it off")
     {
-        farland::server::ServerConfig config;
+        deskland::server::ServerConfig config;
         config.autodetect = AutoDetectMode::off;
         Connection c(config, tls_negotiation());
         connect_channels(c, autodetect_flags);
@@ -930,7 +930,7 @@ TEST_CASE("Auto-detect needs the client's flag, a joined message channel and the
 
 TEST_CASE("Continuous auto-detect: RTT probes once active, bandwidth measured around large output")
 {
-    farland::server::ServerConfig config;
+    deskland::server::ServerConfig config;
     config.autodetect = AutoDetectMode::continuous;
     Connection c(config, tls_negotiation());
     connect_channels(c, autodetect_flags);
@@ -973,7 +973,7 @@ TEST_CASE("Continuous auto-detect: RTT probes once active, bandwidth measured ar
 
 TEST_CASE("[MS-RDPBCGR] 2.2.16.1: a Heartbeat PDU after a quiet period")
 {
-    farland::server::ServerConfig config;
+    deskland::server::ServerConfig config;
     config.heartbeat_period = 5s;
     Connection c(config, tls_negotiation());
     connect_channels(c, 0x0001 | gcc::cs_early_flags::support_heartbeat_pdu);
@@ -1004,7 +1004,7 @@ TEST_CASE("[MS-RDPBCGR] 2.2.16.1: a Heartbeat PDU after a quiet period")
     CHECK_FALSE(c.take_output().empty());
 }
 
-TEST_CASE("Auto-detect responses farland cannot read, and other message channel PDUs, are dropped")
+TEST_CASE("Auto-detect responses deskland cannot read, and other message channel PDUs, are dropped")
 {
     Connection c({}, tls_negotiation());
     connect_channels(c, autodetect_flags);
@@ -1013,11 +1013,11 @@ TEST_CASE("Auto-detect responses farland cannot read, and other message channel 
 
     Writer unknown;
     proto::write_basic_security_header(unknown, proto::sec_flags::autodetect_rsp);
-    unknown.bytes(farland::test::hex("06 01 01 00 77 00"));
+    unknown.bytes(deskland::test::hex("06 01 01 00 77 00"));
     c.receive(io(unknown.view(), message_channel));
     Writer transport;
     proto::write_basic_security_header(transport, proto::sec_flags::transport_rsp);
-    transport.bytes(farland::test::hex("01 00 00 00 04 40 00 80"));
+    transport.bytes(deskland::test::hex("01 00 00 00 04 40 00 80"));
     c.receive(io(transport.view(), message_channel));
     CHECK(c.state() == State::connect_time_autodetect);
 

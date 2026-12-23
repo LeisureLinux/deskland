@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <farland/platform/mutter/mutter_session.hpp>
+#include <deskland/platform/mutter/mutter_session.hpp>
 
 #include <chrono>
 #include <cstdint>
@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace farland::test {
+namespace deskland::test {
 
 /// A private D-Bus daemon with mock_mutter.py on it.
 class MockMutter {
@@ -62,4 +62,4 @@ private:
 /// The path of mock_mutter.py.
 [[nodiscard]] std::string mock_mutter_script();
 
-}  // namespace farland::test
+}  // namespace deskland::test

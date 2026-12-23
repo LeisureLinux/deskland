@@ -6,7 +6,7 @@
 executable(
   'bench-progressive',
   'bench_progressive.cpp',
-  dependencies: farland_codec_dep,
+  dependencies: deskland_codec_dep,
   build_by_default: false,
 )
 
@@ -16,6 +16,6 @@ executable(
 executable(
   'bench-codecs',
   'bench_codecs.cpp',
-  dependencies: [farland_codec_dep, farland_video_dep],
+  dependencies: [deskland_codec_dep, deskland_video_dep],
   build_by_default: false,
 )

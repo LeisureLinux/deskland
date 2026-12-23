@@ -5,7 +5,7 @@
 // run as a test): starts it (or attaches with --attach), then asks for each
 // layout in turn and reports the screens the desktop ends up with.
 //
-//   farland-gnome-headless-probe [--attach] [--keymap LAYOUT] [--hold SECONDS]
+//   deskland-gnome-headless-probe [--attach] [--keymap LAYOUT] [--hold SECONDS]
 //       1600x900 1280x720,1024x768 800x600
 //
 // Each argument is one layout: the client monitors' sizes, comma-separated.
@@ -13,7 +13,7 @@
 // gives per second, to see what the desktop does while something happens on
 // its seat; --poke moves the pointer each second while it holds.
 
-#include <farland/base/log.hpp>
+#include <deskland/base/log.hpp>
 
 #include "gnome_headless.hpp"
 
@@ -87,7 +87,7 @@ private:
 /// Dispatches and takes frames, as a session would, for `seconds` or until
 /// `done()`. With `rate`, reports the frames each screen gives per second.
 template <class Done>
-bool run(farland::app::Desktop& desktop, int seconds, Done done, FrameRate* rate = nullptr, bool poke = false)
+bool run(deskland::app::Desktop& desktop, int seconds, Done done, FrameRate* rate = nullptr, bool poke = false)
 {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(seconds);
     while (std::chrono::steady_clock::now() < deadline) {
@@ -130,7 +130,7 @@ bool run(farland::app::Desktop& desktop, int seconds, Done done, FrameRate* rate
 
 int main(int argc, char** argv)
 {
-    farland::app::HeadlessOptions options;
+    deskland::app::HeadlessOptions options;
     std::vector<std::vector<Size>> layouts;
     int hold = 0;
     bool poke = false;
@@ -148,7 +148,7 @@ int main(int argc, char** argv)
             layouts.push_back(parse_layout(arg));
         }
     }
-    auto started = farland::app::start_gnome_headless(options);
+    auto started = deskland::app::start_gnome_headless(options);
     if (!started) {
         std::printf("cannot start: %s\n", std::string(started.error().message()).c_str());
         return 1;

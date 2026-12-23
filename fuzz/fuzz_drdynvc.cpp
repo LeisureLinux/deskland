@@ -10,10 +10,10 @@
 //   [u16le length][message]. Complete messages are echoed back with send(),
 //   and every output PDU must decode and stay within 1600 bytes.
 
-#include <farland/base/assert.hpp>
-#include <farland/base/reader.hpp>
-#include <farland/channels/drdynvc.hpp>
-#include <farland/channels/dvc_server.hpp>
+#include <deskland/base/assert.hpp>
+#include <deskland/base/reader.hpp>
+#include <deskland/channels/drdynvc.hpp>
+#include <deskland/channels/dvc_server.hpp>
 
 #include "fuzz.hpp"
 
@@ -22,9 +22,9 @@
 #include <variant>
 #include <vector>
 
-using namespace farland;
-using namespace farland::channels;
-namespace dyn = farland::channels::drdynvc;
+using namespace deskland;
+using namespace deskland::channels;
+namespace dyn = deskland::channels::drdynvc;
 
 namespace {
 
@@ -36,7 +36,7 @@ void check_codec(const Result<Pdu>& decoded, Encode encode, Decode decode)
     }
     const auto bytes = encode(*decoded);
     const auto again = decode(bytes);
-    FARLAND_ASSERT(again.has_value() && *again == *decoded);
+    DESKLAND_ASSERT(again.has_value() && *again == *decoded);
 }
 
 void codec_mode(std::span<const std::byte> input)
@@ -48,8 +48,8 @@ void codec_mode(std::span<const std::byte> input)
 void check_output(DvcServer& server)
 {
     for (const auto& message : server.take_output()) {
-        FARLAND_ASSERT(message.size() <= dyn::max_pdu_size);
-        FARLAND_ASSERT(dyn::decode_server_pdu(message).has_value());
+        DESKLAND_ASSERT(message.size() <= dyn::max_pdu_size);
+        DESKLAND_ASSERT(dyn::decode_server_pdu(message).has_value());
     }
 }
 
@@ -72,13 +72,13 @@ void server_mode(std::uint8_t mode, Reader& r)
     const auto version = static_cast<std::uint16_t>(((mode >> 1U) & 0x03U) + 1U);
     Writer caps;
     dyn::encode(caps, dyn::CapsResponse{version});
-    FARLAND_ASSERT(server.receive(caps.view()).has_value());
+    DESKLAND_ASSERT(server.receive(caps.view()).has_value());
     for (std::uint32_t i = 0; i < 3; ++i) {
         const auto id = server.open("channel");
         const std::int32_t status = (i == 1 && (mode & 0x08U) != 0) ? -1 : 0;
         Writer rsp;
         dyn::encode(rsp, dyn::CreateResponse{id, status});
-        FARLAND_ASSERT(server.receive(rsp.view()).has_value());
+        DESKLAND_ASSERT(server.receive(rsp.view()).has_value());
     }
     // A fourth channel stays in "opening".
     static_cast<void>(server.open("opening"));
@@ -91,14 +91,14 @@ void server_mode(std::uint8_t mode, Reader& r)
         }
         const auto message = r.bytes(std::min<std::size_t>(*length, r.remaining())).value();
         if (!server.receive(message).has_value()) {
-            FARLAND_ASSERT(server.failed());
+            DESKLAND_ASSERT(server.failed());
             break;
         }
         while (auto event = server.poll_event()) {
             if (const auto* data = std::get_if<dvc_event::ChannelData>(&*event)) {
-                FARLAND_ASSERT(server.send(data->id, data->data));
+                DESKLAND_ASSERT(server.send(data->id, data->data));
             } else if (const auto* closed = std::get_if<dvc_event::ChannelClosed>(&*event)) {
-                FARLAND_ASSERT(!server.is_open(closed->id));
+                DESKLAND_ASSERT(!server.is_open(closed->id));
             }
         }
         check_output(server);
